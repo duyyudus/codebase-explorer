@@ -98,12 +98,12 @@ const icons = new Map(
 	}),
 );
 const colors = [
-	"light-dark(#326ce0, #78acff)",
-	"light-dark(#734ada, #b59aff)",
-	"light-dark(#078461, #5cd8a9)",
-	"light-dark(#ba6108, #ffc177)",
-	"light-dark(#ca457d, #ff8dc0)",
-	"light-dark(#526580, #a6badc)",
+	"light-dark(#326ce0, #59c2ff)",
+	"light-dark(#734ada, #d2a6ff)",
+	"light-dark(#078461, #aad94c)",
+	"light-dark(#ba6108, #ffb454)",
+	"light-dark(#ca457d, #f07178)",
+	"light-dark(#526580, #acb6bf)",
 ];
 const presets = [sample ? "Packages" : "Top level", "Folders", "All files"];
 const expanded = (level: number) =>

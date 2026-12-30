@@ -3,17 +3,19 @@
 }
 :root {
 	color-scheme: dark;
-	--paper: light-dark(white, #171f2e);
-	--dots: light-dark(#cdd5e2, #29364c);
+	--accent: #e6b450;
+	--foreground: light-dark(#192940, #bfbdb6);
+	--paper: light-dark(white, #10141c);
+	--dots: light-dark(#cdd5e2, #262d38);
 	background: var(--paper);
 	font:
 		14px "Segoe UI",
 		sans-serif;
-	color: light-dark(#192940, #e5ebf6);
-	--line: light-dark(#dfe5ee, #303b50);
-	--mut: light-dark(#62718a, #a7b5cd);
-	--in: light-dark(#b85406, #ffb461);
-	--out: light-dark(#007c73, #4adbc3);
+	color: var(--foreground);
+	--line: light-dark(#dfe5ee, #222832);
+	--mut: light-dark(#62718a, #918f89);
+	--in: light-dark(#b85406, #ff9955);
+	--out: light-dark(#007c73, #73d0bf);
 }
 button {
 	font: inherit;
@@ -29,7 +31,7 @@ button {
 	padding: 7px;
 }
 button:where(:hover) {
-	background: light-dark(#eef2fb, #2b3852);
+	background: light-dark(#eef2fb, #232934);
 }
 header,
 nav,
@@ -59,8 +61,8 @@ h3 button {
 	width: 32px;
 	height: 32px;
 	border-radius: 9px;
-	background: #324cc8;
-	color: white;
+	background: light-dark(#324cc8, var(--accent));
+	color: light-dark(white, var(--paper));
 }
 .crumb {
 	color: var(--mut);
@@ -68,11 +70,11 @@ h3 button {
 }
 .sample,
 small {
-	background: light-dark(#eef2f8, #2a354a);
+	background: light-dark(#eef2f8, #202630);
 	font:
 		12px "Segoe UI",
 		sans-serif;
-	color: light-dark(#536481, #c0cee4);
+	color: light-dark(#536481, #bfbdb6);
 	padding: 2px 7px;
 	border-radius: 6px;
 }
@@ -81,13 +83,13 @@ main {
 	height: calc(100dvh - 106px);
 }
 header {
-	background: light-dark(white, #121a28);
+	background: light-dark(white, #141922);
 }
 .workspace {
 	flex: 1;
 	min-width: 0;
 	position: relative;
-	background: light-dark(#f6f8fc, #0d121c);
+	background: light-dark(#f6f8fc, #0d1118);
 }
 nav,
 .zoom,
@@ -106,8 +108,8 @@ nav,
 	font-weight: 500;
 }
 nav button[aria-pressed="true"] {
-	color: light-dark(#304abe, #bacaff);
-	background: light-dark(#e9efff, #303e66);
+	color: light-dark(#304abe, var(--accent));
+	background: light-dark(#e9efff, #362e21);
 }
 .zoom,
 .legend {
@@ -132,7 +134,7 @@ aside h3 :where(svg) {
 	background: var(--paper);
 	box-shadow:
 		0 3px 8px #203a6212,
-		0 0 0 1px light-dark(#cad3e1, #38455c);
+		0 0 0 1px light-dark(#cad3e1, #333b47);
 	padding-bottom: 9px;
 	overflow: hidden;
 }
@@ -174,7 +176,7 @@ aside h3 :where(svg) {
 	margin-left: auto;
 }
 .label:where(:not([aria-pressed="true"])) > svg {
-	color: light-dark(#788aa4, #99adcb);
+	color: light-dark(#788aa4, #94979c);
 }
 .label:has(> svg.lucide-file-code-2) {
 	font:
@@ -185,22 +187,22 @@ aside h3 :where(svg) {
 .row.out,
 .row.selected {
 	color: var(--in);
-	background: light-dark(#fff1e5, #402f23);
+	background: light-dark(#fff1e5, #39291f);
 }
 .row.out {
-	background: light-dark(#dff7f2, #143b3c);
+	background: light-dark(#dff7f2, #193433);
 	color: var(--out);
 }
 .row.selected {
-	background: light-dark(#354ec4, #445acb);
-	color: white;
+	background: light-dark(#354ec4, var(--accent));
+	color: light-dark(white, var(--paper));
 }
 .selected :where(button),
 .selected :where(svg) {
 	color: inherit;
 }
 .row.selected :where(button:hover) {
-	background: #ffffff18;
+	background: light-dark(#ffffff18, #0001);
 }
 .wires {
 	position: absolute;
@@ -242,7 +244,7 @@ code {
 .metrics b {
 	display: block;
 	font-size: 21px;
-	color: light-dark(#223354, #eef3ff);
+	color: light-dark(#223354, #dedbd3);
 }
 section {
 	border-top: 1px solid var(--line);
@@ -256,7 +258,7 @@ section {
 }
 .bar span {
 	margin-left: auto;
-	background: light-dark(#edf1f6, #2d384b);
+	background: light-dark(#edf1f6, #282e38);
 	width: 48%;
 	border-radius: 4px;
 }
@@ -266,14 +268,14 @@ section {
 	border-radius: 4px;
 }
 .hint {
-	background: light-dark(#f3f6fb, #202b3f);
+	background: light-dark(#f3f6fb, #1a202a);
 	padding: 14px;
 	border-radius: 10px;
 }
 .hint svg {
 	display: block;
 	margin-bottom: 6px;
-	color: light-dark(#425cc4, #9db5ff);
+	color: light-dark(#425cc4, var(--accent));
 }
 code {
 	display: block;
@@ -375,7 +377,7 @@ aside details {
 	margin-bottom: 10px;
 }
 .coverage {
-	background: light-dark(#f4f7fc, #202b3f);
+	background: light-dark(#f4f7fc, #1a202a);
 	padding: 12px;
 	border-radius: 9px;
 	margin: 14px 0;
@@ -406,7 +408,7 @@ aside details {
 	--state: var(--in);
 }
 [data-state="Skipped"] {
-	--state: light-dark(#b23157, #ff92ae);
+	--state: light-dark(#b23157, #ff8080);
 }
 .meter i {
 	background: var(--state);
@@ -437,7 +439,7 @@ aside details {
 	margin-left: auto;
 }
 .category[aria-pressed="true"] {
-	background: light-dark(#dce7ff, #344775);
+	background: light-dark(#dce7ff, #483b25);
 }
 .row.highlight {
 	box-shadow: inset 4px 0 var(--out);
@@ -464,7 +466,7 @@ aside details {
 	padding: 20px;
 	background:
 		radial-gradient(var(--dots) 1px, transparent 1px) center / 19px 19px
-		light-dark(#f6f8fc, #101622);
+		light-dark(#f6f8fc, #10141c);
 }
 .scan section {
 	width: min(510px, 100%);
@@ -571,7 +573,7 @@ aside details {
 	font-size: 13px;
 }
 .crumbs button:where(:last-child) {
-	color: light-dark(#21385d, #edf4ff);
+	color: light-dark(#21385d, #dedbd3);
 	font-weight: 600;
 }
 .lookup {
@@ -593,7 +595,7 @@ dialog {
 	box-shadow: 0 20px 80px #0005;
 }
 dialog::backdrop {
-	background: #090f1d88;
+	background: #090c1188;
 }
 .finder {
 	height: 56px;
@@ -724,7 +726,7 @@ aside summary {
 	min-width: 0;
 }
 .relation summary {
-	color: light-dark(#192940, #e5ebf6);
+	color: var(--foreground);
 	font-size: 13px;
 }
 .relation > button {
