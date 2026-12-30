@@ -1,4 +1,4 @@
-import type { Site } from "./graph";
+import type { Site } from "./graph/dependencies";
 export type Span = {
 	line: number;
 	column: number;

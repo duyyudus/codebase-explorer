@@ -3,14 +3,7 @@ import { ArrowDownLeft, ArrowUpRight, Network } from "lucide-react";
 import { useLayoutEffect, useMemo } from "react";
 import { Zoom } from "../../components/ZoomControls";
 import { Drawer } from "../../features/source/SourceDrawer";
-import {
-	anchors,
-	assignments,
-	layout,
-	neighborhood,
-	type project,
-	width,
-} from "../../graph";
+import { neighborhood, type project } from "../../graph/dependencies";
 import {
 	change,
 	closeSource,
@@ -24,6 +17,7 @@ import {
 	useView,
 } from "../../state/session";
 import { DependencyEdges } from "./DependencyEdges";
+import { anchors, assignments, layout, width } from "./layout";
 import { types } from "./PackageCard";
 export function RepositoryMap({
 	allLinks,

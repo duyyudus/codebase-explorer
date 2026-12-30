@@ -1,4 +1,4 @@
-import type { Row } from "../../graph";
+import type { Row } from "../../graph/tree";
 import type { Snapshot } from "../../index-model";
 
 export type Target = { path: string; line: number; endLine: number };

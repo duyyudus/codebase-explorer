@@ -4,15 +4,13 @@ import {
 	anchors,
 	assignments,
 	layout,
-	neighborhood,
-	project,
-	route,
 	rowBox,
 	stride,
-	tree,
-	visible,
 	width,
-} from "./graph";
+} from "./features/map/layout";
+import { route } from "./features/map/routing";
+import { neighborhood, project } from "./graph/dependencies";
+import { tree, visible } from "./graph/tree";
 import { indexRepository } from "./server/indexer";
 
 const { files, sites, analysis, issues } = await indexRepository(

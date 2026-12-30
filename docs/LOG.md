@@ -194,3 +194,7 @@ Baseline 30886fc on yllama.cpp 5a76ebf81. Full scans took 12,995 and 12,929 ms. 
 ## 4.5.2 Extract frontend components and organize CSS
 
 Extracted feature components, toolbar and zoom controls. Preserved stylesheet order via CSS imports. The temporary session module still initializes the first snapshot. Lint, build, 29 unit and 12 Edge tests passed.
+
+## 4.5.3 Separate graph model, layout and routing
+
+Moved path trees and dependency projection into graph/. Pure layout, edge routing and color assignment live beside the map. Type checking, lint and all 29 unit tests passed.

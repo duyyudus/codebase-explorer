@@ -1,5 +1,7 @@
 import { ViewportPortal } from "@xyflow/react";
-import { type anchors, type Card, type project, route } from "../../graph";
+import type { project } from "../../graph/dependencies";
+import type { anchors, Card } from "./layout";
+import { route } from "./routing";
 export function DependencyEdges({
 	links,
 	sel,

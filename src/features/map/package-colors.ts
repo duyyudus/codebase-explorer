@@ -1,4 +1,4 @@
-import type { Row } from "./graph";
+import type { Row } from "../../graph/tree";
 
 // FNV-1a provides a stable preference independent of layout and selection.
 function preferredHue(path: string) {

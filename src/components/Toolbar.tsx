@@ -9,7 +9,7 @@ import {
 	Search,
 	Sun,
 } from "lucide-react";
-import { ancestors } from "../graph";
+import { ancestors } from "../graph/tree";
 import {
 	fitOptions,
 	repo,

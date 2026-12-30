@@ -12,15 +12,7 @@ import {
 } from "lucide-react";
 import type { CSSProperties } from "react";
 import { status } from "../../coverage";
-import {
-	type Card,
-	headerHeight,
-	type project,
-	rowBox,
-	rowHeight,
-	stride,
-	width,
-} from "../../graph";
+import type { project } from "../../graph/dependencies";
 import {
 	camera,
 	colors,
@@ -32,6 +24,14 @@ import {
 	toggle,
 	useView,
 } from "../../state/session";
+import {
+	type Card,
+	headerHeight,
+	rowBox,
+	rowHeight,
+	stride,
+	width,
+} from "./layout";
 
 const icons = new Map(
 	Object.entries({

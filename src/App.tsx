@@ -4,7 +4,7 @@ import { Toolbar } from "./components/Toolbar";
 import { Inspector } from "./features/inspector/Inspector";
 import { RepositoryMap } from "./features/map/RepositoryMap";
 import { Finder } from "./features/search/SearchDialog";
-import { project } from "./graph";
+import { project } from "./graph/dependencies";
 import {
 	bindCamera,
 	closeSource,

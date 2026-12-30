@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { tree } from "./graph";
+import { tree } from "../../graph/tree";
 import { packageColors } from "./package-colors";
 
 test("colliding paths separate independently of layout and loose files", () => {

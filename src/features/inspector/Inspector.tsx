@@ -1,6 +1,6 @@
 import { MousePointer2, Network, X } from "lucide-react";
 import { useState } from "react";
-import type { project } from "../../graph";
+import type { project } from "../../graph/dependencies";
 import {
 	colors,
 	files,

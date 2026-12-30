@@ -86,3 +86,4 @@ Top-level packages use distinct hues for up to 360 folders. Nested folder icons 
 
 - 4.5.1 Record regression baselines and architecture guidelines.
 - 4.5.2 Extract frontend components and organize CSS.
+- 4.5.3 Separate graph model, layout and routing.

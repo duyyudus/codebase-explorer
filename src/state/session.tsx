@@ -2,9 +2,9 @@ import type { useReactFlow, Viewport } from "@xyflow/react";
 import { createRoot } from "react-dom/client";
 import { create } from "zustand";
 import { status } from "../coverage";
+import { packageColors } from "../features/map/package-colors";
 import { searchIndex, type Target } from "../features/search/search-index";
-import { ancestors, tree, visible } from "../graph";
-import { packageColors } from "../package-colors";
+import { ancestors, tree, visible } from "../graph/tree";
 import { loadRepository } from "../repository";
 import { Scan } from "../Scan";
 
