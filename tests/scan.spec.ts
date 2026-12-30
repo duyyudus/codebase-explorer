@@ -1,3 +1,5 @@
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
@@ -137,4 +139,47 @@ test("opening a second project leaves the first tab's source available", async (
 	await expect(other.locator("aside h2")).toHaveText("mixed");
 	await page.getByRole("button", { name: "View source", exact: true }).click();
 	await expect(page.locator(".lines")).toContainText("def submit");
+});
+
+test("live updates retain the camera and selection and catch up after pause", async ({
+	page,
+}) => {
+	const root = await mkdtemp(resolve(tmpdir(), "explorer-live-"));
+	try {
+		const lib = resolve(root, "lib");
+		await mkdir(lib);
+		await writeFile(resolve(lib, "keep.py"), "def original(): pass");
+		await page.goto("/local");
+		await page.getByLabel("Project folder").fill(root);
+		const click = (name: string) =>
+			page.getByRole("button", { name, exact: true }).click();
+		await click("Open folder");
+		await click("Expand lib");
+		await click("lib/keep.py");
+		await click("Zoom in");
+		const camera = () =>
+			page
+				.locator(".react-flow__viewport")
+				.evaluate((el) => (el as HTMLElement).style.transform);
+		const before = await camera();
+		await writeFile(resolve(lib, "keep.py"), "def updated(): pass");
+		await writeFile(resolve(lib, "new.py"), "import keep");
+		await expect(page.locator("aside")).toContainText("updated", {
+			timeout: 10000,
+		});
+		await expect(page.getByLabel("lib/new.py", { exact: true })).toBeVisible();
+		await expect(page.locator(".row.selected")).toContainText("keep.py");
+		expect(await camera()).toBe(before);
+		await click("Live");
+		await rm(resolve(lib, "keep.py"));
+		await expect(page.getByRole("button", { name: "Paused" })).toBeVisible();
+		await click("Paused");
+		await expect(page.locator(".row.selected")).toHaveCount(0, {
+			timeout: 10000,
+		});
+		await expect(page.getByLabel("lib/new.py", { exact: true })).toBeVisible();
+	} finally {
+		await page.close();
+		await rm(root, { recursive: true, force: true });
+	}
 });

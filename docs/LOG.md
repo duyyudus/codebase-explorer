@@ -226,3 +226,7 @@ Baseline on yllama.cpp 5a76ebf81 at 32a7dea took 12,703 ms for full indexing and
 ## 5.2 Reuse SQLite analysis on local project startup
 
 On yllama.cpp, replacing individual SQLite queries for memory hits with a covering index brought median unchanged refresh back to 909 ms. All three process restarts reused 2,846 analyses with identical snapshots. See BENCHMARK.md. Lint, build, 34 unit tests and 16 browser tests passed.
+
+## 5.3 Watch local folders and refresh the map automatically
+
+The final yllama.cpp restart and refresh reproduced the baseline digest with 2,846 hits and zero parses. Verified live add and removal on a temporary copy, plus search, source and Back on the fork. Added nested ignore filtering and idle watcher cleanup. Lint, build, 35 unit tests and 17 Edge tests passed.

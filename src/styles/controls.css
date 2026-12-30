@@ -83,3 +83,29 @@ aside h3 :where(svg) {
 	width: 17px;
 	height: 17px;
 }
+
+.watchStatus {
+	font-size: 13px;
+	gap: 6px;
+	color: var(--mut);
+}
+.watchStatus::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+}
+.watchStatus[data-live="true"] {
+	color: var(--out);
+}
+@media (max-width: 520px) {
+	header:has(.watchStatus) {
+		gap: 2px;
+		font-size: 13px;
+		padding: 0 4px;
+	}
+	header:has(.watchStatus) .logo {
+		display: none;
+	}
+}

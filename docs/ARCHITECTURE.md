@@ -32,3 +32,7 @@ With a running server and a warm index, use `pnpm exec tsx scripts/interaction.t
 `server/cache/types.ts` defines a scan-scoped reader and a bulk publish operation. The default memory implementation attaches compatibility metadata to snapshots through weak keys. Scope includes the canonical root, annotations and analyzer version. Bump the version when stored parser semantics change. Clang AST enrichment mutates definitions and bypasses caching.
 
 The SQLite adapter stores a database per canonical root and checks the analyzer version, annotations, source hash and payload checksum. A transaction replaces changed rows and removes obsolete ones. Each scan closes its connection in a finally block. Open and publish failures fall back to memory.
+
+## Automatic updates
+
+Each local workspace owns one recursive filesystem watcher. Discovery provides nested ignore rules. The watcher skips excluded directories while honoring compilation inputs. It groups events after 300 ms of quiet, with a two-second limit on continuous bursts. Each index response carries the revision captured at scan start. Later edits leave the revision ahead of the map, triggering a follow-up scan. Concurrent clients share pending scans. Live checks the revision once per second and uses the same state reconciliation as manual refresh. Pausing suspends polling. After one idle minute the watcher closes, and reopening it advances the revision to catch missed changes. Session eviction and server shutdown close watchers.

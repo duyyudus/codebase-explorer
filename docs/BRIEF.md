@@ -105,3 +105,7 @@ The SQLite adapter stores per-file analysis and validates content and parser com
 ### 5.2 Reuse SQLite analysis on local project startup
 
 Local projects reuse compatible entries by default. Each scan checks the current file inventory and recomputes relationships. The demo stays in memory.
+
+### 5.3 Watch local folders and refresh the map automatically
+
+Live updates preserve valid selection, expansion and camera position. Users can pause and resume automatic scans or manually refresh when filesystem notifications are unavailable.

@@ -198,3 +198,7 @@ Used yllama.cpp 5a76ebf81, Node 24.19 and default concurrency. Ran `pnpm exec ts
 | Unchanged refreshes | 915 / 1,007 / 903 / 899 | 2,846 |
 
 All snapshots matched `3096773fe580996bfa2870b130184355334319e557389f51257920ab3d9abcd8`. Median restart was 1,559 ms and median refresh was 909 ms. The database occupied 15,253,504 bytes. Initial population cost 433 ms more than the single baseline run. Timing differences of that size may include run-to-run noise.
+
+### Watched map validation
+
+The production CLI opened the fork using a populated SQLite cache in 1,863 ms from shortcut click to the first badge. The All files view retained 178 mounted rows and 118 visible edges with include selected. On a disposable copy of all 4,998 indexed files, adding include/phase5-probe.h appeared on the map after 2,887 ms. Deleting it took 1,854 ms to appear. Both preserved the selection of include/llama.h and the exact camera transform. These are individual end-to-end measurements including debounce, polling, scanning and rendering. No files were changed in the fork.

@@ -8,6 +8,7 @@ import { localCache } from "./cache/sqlite";
 import { directory, folders } from "./folders";
 import { indexRepository, sourceAt } from "./indexer";
 import type { IndexOptions } from "./indexing/context";
+import { watchProject } from "./watch";
 
 export function registerRoutes(
 	server: FastifyInstance,
@@ -21,6 +22,9 @@ export function registerRoutes(
 		{ root: string; demo: boolean; api: ReturnType<typeof workspace> }
 	>();
 	const home = homedir();
+	server.addHook("onClose", async () => {
+		for (const session of sessions.values()) session.api.close();
+	});
 	server.addHook("onRequest", async (req, res) => {
 		if (!req.url.startsWith("/api/")) return;
 		const { host, origin } = req.headers;
@@ -78,6 +82,7 @@ export function registerRoutes(
 					return res
 						.code(409)
 						.send({ message: "Wait for an active scan to finish." });
+				oldest[1].api.close();
 				sessions.delete(oldest[0]);
 			}
 			const id = randomUUID();
@@ -97,7 +102,7 @@ export function registerRoutes(
 			return { id };
 		},
 	);
-	for (const method of ["index", "source"] as const) {
+	for (const method of ["index", "source", "changes"] as const) {
 		server.get(`/api/${method}`, async (req, res) => {
 			const session = sessions.get(String(req.headers["x-workspace"]));
 			if (!session) return res.code(410).send();
@@ -112,6 +117,13 @@ function workspace(
 	demo: boolean,
 ) {
 	const openCache = demo ? undefined : (options.openCache ?? localCache());
+	const monitor = demo ? undefined : watchProject(root, options);
+	let published: number | null = null;
+	let scanning: number | null = null;
+	async function changes(req: FastifyRequest, res: FastifyReply) {
+		if (req.headers["x-explorer"] !== "changes") return res.code(403).send();
+		return { revision: monitor?.current() ?? null };
+	}
 	let cached: Awaited<ReturnType<typeof indexRepository>> | undefined;
 	let pending: ReturnType<typeof indexRepository> | undefined;
 	const listeners = new Set<PassThrough>();
@@ -128,10 +140,12 @@ function workspace(
 			openCache,
 			previous: cached,
 			onProgress: progress,
+			onIgnoreRules: monitor?.onIgnoreRules,
 		})
 			.then((snapshot) => {
 				if (demo) snapshot.demo = true;
 				cached = snapshot;
+				published = scanning;
 				return snapshot;
 			})
 			.finally(() => {
@@ -151,8 +165,26 @@ function workspace(
 	async function index(req: FastifyRequest, res: FastifyReply) {
 		if (req.headers["x-explorer"] !== "index") return res.code(403).send();
 		res.header("Cache-Control", "no-store");
-		if (!pending && cached && req.headers["x-refresh"] !== "1") return cached;
-		pending ??= start();
+		const revision = monitor?.current() ?? null;
+		if (
+			!pending &&
+			cached &&
+			published === revision &&
+			req.headers["x-refresh"] !== "1"
+		) {
+			if (revision !== null) res.header("x-revision", String(revision));
+			return cached;
+		}
+		if (!pending) {
+			// Record the revision at start so edits during indexing trigger a follow-up.
+			scanning = revision;
+			pending = start();
+		}
+		if (monitor)
+			res.header(
+				"x-revision",
+				scanning === null ? "unavailable" : String(scanning),
+			);
 		const scan = pending;
 		if (req.headers.accept !== "application/x-ndjson") return scan;
 		const stream = new PassThrough();
@@ -167,5 +199,11 @@ function workspace(
 		);
 		return res.type("application/x-ndjson").send(stream);
 	}
-	return { index, source, busy: () => !!pending };
+	return {
+		index,
+		source,
+		changes,
+		close: () => monitor?.close(),
+		busy: () => !!pending,
+	};
 }

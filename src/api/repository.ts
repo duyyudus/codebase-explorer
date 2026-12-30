@@ -28,6 +28,20 @@ export function listFolders(path?: string) {
 	return post<Listing>("folders", { path });
 }
 
+let revision: string | null = null;
+export function watchAvailable() {
+	return revision !== null;
+}
+export async function checkChanges(signal: AbortSignal) {
+	const res = await fetch("/api/changes", {
+		headers: { ...workspaceHeaders(), "x-explorer": "changes" },
+		signal,
+	});
+	if (!res.ok) throw Error("Watcher unavailable");
+	const current = await res.json();
+	if (current.revision === null) throw Error("Watcher unavailable");
+	return String(current.revision) !== revision;
+}
 let workspace = "";
 export function workspaceHeaders() {
 	return { "x-workspace": workspace };
@@ -60,8 +74,11 @@ export async function loadRepository(
 	if (
 		!response.headers.get("content-type")?.includes("ndjson") ||
 		!response.body
-	)
-		return response.json();
+	) {
+		const snapshot = await response.json();
+		revision = response.headers.get("x-revision");
+		return snapshot;
+	}
 	const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
 	const chunks: string[] = [];
 	while (true) {
@@ -74,7 +91,10 @@ export async function loadRepository(
 			chunks.length = 0;
 			if (message.error)
 				throw Error("Check the local server and directory permissions.");
-			if (message.snapshot) return message.snapshot;
+			if (message.snapshot) {
+				revision = response.headers.get("x-revision");
+				return message.snapshot;
+			}
 			update(message);
 		}
 		chunks.push(lines[lines.length - 1]);

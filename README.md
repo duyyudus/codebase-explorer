@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm explore
 ```
 
-Open the printed local URL ending in `/local`. On Welcome, browse for a project folder or paste an absolute path and choose **Open folder**. **Close** returns to Welcome and clears map history. Quick access includes the last folder in this tab. You can also run `pnpm explore tests/fixtures/mixed` to suggest a project at startup. Use **Refresh index** after editing files. It keeps your camera, expanded folders and selection when the paths still exist. Stop the server with Ctrl+C.
+Open the printed local URL ending in `/local`. On Welcome, browse for a project folder or paste an absolute path and choose **Open folder**. **Close** returns to Welcome and clears map history. Quick access includes the last folder in this tab. You can also run `pnpm explore tests/fixtures/mixed` to suggest a project at startup. **Live** watches for edits. Click it to pause automatic updates, then click **Paused** to catch up. **Refresh index** also works manually. It keeps your camera, expanded folders and selection when the paths still exist. Stop the server with Ctrl+C.
 
 Both `pnpm dev` and the CLI offer the [Storefront demo](tests/fixtures/storefront) on Welcome. Scanning starts when you select a project. Try selecting `checkout/services/order.py` to inspect its imports and definition. Run `pnpm explore tests/fixtures/storefront` to open the same code through the local CLI.
 
@@ -36,6 +36,8 @@ For a full scan with multiple workers, a C/C++ header ending in `.h` and at leas
 On Node 24 the CLI and development server store one SQLite database per local project under `%LOCALAPPDATA%\codebase-explorer` on Windows or `$XDG_CACHE_HOME/codebase-explorer` (default `~/.cache/codebase-explorer`) elsewhere. The database contains paths, hashes, definitions, import text and diagnostics. Treat it as private project data. Stop the server before clearing this directory.
 
 Set `EXPLORER_CACHE_DIR` to choose a trusted cache location or `EXPLORER_CACHE=off` for memory only. Storefront uses memory. The app falls back to memory if the cache is inside the project or SQLite is unavailable. Every scan rereads files, checks content hashes and resolves all links again.
+
+Automatic updates use local filesystem notifications. The browser checks the server revision once per second while Live is enabled. The server groups rapid edits and starts another scan when a file changes during a scan. If notifications are unavailable or missed, use **Refresh index**. Watchers stop after a minute without activity. The demo stays static.
 
 ## Large repositories
 

@@ -22,7 +22,18 @@ const excluded = new Set([
 	"build",
 	"site-packages",
 ]);
+export function excludedName(name: string) {
+	return excluded.has(name) || name.endsWith(".egg-info");
+}
 type Rule = { dir: string; matcher: ReturnType<typeof ignore> };
+function isIgnored(key: string, rules: Rule[]) {
+	let ignored = false;
+	for (const rule of rules) {
+		const result = rule.matcher.test(key.slice(rule.dir.length));
+		if (result.ignored || result.unignored) ignored = result.ignored;
+	}
+	return ignored;
+}
 export async function discover({
 	root,
 	repo,
@@ -32,6 +43,7 @@ export async function discover({
 	read,
 	report,
 }: Context) {
+	const policies = new Map<string, Rule[]>();
 	const annotations = new Set(options.annotations);
 	const native = nativeAnalyzer(annotations, options.onPass);
 	async function walk(dir: string, rules: Rule[]) {
@@ -56,22 +68,13 @@ export async function discover({
 				return;
 			}
 		}
+		if (options.onIgnoreRules) policies.set(dir, rules);
 		for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
 			const path = dir + entry.name;
-			if (
-				entry.isSymbolicLink() ||
-				excluded.has(entry.name) ||
-				entry.name.endsWith(".egg-info")
-			)
-				continue;
+			if (entry.isSymbolicLink() || excludedName(entry.name)) continue;
 			const directory = entry.isDirectory();
 			const key = path + (directory ? "/" : "");
-			let ignored = false;
-			for (const rule of rules) {
-				const result = rule.matcher.test(key.slice(rule.dir.length));
-				if (result.ignored || result.unignored) ignored = result.ignored;
-			}
-			if (ignored) continue;
+			if (isIgnored(key, rules)) continue;
 			try {
 				if (directory) {
 					await walk(key, rules);
@@ -96,4 +99,11 @@ export async function discover({
 		}
 	}
 	await walk("", []);
+	options.onIgnoreRules?.((path) => {
+		// For new directories, use the nearest existing ancestor's ignore rules.
+		let dir = path.slice(0, path.lastIndexOf("/") + 1);
+		while (dir && !policies.has(dir))
+			dir = dir.slice(0, dir.lastIndexOf("/", dir.length - 2) + 1);
+		return isIgnored(path, policies.get(dir) ?? []);
+	});
 }
