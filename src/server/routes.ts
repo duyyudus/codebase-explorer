@@ -4,6 +4,7 @@ import { parse } from "node:path";
 import { PassThrough } from "node:stream";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { ScanProgress } from "../index-model";
+import { localCache } from "./cache/sqlite";
 import { directory, folders } from "./folders";
 import { indexRepository, sourceAt } from "./indexer";
 import type { IndexOptions } from "./indexing/context";
@@ -110,6 +111,7 @@ function workspace(
 	options: IndexOptions,
 	demo: boolean,
 ) {
+	const openCache = demo ? undefined : (options.openCache ?? localCache());
 	let cached: Awaited<ReturnType<typeof indexRepository>> | undefined;
 	let pending: ReturnType<typeof indexRepository> | undefined;
 	const listeners = new Set<PassThrough>();
@@ -123,6 +125,7 @@ function workspace(
 	function start() {
 		return indexRepository(root, includeDirs, {
 			...options,
+			openCache,
 			previous: cached,
 			onProgress: progress,
 		})

@@ -101,3 +101,7 @@ Run `pnpm explore` without a path, `pnpm dev` or the Windows launcher. Welcome s
 ### 5.1 Add transactional SQLite analysis storage
 
 The SQLite adapter stores per-file analysis and validates content and parser compatibility. It can be selected through the existing cache interface.
+
+### 5.2 Reuse SQLite analysis on local project startup
+
+Local projects reuse compatible entries by default. Each scan checks the current file inventory and recomputes relationships. The demo stays in memory.

@@ -27,9 +27,15 @@ Press **Ctrl+K** or **Cmd+K** to search paths and symbols. Try **submit**, then 
 
 ## Scan performance
 
-For 200 or more supported files the CLI uses available logical processors minus four, bounded to 1–16 workers. Smaller scans default to one. On full parallel scans, files of at least 2 MiB start first. Set `--workers=2` after the project path to reduce CPU and memory use, or `--workers=1` for serial analysis. **Refresh index** rereads files, reuses unchanged analysis from the running server and resolves all dependencies again. Restarting the server clears this cache. Scans using `--clang-ast` always reanalyze files.
+For 200 or more supported files the CLI uses available logical processors minus four, bounded to 1–16 workers. Smaller scans default to one. On full parallel scans, files of at least 2 MiB start first. Set `--workers=2` after the project path to reduce CPU and memory use, or `--workers=1` for serial analysis. **Refresh index** rereads files, reuses unchanged analysis from the running server and resolves all dependencies again. Local projects also reuse compatible analysis across restarts. Scans using `--clang-ast` always reanalyze files.
 
 For a full scan with multiple workers, a C/C++ header ending in `.h` and at least 2 MiB in size can share parser recovery with up to two other workers. The same behavior applies to modified headers on refresh. The original worker handles outstanding retries itself if helpers are unavailable. See [recovery benchmarks](docs/BENCHMARK.md#selective-recovery-in-the-indexer).
+
+## Persistent indexing
+
+On Node 24 the CLI and development server store one SQLite database per local project under `%LOCALAPPDATA%\codebase-explorer` on Windows or `$XDG_CACHE_HOME/codebase-explorer` (default `~/.cache/codebase-explorer`) elsewhere. The database contains paths, hashes, definitions, import text and diagnostics. Treat it as private project data. Stop the server before clearing this directory.
+
+Set `EXPLORER_CACHE_DIR` to choose a trusted cache location or `EXPLORER_CACHE=off` for memory only. Storefront uses memory. The app falls back to memory if the cache is inside the project or SQLite is unavailable. Every scan rereads files, checks content hashes and resolves all links again.
 
 ## Large repositories
 

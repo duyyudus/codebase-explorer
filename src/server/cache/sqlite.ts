@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
-import { isAbsolute, join, relative, sep } from "node:path";
+import { homedir } from "node:os";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { Analysis, Snapshot } from "../../index-model";
 import { digest } from "../indexing/source";
@@ -15,25 +16,36 @@ function storage(
  CREATE TABLE IF NOT EXISTS files(
  path TEXT PRIMARY KEY, scope TEXT NOT NULL, hash TEXT NOT NULL,
  payload TEXT NOT NULL, checksum TEXT NOT NULL
- ) WITHOUT ROWID`);
+ ) WITHOUT ROWID;
+ CREATE INDEX IF NOT EXISTS metadata ON files(scope,path,hash)`);
 	const read = db.prepare(
 		"SELECT payload,checksum FROM files WHERE path=? AND scope=? AND hash=?",
 	);
-	const dbHash = db.prepare(
-		"SELECT 1 FROM files WHERE path=? AND scope=? AND hash=?",
-	);
-	const hits = new Set<string>();
+
 	// A hit can be reused on publish only if another writer hasn't replaced it.
 	const revision = db.prepare("PRAGMA data_version");
 	const initial = revision.get()?.data_version;
+	// Read only the covering index for memory hits and deletion detection.
+	const metadata = new Map(
+		db
+			.prepare("SELECT path,hash,scope FROM files")
+			.all()
+			.map((row) => [String(row.path), row.scope === key ? row.hash : null]),
+	);
+	const hits = new Set<string>();
 	const write = db.prepare("INSERT OR REPLACE INTO files VALUES (?,?,?,?,?)");
 	const remove = db.prepare("DELETE FROM files WHERE path=?");
 	function persist(snapshot: Snapshot) {
 		db.exec("BEGIN IMMEDIATE");
 		try {
 			const unchanged = initial === revision.get()?.data_version;
-			for (const row of db.prepare("SELECT path FROM files").all()) {
-				const path = String(row.path);
+			const paths = unchanged
+				? metadata.keys()
+				: db
+						.prepare("SELECT path FROM files")
+						.all()
+						.map((row) => String(row.path));
+			for (const path of paths) {
 				if (!Object.hasOwn(snapshot.analysis, path)) remove.run(path);
 			}
 			for (const [path, entry] of Object.entries(snapshot.analysis)) {
@@ -54,9 +66,10 @@ function storage(
 		async get(path, hash) {
 			const cached = await memory.get(path, hash);
 			if (cached) {
-				if (dbHash.get(path, key, hash)) hits.add(path);
+				if (metadata.get(path) === hash) hits.add(path);
 				return cached;
 			}
+			if (metadata.get(path) !== hash) return;
 			const row = read.get(path, key, hash);
 			if (
 				!row ||
@@ -117,4 +130,16 @@ export function sqliteCache(directory: string): OpenCache {
 			return memory;
 		}
 	};
+}
+
+export function localCache() {
+	if (process.env.EXPLORER_CACHE === "off") return memoryCache;
+	const base =
+		process.platform === "win32"
+			? process.env.LOCALAPPDATA
+			: process.env.XDG_CACHE_HOME;
+	const directory =
+		process.env.EXPLORER_CACHE_DIR ||
+		join(base || join(homedir(), ".cache"), "codebase-explorer");
+	return sqliteCache(resolve(directory));
 }

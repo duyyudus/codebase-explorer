@@ -222,3 +222,7 @@ Deferred scans until a folder or demo is selected. Browse lists immediate child 
 ## 5.1 Add transactional SQLite analysis storage
 
 Baseline on yllama.cpp 5a76ebf81 at 32a7dea took 12,703 ms for full indexing and 908 ms for memory refresh. Both matched the Phase 4.5 snapshot. Tested cache reopen, incompatible scopes, damaged rows and unavailable storage. Type check, lint and 33 unit tests passed.
+
+## 5.2 Reuse SQLite analysis on local project startup
+
+On yllama.cpp, replacing individual SQLite queries for memory hits with a covering index brought median unchanged refresh back to 909 ms. All three process restarts reused 2,846 analyses with identical snapshots. See BENCHMARK.md. Lint, build, 34 unit tests and 16 browser tests passed.

@@ -64,3 +64,44 @@ test("a damaged row is reparsed and an inaccessible database falls back to memor
 		warning.mockRestore();
 	}
 });
+
+test("restarts reuse unchanged imports and rebuild links across edits and deletions", async ({
+	onTestFinished,
+}) => {
+	const { root, directory, cleanup, openCache } = await setup();
+	onTestFinished(cleanup);
+	const library = join(root, "lib.py");
+	const changed: string[] = [];
+	async function restart() {
+		changed.length = 0;
+		const result = await indexRepository(root, [], {
+			openCache,
+			onTask: ({ path, reused }) => {
+				if (!reused) changed.push(path);
+			},
+		});
+		expect(result).toEqual(await indexRepository(root));
+		return result;
+	}
+	await restart();
+	expect(changed).toEqual(["app.py"]);
+	await writeFile(library, "x=1");
+	expect((await restart()).sites).toHaveLength(1);
+	expect(changed).toEqual(["lib.py"]);
+	await restart();
+	expect(changed).toEqual([]);
+	await writeFile(library, "x=2");
+	await restart();
+	expect(changed).toEqual(["lib.py"]);
+	await rm(library);
+	expect((await restart()).sites).toHaveLength(0);
+	expect(changed).toEqual([]);
+	const db = new DatabaseSync(join(directory, (await readdir(directory))[0]));
+	try {
+		expect(db.prepare("SELECT path FROM files").all()).toEqual([
+			{ path: "app.py" },
+		]);
+	} finally {
+		db.close();
+	}
+});

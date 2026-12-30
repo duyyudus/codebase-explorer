@@ -184,3 +184,17 @@ Browser values are medians of three Edge runs at 1440 × 900 against a warm serv
 Full scans and unchanged refreshes produced the same serialized snapshot SHA-256, `3096773fe580996bfa2870b130184355334319e557389f51257920ab3d9abcd8`. All 4,998 files, 67,114 definitions and 7,230 links matched, including 633 inferred links. Both maps displayed 178 rows and 118 edges after All files with include selected.
 
 At an eight-column layout, expanding common and then src preserved the src anchor and shifted common right by 316 px. Refreshing with common expanded and include selected retained the camera transform, selection, 18 visible edges and expanded package. See [reproduction steps](ARCHITECTURE.md#refactoring-checks).
+
+## Phase 5 persistent indexing
+
+Used yllama.cpp 5a76ebf81, Node 24.19 and default concurrency. Ran `pnpm exec tsx scripts/snapshot.ts ../yllama.cpp` at 32a7dea, then four separate processes with the same command plus the expected hash and `--persistent`, pointing EXPLORER_CACHE_DIR to an initially empty directory. Times exclude launching Node and computing the final digest. OS caches were left intact.
+
+| Case | Elapsed ms | Reused files |
+| --- | ---: | ---: |
+| Baseline full | 12,703 | 0 |
+| Baseline memory refresh | 908 | 2,846 |
+| Empty SQLite cache | 13,136 | 0 |
+| Process restarts | 1,519 / 1,559 / 1,564 | 2,846 |
+| Unchanged refreshes | 915 / 1,007 / 903 / 899 | 2,846 |
+
+All snapshots matched `3096773fe580996bfa2870b130184355334319e557389f51257920ab3d9abcd8`. Median restart was 1,559 ms and median refresh was 909 ms. The database occupied 15,253,504 bytes. Initial population cost 433 ms more than the single baseline run. Timing differences of that size may include run-to-run noise.

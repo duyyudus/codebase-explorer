@@ -8,6 +8,7 @@ export type IndexOptions = {
 	parallelRecovery?: boolean;
 	onPass?: (event: PassTiming) => void;
 	onTask?: (event: {
+		reused: boolean;
 		lane: number;
 		path: string;
 		start: number;

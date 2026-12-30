@@ -70,6 +70,7 @@ export async function analyze(
 						results[i] = data;
 					}
 					options.onTask?.({
+						reused: !!previous,
 						lane,
 						path,
 						start,
