@@ -68,6 +68,16 @@ Exit when the user test works using either keyboard or pointer.
 
 - [ ] Use yllama.cpp to compare exploration of unfamiliar code with the usual IDE workflow. Record navigation friction and revisit priorities.
 
+### 4.5 Modularization
+
+- [x] 4.5.1 Record regression baselines and architecture guidelines.
+- [ ] 4.5.2 Extract frontend components and organize CSS.
+- [ ] 4.5.3 Separate graph model, layout and routing.
+- [ ] 4.5.4 Separate repository updates, view state and history.
+- [ ] 4.5.5 Split indexing stages and isolate worker scheduling.
+- [ ] 4.5.6 Extract the in-memory analysis cache.
+- [ ] 4.5.7 Validate performance and document the architecture.
+
 ### 5. Persistent indexing
 
 - [ ] 5.1 Store per-file analysis in SQLite with content hashes and analyzer versioning.

@@ -81,3 +81,7 @@ On large maps, zoom levels below 22% show a compact overview. Click a column to 
 Package colors now follow the repository-relative path across layout changes, focus, filtering and refreshes. The overview and inspector use the same hues as the map.
 
 Top-level packages use distinct hues for up to 360 folders. Nested folder icons share the package hue and blend toward the text color in small steps through depth five. Changing the top-level folder set can reassign colors.
+
+## Phase 4.5 modularization
+
+- 4.5.1 Record regression baselines and architecture guidelines.

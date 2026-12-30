@@ -186,3 +186,7 @@ Edge rendered 28 distinct badge colors for 28 packages in yllama.cpp in each the
 ## Anchored expansion
 
 Separated vertical stacking from horizontal collision handling. In the eight-column yllama.cpp preview, expanding common then src kept src at (1896, 684) and shifted common right by 316 px. Collapsing src restored common. Verified 29 unit and 12 browser tests.
+
+## 4.5.1 Record regression baselines and architecture guidelines
+
+Baseline 30886fc on yllama.cpp 5a76ebf81. Full scans took 12,995 and 12,929 ms. Unchanged refresh took 909 ms. Both snapshot digests were 3096773fe580996bfa2870b130184355334319e557389f51257920ab3d9abcd8. Counted 4,998 files, 2,642 clean and 204 partial analyses, 7,230 links and 67,114 definitions. Three Edge runs at 1440 × 900 gave median times of 358 ms to map ready, 229 ms for All files, 250 ms for search and 66 ms for reveal. All files showed 178 rows and 118 edges for include. 29 unit tests passed.
