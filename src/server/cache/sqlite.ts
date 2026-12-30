@@ -11,6 +11,7 @@ function storage(
 	db: DatabaseSync,
 	key: string,
 	memory: AnalysisCache,
+	previous?: Snapshot,
 ): AnalysisCache {
 	db.exec(`PRAGMA trusted_schema=OFF;
  CREATE TABLE IF NOT EXISTS files(
@@ -49,7 +50,13 @@ function storage(
 				if (!Object.hasOwn(snapshot.analysis, path)) remove.run(path);
 			}
 			for (const [path, entry] of Object.entries(snapshot.analysis)) {
-				if (unchanged && hits.has(path)) continue;
+				if (
+					unchanged &&
+					(hits.has(path) ||
+						(previous?.analysis[path] === entry &&
+							metadata.get(path) === entry.sourceHash))
+				)
+					continue;
 				const payload = JSON.stringify(entry);
 				write.run(path, key, entry.sourceHash ?? "", payload, digest(payload));
 			}
@@ -123,6 +130,7 @@ export function sqliteCache(directory: string): OpenCache {
 					]),
 				),
 				memory,
+				previous,
 			);
 		} catch {
 			db?.close();

@@ -109,3 +109,7 @@ Local projects reuse compatible entries by default. Each scan checks the current
 ### 5.3 Watch local folders and refresh the map automatically
 
 Live updates preserve valid selection, expansion and camera position. Users can pause and resume automatic scans or manually refresh when filesystem notifications are unavailable.
+
+### 5.4 Index changed source paths during live updates
+
+Direct edits reuse unaffected analyses and rebuild dependency links. Startup, manual refresh and ambiguous watcher events use full validation.

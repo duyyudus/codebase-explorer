@@ -202,3 +202,19 @@ All snapshots matched `3096773fe580996bfa2870b130184355334319e557389f51257920ab3
 ### Watched map validation
 
 The production CLI opened the fork using a populated SQLite cache in 1,863 ms from shortcut click to the first badge. The All files view retained 178 mounted rows and 118 visible edges with include selected. On a disposable copy of all 4,998 indexed files, adding include/phase5-probe.h appeared on the map after 2,887 ms. Deleting it took 1,854 ms to appear. Both preserved the selection of include/llama.h and the exact camera transform. These are individual end-to-end measurements including debounce, polling, scanning and rendering. No files were changed in the fork.
+
+## Phase 5.4 single-file edits
+
+Compared the Phase 5.3 full-refresh path at ff3d8ec (with progress forwarded to the timer) and Phase 5.4 using Node 24.19 on Windows. Run `pnpm exec tsx scripts/live-edit.ts ../yllama.cpp` to exercise the local HTTP routes and real filesystem watcher. The script copies the 4,998 indexed files and rebases the build compilation database into a temporary project. The initial snapshot matched the original fork at 5a76ebf81, including its 7,230 links.
+
+Each iteration rewrites src/llama.cpp in place with a different function appended. Every automatic result matched the serialized SHA-256 of the following full manual refresh. One warm-up and five measured edits were run per version. The warm-up included directory events from the fresh copy and used full validation on both versions (1,272 and 1,258 ms). The readings below cover the five subsequent edits.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Indexing ms | 1,245 / 1,229 / 1,237 / 1,266 / 1,218 | 203 / 195 / 204 / 197 / 190 |
+| Median indexing ms | 1,237 | 197 |
+| Median save through HTTP response ms | 1,656 | 617 |
+| Source files read and hashed | 2,846 | 1 |
+| Sources parsed | 1 | 1 |
+
+Indexing runs from discovery through cache publication. The HTTP measurement also includes the save, debounce, 40 ms benchmark polling, transfer and snapshot digest. The browser polls once per second and renders the graph separately. These numbers describe direct writes to this file. Rename-based saves take the full path. A diagnostic rerun on the final build also matched every snapshot and measured a median of 185 ms for indexing.

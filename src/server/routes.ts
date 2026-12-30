@@ -120,6 +120,7 @@ function workspace(
 	const monitor = demo ? undefined : watchProject(root, options);
 	let published: number | null = null;
 	let scanning: number | null = null;
+	let incremental = false;
 	async function changes(req: FastifyRequest, res: FastifyReply) {
 		if (req.headers["x-explorer"] !== "changes") return res.code(403).send();
 		return { revision: monitor?.current() ?? null };
@@ -129,16 +130,19 @@ function workspace(
 	const listeners = new Set<PassThrough>();
 	let latest: ScanProgress | undefined;
 	function progress(p: ScanProgress) {
+		options.onProgress?.(p);
 		latest = p;
 		for (const client of listeners)
 			if (!client.destroyed && !client.writableNeedDrain)
 				client.write(`${JSON.stringify(p)}\n`);
 	}
-	function start() {
+	function start(manual: boolean) {
+		const paths = monitor?.take();
 		return indexRepository(root, includeDirs, {
 			...options,
 			openCache,
 			previous: cached,
+			changedPaths: manual ? undefined : paths,
 			onProgress: progress,
 			onIgnoreRules: monitor?.onIgnoreRules,
 		})
@@ -147,6 +151,10 @@ function workspace(
 				cached = snapshot;
 				published = scanning;
 				return snapshot;
+			})
+			.catch((error) => {
+				monitor?.invalidate();
+				throw error;
 			})
 			.finally(() => {
 				pending = undefined;
@@ -165,20 +173,18 @@ function workspace(
 	async function index(req: FastifyRequest, res: FastifyReply) {
 		if (req.headers["x-explorer"] !== "index") return res.code(403).send();
 		res.header("Cache-Control", "no-store");
+		const manual = req.headers["x-refresh"] === "1";
+		if (manual && pending && incremental) await pending.catch(() => undefined);
 		const revision = monitor?.current() ?? null;
-		if (
-			!pending &&
-			cached &&
-			published === revision &&
-			req.headers["x-refresh"] !== "1"
-		) {
+		if (!pending && cached && published === revision && !manual) {
 			if (revision !== null) res.header("x-revision", String(revision));
 			return cached;
 		}
 		if (!pending) {
 			// Record the revision at start so edits during indexing trigger a follow-up.
 			scanning = revision;
-			pending = start();
+			incremental = !manual;
+			pending = start(manual);
 		}
 		if (monitor)
 			res.header(

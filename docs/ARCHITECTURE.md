@@ -36,3 +36,9 @@ The SQLite adapter stores a database per canonical root and checks the analyzer 
 ## Automatic updates
 
 Each local workspace owns one recursive filesystem watcher. Discovery provides nested ignore rules. The watcher skips excluded directories while honoring compilation inputs. It groups events after 300 ms of quiet, with a two-second limit on continuous bursts. Each index response carries the revision captured at scan start. Later edits leave the revision ahead of the map, triggering a follow-up scan. Concurrent clients share pending scans. Live checks the revision once per second and uses the same state reconciliation as manual refresh. Pausing suspends polling. After one idle minute the watcher closes, and reopening it advances the revision to catch missed changes. Session eviction and server shutdown close watchers.
+
+### Path-aware live updates
+
+The watcher deduplicates changed paths until a scan takes the batch. Later writes accumulate separately. Only content changes to known sources can reuse an in-process inventory. The inventory stores configuration text and a monotonic timestamp in a weak map keyed by the last successful snapshot. The indexer copies the prior analysis table, replaces dirty entries, restores diagnostic order and resolves dependencies again. SQLite skips unchanged rows when the in-memory entry and stored hash agree.
+
+Use full discovery and hash validation for startup, manual requests, interrupted watches, uncertain or structural events, changes to configuration or ignore rules, over 64 distinct paths, incomplete inventories, Clang enrichment, hard links, files of at least 2 MiB and read failures. A full check is also required on the next update once the inventory reaches five minutes of age. A completely silent missed event can remain undetected until another update or manual refresh.

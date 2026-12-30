@@ -5,6 +5,7 @@ import { memoryCache } from "./cache/memory";
 import { analyze } from "./indexing/analysis";
 import type { IndexOptions } from "./indexing/context";
 import { discover } from "./indexing/discovery";
+import { remember, restore } from "./indexing/live";
 import { resolveDependencies } from "./indexing/resolution";
 import { readText } from "./indexing/source";
 
@@ -57,7 +58,10 @@ export async function indexRepository(
 	report("discover");
 	const read = (path: string, max = limit) => readText(root, path, max);
 	const context = { root, repo, queue, configs, options, read, report };
-	await discover(context);
+	const checked = performance.now();
+	const prior = await restore(context);
+	if (!prior) await discover(context);
+	const cleanDiscovery = repo.issues.length === 0;
 	report("analyze");
 	// Clang enrichment mutates definitions, so keep enriched snapshots isolated.
 	const cache = options.clangAst
@@ -68,6 +72,24 @@ export async function indexRepository(
 			);
 	try {
 		await analyze(context, cache);
+		if (prior) {
+			// A read may race with a deletion or atomic save. Rediscover before publishing.
+			if (queue.some(({ path }) => !Object.hasOwn(repo.analysis, path))) {
+				return indexRepository(root, includeDirs, {
+					...options,
+					changedPaths: undefined,
+				});
+			}
+			repo.issues = [];
+			for (const [path, data] of Object.entries(repo.analysis)) {
+				for (const message of data.errors) repo.issues.push({ path, message });
+			}
+		}
+		if (
+			cleanDiscovery &&
+			queue.every(({ path }) => Object.hasOwn(repo.analysis, path))
+		)
+			remember(context, prior?.checked ?? checked);
 		report("resolve", queue.length);
 		await resolveDependencies(context, includeDirs);
 		await cache?.publish(repo);

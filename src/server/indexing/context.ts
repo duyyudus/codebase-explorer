@@ -18,6 +18,8 @@ export type IndexOptions = {
 		size: number;
 	}) => void;
 	previous?: Snapshot;
+	// Only supplied by an uninterrupted watcher for unambiguous content edits.
+	changedPaths?: ReadonlySet<string>;
 	openCache?: OpenCache;
 	annotations?: string[];
 	database?: string;

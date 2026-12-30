@@ -101,6 +101,7 @@ export async function analyze(
 	for (const [i, data] of results.entries()) {
 		const path = queue[i].path;
 		if (typeof data === "string") {
+			delete repo.analysis[path];
 			repo.issues.push({ path, message: data });
 			continue;
 		}

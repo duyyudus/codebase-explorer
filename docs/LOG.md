@@ -230,3 +230,7 @@ On yllama.cpp, replacing individual SQLite queries for memory hits with a coveri
 ## 5.3 Watch local folders and refresh the map automatically
 
 The final yllama.cpp restart and refresh reproduced the baseline digest with 2,846 hits and zero parses. Verified live add and removal on a temporary copy, plus search, source and Back on the fork. Added nested ignore filtering and idle watcher cleanup. Lint, build, 35 unit tests and 17 Edge tests passed.
+
+## 5.4 Index changed source paths during live updates
+
+Measured five direct edits to src/llama.cpp in a temporary copy of yllama.cpp. Median indexing fell from 1,237 ms to 197 ms, with one source read instead of 2,846. Every snapshot matched manual refresh. The initial directory event burst triggered the fallback. See BENCHMARK.md for methodology. Lint, build, 39 unit and 17 Edge tests passed.

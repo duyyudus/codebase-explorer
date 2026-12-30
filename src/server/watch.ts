@@ -17,17 +17,30 @@ export function watchProject(root: string, options: IndexOptions) {
 	let ignored: (path: string) => boolean = () => false;
 	let watcher: FSWatcher | undefined;
 	let revision = 0;
+	// Undefined means discovery is required. Swap sets at scan start so that
+	// notifications arriving during a scan belong to the next revision.
+	let paths: Set<string> | undefined;
+	function take() {
+		const batch = paths;
+		paths = new Set();
+		return batch;
+	}
+	function invalidate() {
+		paths = undefined;
+	}
+
 	let idle: NodeJS.Timeout | undefined;
 	let debounce: NodeJS.Timeout | undefined;
 	let first = 0;
 	function close() {
+		invalidate();
 		clearTimeout(idle);
 		clearTimeout(debounce);
 		first = 0;
 		watcher?.close();
 		watcher = undefined;
 	}
-	function changed(filename: string | null) {
+	function changed(event: string, filename: string | null) {
 		const path = filename?.split(sep).join("/");
 		if (path && !inputs.has(path)) {
 			const parts = path.split("/");
@@ -38,6 +51,22 @@ export function watchProject(root: string, options: IndexOptions) {
 				ignored(path)
 			)
 				return;
+		}
+		if (
+			!path ||
+			event !== "change" ||
+			inputs.has(path) ||
+			path
+				.split("/")
+				.some(
+					(part) =>
+						!part || part === "." || part === ".." || part === ".gitignore",
+				)
+		)
+			invalidate();
+		else if (paths) {
+			paths.add(path);
+			if (paths.size > 64) invalidate();
 		}
 		clearTimeout(debounce);
 		// Coalesce editor save bursts, but do not starve continuous writes.
@@ -53,12 +82,9 @@ export function watchProject(root: string, options: IndexOptions) {
 	}
 	function current() {
 		if (!watcher) {
+			invalidate();
 			try {
-				watcher = watch(
-					root,
-					{ recursive: true, persistent: false },
-					(_, file) => changed(file),
-				);
+				watcher = watch(root, { recursive: true, persistent: false }, changed);
 				watcher.on("error", close);
 				// Changes may have happened while no browser was listening.
 				revision++;
@@ -73,6 +99,8 @@ export function watchProject(root: string, options: IndexOptions) {
 	}
 	return {
 		current,
+		take,
+		invalidate,
 		close,
 		onIgnoreRules: (rules: typeof ignored) => {
 			ignored = rules;
