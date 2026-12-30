@@ -97,3 +97,7 @@ See the [architecture guide](ARCHITECTURE.md) and [regression results](BENCHMARK
 ## Welcome and project switching
 
 Run `pnpm explore` without a path, `pnpm dev` or the Windows launcher. Welcome supports browsing, absolute paths, a CLI suggestion, the last folder in this tab and Storefront. Close returns to Welcome with a fresh navigation history. Theme preferences survive.
+
+### 5.1 Add transactional SQLite analysis storage
+
+The SQLite adapter stores per-file analysis and validates content and parser compatibility. It can be selected through the existing cache interface.

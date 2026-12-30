@@ -66,10 +66,14 @@ export async function indexRepository(
 				{ root, annotations: options.annotations ?? [], analyzerVersion },
 				options.previous,
 			);
-	await analyze(context, cache);
-	report("resolve", queue.length);
-	await resolveDependencies(context, includeDirs);
-	await cache?.publish(repo);
-	report("prepare", queue.length);
-	return repo;
+	try {
+		await analyze(context, cache);
+		report("resolve", queue.length);
+		await resolveDependencies(context, includeDirs);
+		await cache?.publish(repo);
+		report("prepare", queue.length);
+		return repo;
+	} finally {
+		cache?.close?.();
+	}
 }

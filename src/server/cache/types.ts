@@ -4,6 +4,7 @@ import type { Analysis, Snapshot } from "../../index-model";
 // Entries absent from the new snapshot are removed implicitly.
 export interface AnalysisCache {
 	readonly warm: boolean;
+	close?(): void;
 	get(
 		path: string,
 		hash: string,

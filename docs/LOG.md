@@ -218,3 +218,7 @@ Recorded final measurements in BENCHMARK.md and module boundaries in ARCHITECTUR
 ## Welcome and project switching
 
 Deferred scans until a folder or demo is selected. Browse lists immediate child folders. The previous folder shortcut uses tab session storage. Returning to Welcome resets the frontend while server scans can finish in the background. Restricted folder APIs to loopback with host and origin checks. Verified yllama.cpp → Close → mixed → TypeScript source in Edge. Lint, build, 31 unit tests and 16 browser tests passed. Verified source access across separate project tabs. The interaction benchmark waits for Welcome shortcuts before choosing a project.
+
+## 5.1 Add transactional SQLite analysis storage
+
+Baseline on yllama.cpp 5a76ebf81 at 32a7dea took 12,703 ms for full indexing and 908 ms for memory refresh. Both matched the Phase 4.5 snapshot. Tested cache reopen, incompatible scopes, damaged rows and unavailable storage. Type check, lint and 33 unit tests passed.

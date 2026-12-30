@@ -31,4 +31,4 @@ With a running server and a warm index, use `pnpm exec tsx scripts/interaction.t
 
 `server/cache/types.ts` defines a scan-scoped reader and a bulk publish operation. The default memory implementation attaches compatibility metadata to snapshots through weak keys. Scope includes the canonical root, annotations and analyzer version. Bump the version when stored parser semantics change. Clang AST enrichment mutates definitions and bypasses caching.
 
-The Phase 5 adapter can use the same interface for persistent storage. Persist per-file analysis only. Recompute repository-wide relationships on every scan. Individual read failures fall back to parsing. Opening or publishing a cache can currently fail the scan. Define persistent storage error handling before enabling SQLite.
+The SQLite adapter stores a database per canonical root and checks the analyzer version, annotations, source hash and payload checksum. A transaction replaces changed rows and removes obsolete ones. Each scan closes its connection in a finally block. Open and publish failures fall back to memory.
