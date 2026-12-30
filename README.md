@@ -31,6 +31,10 @@ For a full scan with multiple workers, a C/C++ header ending in `.h` and at leas
 
 ## Large repositories
 
+Large packages fill each column from top to bottom before continuing to the right. Expanding a package pushes overlapping neighbors down or right. Collapsing it restores their positions. Choose a preset to repack the map. In a zoomed-out overview, click a column to zoom into it at 100%.
+
+Package colors follow repository paths. Nested folder icons gradually blend toward the text color as depth increases.
+
 Filter top-level groups in the inspector or search for a file. Select **Focus neighbors** to see up to 16 directly connected files or folders plus their ancestors. The hidden count covers distinct connected endpoints. Expand folders first to inspect individual files. The inspector still lists relationships outside the focused map. Use **Exit focus** to restore the previous camera.
 
 See the [Phase 4 measurements](docs/LOG.md#phase-4--dense-maps-and-navigation) for the local benchmark procedure and limitations.

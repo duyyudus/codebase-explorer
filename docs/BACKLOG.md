@@ -64,8 +64,55 @@ Exit when the user test works using either keyboard or pointer.
 - [x] Measure each native parse and recovery stage and benchmark split recovery on yllama.cpp.
 - [x] Implement and benchmark bounded large-header recovery with a fallback when no worker is available, deterministic scoring and early exit tests.
 
+## Proposed roadmap
+
+- [ ] Use yllama.cpp to compare exploration of unfamiliar code with the usual IDE workflow. Record navigation friction and revisit priorities.
+
+### 5. Persistent indexing
+
+- [ ] 5.1 Store per-file analysis in SQLite with content hashes and analyzer versioning.
+- [ ] 5.2 Reuse valid entries on startup, handle changed and deleted files, and rebuild dependency resolution. Benchmark restarts and unchanged refreshes on yllama.cpp.
+- [ ] 5.3 Watch for filesystem changes and update the map automatically while preserving selection and camera position.
+
+### 6. Code navigation
+
+- [ ] Jump from a symbol to its definition.
+- [ ] Find references and open their source locations.
+- [ ] Add syntax highlighting to the source drawer.
+
+### 7. Architecture exploration
+
+- [ ] Trace dependency paths between files or packages.
+- [ ] Show which files and packages a change could affect.
+- [ ] Detect and visualize circular dependencies.
+
+### 8. UI and UX refinement
+
+- [ ] Restore workspace state across sessions.
+- [x] Combine adaptive masonry with multi-column packages, stable starting columns, and a zoomable overview.
+- [x] Keep expanding packages anchored and move overlapping neighbors down or right.
+- [ ] Evaluate navigation in deep packages that flow across several columns.
+- [x] Use repository-relative package paths for stable default colors on the map and in the inspector.
+- [x] Avoid package color collisions and vary inherited folder colors by depth in both themes.
+
+### 9. Intelligence layer
+
+- [ ] Offer opt-in explanations of selections with source citations, explicit data-sharing choices and a clear distinction between inference and observed imports.
+- [ ] Generate architectural summaries grounded in the dependency graph.
+- [ ] Answer natural-language questions with links to supporting code.
+
 ## Later
 
+### Optional package color modes
+
+- [ ] Language — show the dominant programming language in each package.
+- [ ] Dependency heatmap — show incoming or outgoing dependency counts.
+- [ ] Coupling — highlight the strength of cross-package connections.
+- [ ] Analysis coverage — show the percentage of successfully analyzed files.
+- [ ] Git activity — show how frequently files changed recently.
+- [ ] Neutral — use a uniform package color while preserving selection and dependency highlights.
+
+### Other ideas
+
 - [ ] Evaluate bundler-specific aliases, TypeScript project references and additional preprocessor flags.
-- [ ] Offer opt-in Explain selection with source citations, explicit data-sharing choices and a clear distinction between inference and observed imports.
-- [ ] Evaluate persistent indexing, call graphs, runtime traces and Git overlays based on observed needs.
+- [ ] Evaluate call graphs, runtime traces and Git overlays based on observed needs.

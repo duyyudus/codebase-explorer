@@ -71,3 +71,13 @@ Scans with at least 200 supported files use available logical processors minus f
 The [worker benchmark](BENCHMARK.md#parser-worker-sweep) compares time, CPU and peak working set. For the tested Ryzen 7 7800X3D and yllama.cpp fork, the automatic setting selects 12 workers.
 
 The opt-in worker trace records native parsing and recovery timings. A [single-header experiment](BENCHMARK.md#recovery-pass-costs) reduced indexing time on yllama.cpp. The indexer now uses [selective parallel recovery](BENCHMARK.md#selective-recovery-in-the-indexer) for .h files of at least 2 MiB with multiple workers. One header at a time can borrow up to two workers. A worker can always finish alone if no helper is available.
+
+## Adaptive package layout
+
+Packages use masonry placement. Large packages read down each column and then across. Manual toggles use the original columns as anchors. Extra height pushes cards below, and extra width shifts overlapping neighbors to the right. Collapsing restores the previous layout. Presets and workspace resizes recalculate placement. Search, focus, history and dependency endpoints use the same row positions.
+
+On large maps, zoom levels below 22% show a compact overview. Click a column to zoom to 100% at that position.
+
+Package colors now follow the repository-relative path across layout changes, focus, filtering and refreshes. The overview and inspector use the same hues as the map.
+
+Top-level packages use distinct hues for up to 360 folders. Nested folder icons share the package hue and blend toward the text color in small steps through depth five. Changing the top-level folder set can reassign colors.

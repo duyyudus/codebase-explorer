@@ -164,3 +164,25 @@ The [paired benchmark](BENCHMARK.md#selective-recovery-in-the-indexer) measured 
 ## Phase 4 checkpoint
 
 Grouped the dense map changes, local indexing optimizations, regression fixtures and benchmark scripts in one checkpoint. The automated Python navigation task passed. A timed comparison with a participant using their own editor remains open.
+
+## A+B layout on yllama.cpp
+
+The initial layout uses the workspace width and estimated card area to choose the column count. The active preset provides stable starting columns for manual edits. A package with over 36 visible child rows flows into multiple columns. The first implementation moved overlapping cards down when a package grew wider. A preset change, a workspace resize or switching to a focused neighborhood can repack the map.
+
+Compared the full tree at a 1,152 px map width on revision 5a76ebf81. The original three-column grid measured 924 × 191,214 layout pixels. The new All files layout measured 10,688 × 9,280. Both used the same 5,516 rows. These dimensions are before zoom.
+
+Fitting the whole map initially mounted all 5,516 rows. Added an overview that retains active relationships and uses clickable column strips for fine detail. With include selected, the final Edge check mounted 178 rows and preserved 118 edges. A single All files measurement took 83 ms versus 418 ms in the first A+B build. Verified zoom from 7% to 100%, search, source and Back.
+
+## Package identity colors
+
+Replaced palette positions with a path hash mapped to a hue. The themes use different lightness values for the same hue and chroma. The initial hash assigned the same hue to media and ui. Selection and dependency direction still use their existing visual cues.
+
+### Package color separation and inheritance
+
+Assign folders in path order before loose files. Rotate repeated hash preferences and favor perceptually separated OKLab colors. Reuse hues after 360 assignments. Nested icons blend 8% toward the foreground per level, capped at 40%.
+
+Edge rendered 28 distinct badge colors for 28 packages in yllama.cpp in each theme. Verified sibling matches and successive depth changes under ggml/src/ggml-cpu/arch/arm. Lint, build, 28 unit tests and 12 browser tests passed.
+
+## Anchored expansion
+
+Separated vertical stacking from horizontal collision handling. In the eight-column yllama.cpp preview, expanding common then src kept src at (1896, 684) and shifted common right by 316 px. Collapsing src restored common. Verified 29 unit and 12 browser tests.

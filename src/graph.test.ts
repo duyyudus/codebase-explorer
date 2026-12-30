@@ -1,6 +1,18 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { layout, neighborhood, project, tree, visible } from "./graph";
+import {
+	anchors,
+	assignments,
+	layout,
+	neighborhood,
+	project,
+	route,
+	rowBox,
+	stride,
+	tree,
+	visible,
+	width,
+} from "./graph";
 import { indexRepository } from "./server/indexer";
 
 const { files, sites, analysis, issues } = await indexRepository(
@@ -85,4 +97,91 @@ test("a heavily imported header still shows its own includes", () => {
 	const focus = neighborhood(project(sites, "header", new Set()), "header");
 	expect(focus.links.outgoing.has("z")).toBe(true);
 	expect(focus.hidden).toBe(15);
+});
+
+test("masonry fills shorter columns and keeps assignments across nested toggles", () => {
+	const rows = tree([
+		...Array.from({ length: 12 }, (_, i) => `a/${i}.ts`),
+		...Array.from({ length: 85 }, (_, i) => `b/sub/${i}.py`),
+		"c/x",
+		"d/y",
+		"e/z",
+		"f/w",
+		"g/u",
+	]);
+	const initial = layout(rows, new Set(["a", "b"]), stride * 4);
+	const fixed = assignments(initial);
+	const after = layout(rows, new Set(["a", "b", "b/sub"]), stride * 4, fixed);
+	expect(after[1].x).toBe(initial[1].x);
+	expect(after[2].x).toBe(initial[2].x + 2 * stride);
+	expect(after[2].y).toBe(initial[2].y);
+	expect(initial[4].x).toBe(initial[2].x);
+	expect(initial[4].y).toBeLessThan(initial[0].h);
+	expect(after[1].columns).toBe(3);
+	expect(after[0]).toEqual(initial[0]);
+	for (const [i, a] of after.entries()) {
+		for (const b of after.slice(i + 1)) {
+			expect(
+				a.x + a.w <= b.x ||
+					b.x + b.w <= a.x ||
+					a.y + a.h <= b.y ||
+					b.y + b.h <= a.y,
+			).toBe(true);
+		}
+	}
+	expect(layout(rows, new Set(["a", "b"]), stride * 4, fixed)).toEqual(initial);
+});
+test("column-major file positions determine dependency endpoints and search anchors", () => {
+	const cards = layout(
+		tree(Array.from({ length: 90 }, (_, i) => `pkg/${i}.h`)),
+		new Set(["pkg"]),
+	);
+	const card = cards[0];
+	expect(card.columns).toBe(3);
+	expect(card.w).toBe(2 * stride + width);
+	expect(rowBox(card, 31).top).toBe(rowBox(card, 1).top);
+	const points = anchors(cards);
+	expect(points.get("pkg/30.h")?.x).toBe(stride);
+	expect(points.get("pkg/89.h")?.x).toBe(2 * stride);
+	expect(
+		new Set([...points.values()].map((p) => [p.x, p.mid].join(","))).size,
+	).toBe(91);
+	for (const [a, b] of [
+		["pkg/0.h", "pkg/89.h"],
+		["pkg/89.h", "pkg/0.h"],
+		["pkg/1.h", "pkg/30.h"],
+	]) {
+		const line = route(cards, points, a, b, false);
+		expect(line).toContain(` V${points.get(b)?.mid} H`);
+	}
+});
+test("wider workspaces allow more top-level columns", () => {
+	const flat = tree(Array.from({ length: 12 }, (_, i) => String(i)));
+	const columns = (w: number) =>
+		new Set(layout(flat, new Set(), w).map((c) => c.x)).size;
+	expect(columns(1500)).toBeGreaterThan(columns(700));
+});
+
+test("a wide right neighbor never forces expansion below it", () => {
+	const rows = tree([
+		"a/file",
+		...["common", "src"].flatMap((name) =>
+			Array.from({ length: 50 }, (_, i) => `${name}/${i}`),
+		),
+		"tests/file",
+		"tools/file",
+	]);
+	const base = layout(rows, new Set(), stride * 2);
+	const pinned = assignments(base);
+	const before = layout(rows, new Set(["common"]), stride * 2, pinned);
+	const after = layout(rows, new Set(["common", "src"]), stride * 2, pinned);
+	expect(after[2]).toMatchObject({
+		x: before[2].x,
+		y: before[2].y,
+		columns: 2,
+	});
+	expect(after[1]).toMatchObject({ x: before[1].x + stride, y: before[1].y });
+	expect(after[0]).toEqual(before[0]);
+	expect(after[4].y).toBeGreaterThan(before[4].y);
+	expect(after[4].x).toBe(before[4].x);
 });

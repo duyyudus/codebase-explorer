@@ -43,70 +43,192 @@ export function project(sites: Site[], sel: string, open: Set<string>) {
 	return { incoming, outgoing };
 }
 export const width = 260;
-export type Card = { rows: Row[]; x: number; y: number; h: number };
-export function layout(rows: Row[], open: Set<string>) {
-	const cards: Card[] = [];
-	let y = 0;
+export const stride = width + 56;
+export const rowHeight = 40;
+export const headerHeight = 49;
+const gap = 56;
+export type Card = {
+	rows: Row[];
+	x: number;
+	y: number;
+	h: number;
+	w: number;
+	columns: number;
+	perColumn: number;
+};
+type Point = { x: number; mid: number; w: number };
+export type Columns = Map<string, { start: number; span: number }>;
+
+// Read each package down a column, then across. A tall package can grow
+// beyond the viewport, but the number of columns grows sublinearly.
+function dimensions(rows: Row[]) {
+	const count = rows.length - 1;
+	const columns = Math.max(
+		1,
+		Math.min(Math.ceil(count / 36), Math.ceil(Math.sqrt(count / 7))),
+	);
+	const perColumn = Math.ceil(count / columns);
+	return {
+		rows,
+		columns,
+		perColumn,
+		w: (columns - 1) * stride + width,
+		h: headerHeight + 9 + perColumn * rowHeight,
+	};
+}
+
+export function layout(
+	rows: Row[],
+	open: Set<string>,
+	viewport = 1024,
+	pinned?: Columns,
+) {
 	const groups = new Map<string, Row[]>();
 	for (const row of rows) {
 		if (visible(row.path, open) !== row.path) continue;
-		const root = row.path.split("/")[0];
-		const children = groups.get(root) ?? [];
-		children.push(row);
-		groups.set(root, children);
+		const key = row.path.split("/")[0];
+		const group = groups.get(key) ?? [];
+		group.push(row);
+		groups.set(key, group);
 	}
-	for (const group of groups.values()) {
-		const col = cards.length % 3;
-		if (!col && cards.length)
-			y += Math.max(...cards.slice(-3).map((c) => c.h)) + 66;
-		cards.push({
-			rows: group,
-			x: col * (width + 72),
-			y,
-			h: 58 + 40 * (group.length - 1),
-		});
-	}
+	const blocks = Array.from(groups.values(), dimensions);
+	// Estimate the total footprint, including the gaps around collapsed cards.
+	const area = blocks.reduce(
+		(sum, b) => sum + b.columns * stride * (b.h + gap),
+		0,
+	);
+	const aspect = Math.max(0.8, Math.min(2, viewport / 740));
+	const tracks = Math.max(
+		1,
+		Math.round(viewport / stride),
+		Math.round(Math.sqrt(area * aspect) / stride),
+	);
+	// Each track stores the bottom of the previous card plus its margin.
+	const heights: number[] = [];
+	const level = (start: number, span: number) => {
+		let y = 0;
+		for (let i = start; i < start + span; i++) y = Math.max(y, heights[i] ?? 0);
+		return y;
+	};
+	const cards = blocks.map((block) => {
+		const fixed = pinned?.get(block.rows[0].path);
+		// Reserve only the original footprint vertically. Extra width pushes right.
+		const span = Math.min(block.columns, fixed?.span ?? block.columns);
+		let col = fixed?.start ?? 0,
+			y = level(col, span);
+		if (fixed === undefined) {
+			for (let i = 1; i <= tracks - span; i++) {
+				const candidate = level(i, span);
+				if (candidate < y) {
+					col = i;
+					y = candidate;
+				}
+			}
+		}
+		for (let i = col; i < col + span; i++) heights[i] = y + block.h + gap;
+		return { ...block, x: col * stride, y };
+	});
+	if (pinned) pushRight(cards);
 	return cards;
 }
-// Run through the column gutters and the gap above the lower card.
+
+// Sweep in original column order. Index occupied vertical intervals in bands
+// so a tall map does not require comparing every pair of cards.
+function pushRight(cards: Card[]) {
+	const bands = new Map<number, Card[]>();
+	const step = headerHeight + gap;
+	for (const card of [...cards].sort((a, b) => a.x - b.x)) {
+		const bottom = card.y + card.h + gap;
+		for (let i = Math.floor(card.y / step); i < Math.ceil(bottom / step); i++) {
+			const band = bands.get(i) ?? [];
+			for (const left of band) {
+				if (left.y < bottom && left.y + left.h + gap > card.y)
+					card.x = Math.max(card.x, left.x + left.w + gap);
+			}
+			band.push(card);
+			bands.set(i, band);
+		}
+	}
+}
+
+export function assignments(cards: Card[]): Columns {
+	return new Map(
+		cards.map((c) => [
+			c.rows[0].path,
+			{ start: c.x / stride, span: c.columns },
+		]),
+	);
+}
+
+export function rowBox(card: Card, i: number) {
+	if (!i) return { left: 0, top: 0, w: card.w, height: headerHeight };
+	return {
+		left: Math.floor((i - 1) / card.perColumn) * stride,
+		top: headerHeight + ((i - 1) % card.perColumn) * rowHeight,
+		w: width,
+		height: rowHeight,
+	};
+}
+
+export function anchors(cards: Card[]) {
+	const points = new Map<string, Point>();
+	for (const card of cards)
+		card.rows.forEach((row, i) => {
+			const b = rowBox(card, i);
+			points.set(row.path, {
+				x: card.x + b.left,
+				mid: card.y + b.top + b.height / 2,
+				w: b.w,
+			});
+		});
+	return points;
+}
+
+// Internal column gutters line up with the spaces between packages.
+// Cross intervening tracks in their nearest clear horizontal gap.
 export function route(
 	cards: Card[],
+	points: Map<string, Point>,
 	source: string,
 	target: string,
 	incoming: boolean,
 ) {
-	function point(path: string) {
-		const card = cards.find((c) => c.rows.some((r) => r.path === path));
-		if (!card) throw Error(`Invisible endpoint ${path}`);
-		const index = card.rows.findIndex((r) => r.path === path);
-		return {
-			x: card.x,
-			y: card.y,
-			mid: card.y + (index ? 29 + 40 * index : 25),
-		};
+	const a = points.get(source),
+		b = points.get(target);
+	if (!a || !b) throw Error("Invisible dependency endpoint");
+	const same = a.x === b.x || a.x + a.w === b.x + b.w;
+	let side = a.x < b.x ? 1 : -1;
+	if (same) side = a.w === b.w ? (incoming ? -1 : 1) : a.x === b.x ? -1 : 1;
+	const end = same ? side : -side;
+	const pad = incoming ? 22 : 14;
+	const x = a.x + (side > 0 ? a.w : 0),
+		z = b.x + (end > 0 ? b.w : 0);
+	let rail = x + side * pad;
+	const finish = z + end * pad;
+	let d = `M${x} ${a.mid} H${rail}`;
+	if (!same) {
+		const direction = Math.sign(finish - rail);
+		const startY = (a.mid + b.mid) / 2;
+		// Use a separate crossing height per track so a tall card in one
+		// column doesn't send the entire line to the top of the repository.
+		while (Math.abs(finish - rail) > stride / 2) {
+			const center = rail + (direction * stride) / 2;
+			let y = startY;
+			for (const card of cards) {
+				if (center < card.x || center > card.x + card.w) continue;
+				const above = card.y - pad,
+					below = card.y + card.h + pad;
+				if (y > above && y < below) {
+					y = y - above < below - y ? above : below;
+					break;
+				}
+			}
+			rail += direction * stride;
+			d += ` V${y} H${rail}`;
+		}
+		if (finish !== rail) d += ` V${startY} H${finish}`;
 	}
-	const a = point(source),
-		b = point(target);
-	const side = a.x === b.x ? (incoming ? -1 : 1) : a.x < b.x ? 1 : -1;
-	const end = a.x === b.x ? side : -side;
-	const x = a.x + (side > 0 ? width : 0),
-		z = b.x + (end > 0 ? width : 0);
-	const gap = incoming ? 26 : 14;
-	const via =
-		a.x === b.x ? "" : ` V${Math.max(a.y, b.y) - gap} H${z + end * gap}`;
-	return (
-		"M" +
-		x +
-		" " +
-		a.mid +
-		" H" +
-		(x + side * gap) +
-		via +
-		" V" +
-		b.mid +
-		" H" +
-		z
-	);
+	return `${d} V${b.mid} H${z}`;
 }
 
 // Rank distinct endpoints by total evidence in both directions.

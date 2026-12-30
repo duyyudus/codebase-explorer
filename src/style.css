@@ -130,23 +130,53 @@ aside h3 :where(svg) {
 	height: 17px;
 }
 .card {
+	position: relative;
 	border-radius: 13px;
 	background: var(--paper);
 	box-shadow:
 		0 3px 8px #203a6212,
 		0 0 0 1px light-dark(#cad3e1, #333b47);
-	padding-bottom: 9px;
+	background-image: repeating-linear-gradient(
+		to right,
+		transparent 0 var(--column),
+		color-mix(in srgb, var(--line) 22%, transparent) var(--column) var(--stride)
+	);
 	overflow: hidden;
 }
+.overviewName {
+	position: absolute;
+	inset: 0 auto auto 0;
+	padding: 4px 6px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--foreground);
+	background: color-mix(in srgb, var(--tone) 14%, var(--paper));
+	transform-origin: top left;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.overviewColumn {
+	position: absolute;
+	background: repeating-linear-gradient(
+		to bottom,
+		color-mix(in srgb, var(--tone) 28%, var(--paper)) 0 28px,
+		transparent 28px 40px
+	);
+	cursor: zoom-in;
+}
+.overviewColumn:hover {
+	background-color: color-mix(in srgb, var(--tone) 25%, var(--paper));
+}
 .row {
-	height: 40px;
+	position: absolute;
 	gap: 0;
 	padding-right: 9px;
 	font-weight: 500;
 }
 .row.top {
-	height: 49px;
-	background: color-mix(in srgb, var(--tone) 6%, var(--paper));
+	background: color-mix(in srgb, var(--tone) 12%, var(--paper));
 	border-bottom: 1px solid var(--line);
 	font-weight: 650;
 	font-size: 16px;
@@ -177,6 +207,9 @@ aside h3 :where(svg) {
 }
 .label:where(:not([aria-pressed="true"])) > svg {
 	color: light-dark(#788aa4, #94979c);
+}
+.label[aria-pressed="false"] > .nestedFolder {
+	color: color-mix(in oklab, var(--tone) var(--inheritance), var(--foreground));
 }
 .label:has(> svg.lucide-file-code-2) {
 	font:

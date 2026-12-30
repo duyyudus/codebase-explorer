@@ -11,6 +11,7 @@ import {
 import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { coverage, language, status } from "./coverage";
 import { Drawer, Finder, searchIndex, type Target } from "./Explore";
+import { packageColors } from "./package-colors";
 import { Scan } from "./Scan";
 import "@xyflow/react/dist/style.css";
 import {
@@ -47,12 +48,18 @@ import { createRoot } from "react-dom/client";
 import { create } from "zustand";
 import {
 	ancestors,
+	anchors,
+	assignments,
 	type Card,
+	headerHeight,
 	layout,
 	neighborhood,
 	project,
 	route,
+	rowBox,
+	rowHeight,
 	type Site,
+	stride,
 	tree,
 	visible,
 	width,
@@ -97,14 +104,7 @@ const icons = new Map(
 		shared: Layers,
 	}),
 );
-const colors = [
-	"light-dark(#326ce0, #59c2ff)",
-	"light-dark(#734ada, #d2a6ff)",
-	"light-dark(#078461, #aad94c)",
-	"light-dark(#ba6108, #ffb454)",
-	"light-dark(#ca457d, #f07178)",
-	"light-dark(#526580, #acb6bf)",
-];
+const colors = packageColors(roots);
 const presets = [sample ? "Packages" : "Top level", "Folders", "All files"];
 const expanded = (level: number) =>
 	new Set(
@@ -112,10 +112,12 @@ const expanded = (level: number) =>
 			.filter((r) => r.count && (level === 2 || r.depth < level))
 			.map((r) => r.path),
 	);
+const initialOpen = sample
+	? new Set([...expanded(1), "checkout/services", "inventory/storage"])
+	: expanded(0);
 const useView = create(() => ({
-	open: sample
-		? new Set([...expanded(1), "checkout/services", "inventory/storage"])
-		: expanded(0),
+	open: initialOpen,
+	basis: initialOpen,
 	focus: null as Viewport | null,
 	source: null as Target | null,
 	sel: "",
@@ -192,8 +194,10 @@ function closeSource() {
 	useView.setState({ source: null });
 }
 
+let pendingReveal: string | undefined;
 function reveal(file: string, line = 0) {
 	const open = new Set([...useView.getState().open, ...ancestors(file)]);
+	pendingReveal = file;
 	set({
 		open,
 		sel: file,
@@ -201,15 +205,6 @@ function reveal(file: string, line = 0) {
 		panel: true,
 		source: line ? { path: file, line, endLine: line } : null,
 	});
-	const card = layout(rows, open).find((c) =>
-		c.rows.some((r) => r.path === file),
-	);
-	if (card)
-		camera?.setCenter(
-			card.x + width / 2,
-			card.y + card.rows.findIndex((r) => r.path === file) * 40 + 28,
-			{ zoom: 1 },
-		);
 }
 
 const matches = new Map<string, Set<string>>();
@@ -219,8 +214,12 @@ for (const file of files) {
 	for (const path of [...ancestors(file), file]) paths.add(path);
 	matches.set(key, paths);
 }
-function change(open: Set<string>) {
-	set((s) => ({ open, sel: visible(s.sel, open) }));
+function change(open: Set<string>, repack = false) {
+	set((s) => ({
+		open,
+		basis: repack ? open : s.basis,
+		sel: visible(s.sel, open),
+	}));
 }
 function toggle(p: string) {
 	const next = new Set(useView.getState().open);
@@ -235,33 +234,74 @@ function select(p: string) {
 	}
 	set((s) => ({ sel: s.sel === p ? "" : p, panel: true, highlight: "" }));
 }
+function OverviewName({ card }: { card: Card }) {
+	const { zoom } = useViewport();
+	const room = card.w * zoom;
+	if (room < 50 || card.h * zoom < 40) return null;
+	return (
+		<div
+			className="overviewName"
+			aria-hidden="true"
+			style={{ width: room, transform: `scale(${1 / zoom})` }}
+		>
+			{card.rows[0].path}
+		</div>
+	);
+}
 function PackageCard({
 	data,
 }: {
-	data: { card: Card; index: number; links: ReturnType<typeof project> };
+	data: { card: Card; links: ReturnType<typeof project> };
 }) {
 	const open = useView((s) => s.open),
 		sel = useView((s) => s.sel),
 		highlight = useView((s) => s.highlight);
-	const { card, index, links } = data;
+	const { card, links } = data;
 	// Keep card geometry and edge anchors stable while scrolling large trees.
-	const range = useStore(({ transform: [, y, zoom], height }) => {
-		if (rows.length < 400 || !height) return `0:${card.rows.length}`;
-		const top = (-y / zoom - card.y) / 40;
-		const from = Math.min(
-			card.rows.length,
-			Math.max(0, Math.floor(top / 10) * 10 - 10),
-		);
-		const to = Math.max(
-			from,
-			Math.min(
-				card.rows.length,
-				Math.ceil((top + height / zoom / 40) / 10) * 10 + 10,
-			),
-		);
-		return `${from}:${to}`;
+	const range = useStore(({ transform: [x, y, z], width: w, height: h }) => {
+		if (rows.length < 400 || !w || !h) return "all";
+		const left = (-x / z - card.x) / stride,
+			top = (-y / z - card.y - headerHeight) / rowHeight;
+		if (
+			left > card.columns ||
+			left + w / z / stride < 0 ||
+			top > card.perColumn + 1 ||
+			top + h / z / rowHeight < -2
+		)
+			return "none";
+		if (z < 0.22 && card.rows.length > 1) return "overview";
+		const first = Math.max(0, Math.floor(left)),
+			last = Math.min(card.columns, Math.ceil(left + w / z / stride));
+		const start = Math.max(0, Math.floor(top / 5) * 5 - 3),
+			end = Math.min(
+				card.perColumn,
+				Math.ceil((top + h / z / rowHeight) / 5) * 5 + 3,
+			);
+		return [first, last, start, end].join(":");
 	});
-	const [from, to] = range.split(":").map(Number);
+	const indices: number[] = [];
+	if (range === "all") {
+		for (const i of card.rows.keys()) indices.push(i);
+	} else if (range === "overview") {
+		card.rows.forEach(({ path }, i) => {
+			if (
+				!i ||
+				path === sel ||
+				links.incoming.has(path) ||
+				links.outgoing.has(path) ||
+				(highlight && matches.get(highlight)?.has(path))
+			)
+				indices.push(i);
+		});
+	} else if (range !== "none") {
+		const [first, last, start, end] = range.split(":").map(Number);
+		indices.push(0);
+		for (let col = first; col < last; col++)
+			for (let row = start; row < end; row++) {
+				const i = 1 + col * card.perColumn + row;
+				if (i < card.rows.length) indices.push(i);
+			}
+	}
 	const Icon = sample ? (icons.get(card.rows[0].path) ?? Folder) : Folder;
 	return (
 		<div
@@ -269,12 +309,44 @@ function PackageCard({
 			style={
 				{
 					height: card.h,
-					paddingTop: from ? from * 40 + 9 : 0,
-					"--tone": colors[index % colors.length],
+					width: card.w,
+					"--stride": `${stride}px`,
+					"--column": `${width}px`,
+					"--tone": colors.get(card.rows[0].path),
 				} as CSSProperties
 			}
 		>
-			{card.rows.slice(from, to).map(({ path: p, depth, count }) => {
+			{range === "overview" &&
+				Array.from({ length: card.columns }, (_, col) => {
+					const first = 1 + col * card.perColumn;
+					const height =
+						Math.min(card.perColumn, card.rows.length - first) * rowHeight;
+					const path = card.rows[first].path;
+					return (
+						<button
+							key={`overview:${path}`}
+							type="button"
+							className="overviewColumn nodrag"
+							title={card.rows[0].path}
+							aria-label={`Zoom into ${card.rows[0].path}, column ${col + 1}`}
+							style={{ left: col * stride, top: headerHeight, width, height }}
+							onClick={(e) => {
+								const rect = e.currentTarget.getBoundingClientRect();
+								const ratio = e.detail
+									? (e.clientY - rect.top) / rect.height
+									: 0;
+								camera.setCenter(
+									card.x + col * stride + width / 2,
+									card.y + headerHeight + height * ratio,
+									{ zoom: 1 },
+								);
+							}}
+						/>
+					);
+				})}
+			{indices.map((i) => {
+				const { path: p, depth, count } = card.rows[i];
+				const box = rowBox(card, i);
 				const label = p.split("/").at(-1);
 				const incoming = links.incoming.has(p),
 					outgoing = links.outgoing.has(p);
@@ -290,6 +362,10 @@ function PackageCard({
 							(sel === p ? "selected" : incoming ? "in" : outgoing ? "out" : "")
 						}
 						style={{
+							top: box.top,
+							left: box.left,
+							width: box.w,
+							height: box.height,
 							paddingLeft:
 								(count ? 8 : 38) + Math.min(6, Math.max(0, depth - 1)) * 14,
 						}}
@@ -315,7 +391,15 @@ function PackageCard({
 							{!count ? (
 								<FileCode2 size={15} />
 							) : depth ? (
-								<Folder size={16} />
+								<Folder
+									className="nestedFolder"
+									size={16}
+									style={
+										{
+											"--inheritance": `${Math.max(60, 100 - depth * 8)}%`,
+										} as CSSProperties
+									}
+								/>
 							) : (
 								<span className="badge">
 									<Icon size={18} />
@@ -342,6 +426,7 @@ function PackageCard({
 					</div>
 				);
 			})}
+			{range === "overview" && <OverviewName card={card} />}
 		</div>
 	);
 }
@@ -770,10 +855,7 @@ function Inspector({ links }: { links: ReturnType<typeof project> }) {
 										<i
 											style={{
 												width: `${(n * 100) / maxImports}%`,
-												background:
-													colors[
-														roots.findIndex((r) => r.path === p) % colors.length
-													],
+												background: colors.get(p),
 											}}
 										/>
 									</span>
@@ -829,7 +911,7 @@ function App() {
 		document.documentElement.style.colorScheme = mode;
 	}, [mode]);
 
-	const { open, sel, panel, source, focus } = useView();
+	const { open, basis, sel, panel, source, focus } = useView();
 	const [searching, search] = useState(false);
 	const history = useHistory();
 	useLayoutEffect(() => {
@@ -841,23 +923,36 @@ function App() {
 	const nearby = useMemo(() => neighborhood(allLinks, sel), [allLinks, sel]);
 	const scoped = focus ? nearby : null;
 	const links = scoped?.links ?? allLinks;
-	const cards = useMemo(
-		() =>
-			layout(
-				scoped ? rows.filter((r) => scoped.paths.has(r.path)) : rows,
+	const viewport =
+		useStore((s) => s.width) || Math.max(320, window.innerWidth - 288);
+	const base = useMemo(() => layout(rows, basis, viewport), [basis, viewport]);
+	const cards = useMemo(() => {
+		if (scoped)
+			return layout(
+				rows.filter((r) => scoped.paths.has(r.path)),
 				open,
-			),
-		[open, scoped],
-	);
+				viewport,
+			);
+		return open === basis
+			? base
+			: layout(rows, open, viewport, assignments(base));
+	}, [base, basis, open, scoped, viewport]);
+	const points = useMemo(() => anchors(cards), [cards]);
+	useLayoutEffect(() => {
+		if (!pendingReveal) return;
+		const p = points.get(pendingReveal);
+		pendingReveal = undefined;
+		if (p) flow.setCenter(p.x + Math.min(p.w, width) / 2, p.mid, { zoom: 1 });
+	}, [flow, points]);
 	const nodes = useMemo(
 		() =>
-			cards.map((card, index) => ({
+			cards.map((card) => ({
 				id: card.rows[0].path,
 				type: "groupCard",
 				position: { x: card.x, y: card.y },
-				width,
+				width: card.w,
 				height: card.h,
-				data: { card, index, links },
+				data: { card, links },
 			})),
 		[cards, links],
 	);
@@ -1004,7 +1099,7 @@ function App() {
 										[...target].every((p) => open.has(p))
 									}
 									onClick={() => {
-										change(target);
+										change(target, true);
 										requestAnimationFrame(() => flow.fitView(fitOptions));
 									}}
 								>
@@ -1047,7 +1142,7 @@ function App() {
 						elementsSelectable={false}
 						fitView
 						fitViewOptions={fitOptions}
-						minZoom={0.15}
+						minZoom={0.03}
 						maxZoom={2}
 						onPaneClick={() => set({ sel: "", highlight: "" })}
 					>
@@ -1080,7 +1175,13 @@ function App() {
 															? "6 4"
 															: undefined
 													}
-													d={route(cards, isIn ? p : sel, isIn ? sel : p, isIn)}
+													d={route(
+														cards,
+														points,
+														isIn ? p : sel,
+														isIn ? sel : p,
+														isIn,
+													)}
 													stroke={color}
 													strokeWidth="2"
 													fill="none"
