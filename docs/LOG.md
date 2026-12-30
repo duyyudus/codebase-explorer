@@ -210,3 +210,7 @@ Separated discovery, worker scheduling, analysis, resolution, validated source r
 ## 4.5.6 Extract the in-memory analysis cache
 
 Added a scan-scoped cache with per-file lookups and one publish operation per successful resolution. The memory backend keeps weak snapshot keys and checks root, analyzer version, annotations and source hashes. Clang enrichment bypasses reuse. All 31 unit tests passed, including new dependency and failed lookup cases.
+
+## 4.5.7 Validate performance and document the architecture
+
+Recorded final measurements in BENCHMARK.md and module boundaries in ARCHITECTURE.md. Preserved shared expansion sets during history reconciliation. Full and refreshed fork snapshots matched the original hash. Confirmed anchored expansion and in-place refresh in the production CLI. Lint, build, 31 unit tests and 13 Edge tests passed.

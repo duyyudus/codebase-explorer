@@ -21,7 +21,7 @@ Dark mode is the initial theme. The header toggle remembers the chosen theme in 
 
 ## Completed — Phase 2
 
-Run `pnpm explore "C:\path\to\project"` from the explorer checkout. Open the printed loopback URL ending in `/local`. Refresh index rescans the same directory and resets the view. Stop the server with Ctrl+C. The storefront demo remains available through `pnpm dev`.
+Run `pnpm explore "C:\path\to\project"` from the explorer checkout. Open the printed loopback URL ending in `/local`. Refresh index rescans the same directory while preserving the camera, valid selections and expanded folders. Stop the server with Ctrl+C. The storefront demo remains available through `pnpm dev`.
 
 The CLI serves the built interface and a local in-memory index. The scanner respects nested .gitignore rules, skips symlinks and common generated directories, and reads UTF-8 Python files up to 8 MiB. Other files remain visible in the tree. Select a file to see definitions, import statements, source lines and direct dependencies. External or unresolved imports are listed separately from index errors.
 
@@ -50,7 +50,7 @@ Optional flags after the repository path
 
 ## Scan progress
 
-Initial scans and **Refresh index** show elapsed time, file discovery, source analysis, dependency resolution and map preparation. The percentage counts processed source files, including failed attempts. File discovery and finalization have no fixed percentage. Reopening a cached project skips scanning. **Retry scan** starts a fresh request after an interruption.
+The toolbar shows inline progress on refresh. Initial scans show elapsed time, file discovery, source analysis, dependency resolution and map preparation. The percentage counts processed source files, including failed attempts. File discovery and finalization have no fixed percentage. Reopening a cached project skips scanning. **Retry scan** starts a fresh request after an interruption.
 
 ## Phase 3 — Follow a dependency to source
 
@@ -84,9 +84,12 @@ Top-level packages use distinct hues for up to 360 folders. Nested folder icons 
 
 ## Phase 4.5 modularization
 
+See the [architecture guide](ARCHITECTURE.md) and [regression results](BENCHMARK.md#phase-45-regression-check).
+
 - 4.5.1 Record regression baselines and architecture guidelines.
 - 4.5.2 Extract frontend components and organize CSS.
 - 4.5.3 Separate graph model, layout and routing.
 - 4.5.4 Separate repository updates, view state and history.
 - 4.5.5 Split indexing stages and isolate worker scheduling.
 - 4.5.6 Extract the in-memory analysis cache.
+- 4.5.7 Validate performance and document the architecture.

@@ -161,3 +161,26 @@ foreach ($mode in 'serialA','parallelA','parallelB','serialB') {
 }
 Remove-Item Env:EXPLORER_TRACE_DIR
 ```
+
+## Phase 4.5 regression check
+
+Compared 30886fc with the refactored app on the same local yllama.cpp checkout at 5a76ebf81. Used default worker settings. Measurements are elapsed milliseconds. Full runs start a new indexer process with no previous snapshot. OS file caches were not flushed.
+
+| Operation | Before | After |
+| --- | ---: | ---: |
+| Full scan, benchmark script | 12,995 | 11,533 |
+| Full scan, snapshot script | 12,929 | 11,722 |
+| Unchanged refresh, snapshot script | 909 | 787 |
+| Warm map ready | 358 | 326 |
+| Select include | 110 | 61 |
+| All files | 229 | 200 |
+| Search include/llama.h | 250 | 232 |
+| Reveal file | 66 | 50 |
+| Source | 81 | 81 |
+| Back | 33 | 33 |
+
+Browser values are medians of three Edge runs at 1440 × 900 against a warm server. Excluded the fresh server's initial scan. Selection had a 904 ms outlier before refactoring. Treat these small samples as regression checks. They cannot establish a repeatable speedup.
+
+Full scans and unchanged refreshes produced the same serialized snapshot SHA-256, `3096773fe580996bfa2870b130184355334319e557389f51257920ab3d9abcd8`. All 4,998 files, 67,114 definitions and 7,230 links matched, including 633 inferred links. Both maps displayed 178 rows and 118 edges after All files with include selected.
+
+At an eight-column layout, expanding common and then src preserved the src anchor and shifted common right by 316 px. Refreshing with common expanded and include selected retained the camera transform, selection, 18 visible edges and expanded package. See [reproduction steps](ARCHITECTURE.md#refactoring-checks).

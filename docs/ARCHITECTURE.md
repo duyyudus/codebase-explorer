@@ -7,3 +7,28 @@ The local CLI serves a React application and an index of one repository. The sna
 Compare the same checkout with unchanged configuration. Run `pnpm exec tsx scripts/snapshot.ts <root> [baseline-sha256]` to time a full index and unchanged refresh and verify the complete serialized snapshots. Run `pnpm benchmark <root> <output.json> [baseline.json]` for per-file differences.
 
 With a running server and a warm index, use `pnpm exec tsx scripts/interaction.ts <url> include include/llama.h` for the yllama.cpp interaction sequence. Set BROWSER_CHANNEL to msedge on Windows. Compare repeated runs at the same viewport. Timing includes browser scheduling and is not a pass threshold.
+
+## Client
+
+- `main.tsx` opens the first scan and mounts React Flow once. `App.tsx` composes the workspace, shortcuts and theme.
+- `api/repository.ts` reads JSON and streamed NDJSON. `state/scan.ts` installs successful snapshots. A failed refresh leaves the previous map available.
+- `state/repository.ts` derives the tree, colors, search index and coverage groups once per snapshot. `state/view.ts` holds user choices. `state/history.ts` tracks navigation and camera snapshots. `state/actions.ts` implements selection, expansion and source navigation.
+- Refresh retains valid selections, expanded folders, camera and history. It removes stale paths and closes source views whose analysis disappeared. Expansion sets shared across history entries keep their identity.
+- `graph/` projects dependencies and builds path trees. The pure layout and routing functions in `features/map/` operate in map coordinates. React Flow renders the result. Inspector, search and source components live in neighboring feature directories.
+- `style.css` determines stylesheet order. Preserve that order when moving selectors with overlapping specificity.
+
+## Server
+
+`server/cli.ts` owns CLI validation and the loopback listener. `routes.ts` shares a pending scan among clients and holds the last completed snapshot. The CLI, demo and tests call `server/indexer.ts`.
+
+1. Discovery walks the repository in deterministic order, applies ignore rules and collects project configuration.
+2. The analyzer registry selects a parser. Scheduling prioritizes large inputs on full scans. Workers run isolated parser processes with selective header recovery.
+3. Analysis reads validated files, checks content hashes and reuses compatible results. Worker completion order never determines snapshot order.
+4. Resolution rebuilds links against the whole inventory, including configuration and headers. A newly added target can resolve an unchanged file's import.
+5. The cache publishes one complete generation. A deleted path has no entry in the next generation. Source requests independently validate the path and content hash.
+
+## Storage boundary
+
+`server/cache/types.ts` defines a scan-scoped reader and a bulk publish operation. The default memory implementation attaches compatibility metadata to snapshots through weak keys. Scope includes the canonical root, annotations and analyzer version. Bump the version when stored parser semantics change. Clang AST enrichment mutates definitions and bypasses caching.
+
+The Phase 5 adapter can use the same interface for persistent storage. Persist per-file analysis only. Recompute repository-wide relationships on every scan. Individual read failures fall back to parsing. Opening or publishing a cache can currently fail the scan. Define persistent storage error handling before enabling SQLite.

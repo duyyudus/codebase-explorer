@@ -14,7 +14,9 @@ export function RefreshIndex() {
 						? `Analyzing ${p.processed}/${p.total}`
 						: p.phase === "discover"
 							? `Found ${p.found} files`
-							: "Preparing map…",
+							: p.phase === "resolve"
+								? "Resolving dependencies…"
+								: "Preparing map…",
 				),
 			);
 		} catch {

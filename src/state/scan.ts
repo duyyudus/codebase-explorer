@@ -14,8 +14,16 @@ export function install(snapshot: Snapshot) {
 			next.rows.filter((r) => r.count).map((r) => r.path),
 		);
 		const paths = new Set(next.rows.map((r) => r.path));
-		const prune = (set: Set<string>) =>
-			new Set([...set].filter((p) => folders.has(p)));
+		// Source navigation compares expansion sets by identity across history entries.
+		const pruned = new Map<Set<string>, Set<string>>();
+		function prune(set: Set<string>) {
+			const cached = pruned.get(set);
+			if (cached) return cached;
+			const kept = new Set([...set].filter((p) => folders.has(p)));
+			const result = kept.size === set.size ? set : kept;
+			pruned.set(set, result);
+			return result;
+		}
 		function reconcile(view: View) {
 			const open = prune(view.open);
 			const sel = paths.has(view.sel) ? view.sel : "";
@@ -23,7 +31,7 @@ export function install(snapshot: Snapshot) {
 				...view,
 				sel,
 				open,
-				basis: view.open === view.basis ? open : prune(view.basis),
+				basis: prune(view.basis),
 				focus: sel ? view.focus : null,
 				source:
 					view.source && Object.hasOwn(snapshot.analysis, view.source.path)
