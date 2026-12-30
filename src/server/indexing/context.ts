@@ -1,5 +1,6 @@
 import type { Analyzer, ScanProgress, Snapshot } from "../../index-model";
 import type { PassTiming } from "../analyzers/native";
+import type { OpenCache } from "../cache/types";
 export type IndexOptions = {
 	onProgress?: (progress: ScanProgress) => void;
 	maxMiB?: number;
@@ -15,6 +16,7 @@ export type IndexOptions = {
 		size: number;
 	}) => void;
 	previous?: Snapshot;
+	openCache?: OpenCache;
 	annotations?: string[];
 	database?: string;
 	clangAst?: string;

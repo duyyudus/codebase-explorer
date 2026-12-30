@@ -75,7 +75,7 @@ Exit when the user test works using either keyboard or pointer.
 - [x] 4.5.3 Separate graph model, layout and routing.
 - [x] 4.5.4 Separate repository updates, view state and history.
 - [x] 4.5.5 Split indexing stages and isolate worker scheduling.
-- [ ] 4.5.6 Extract the in-memory analysis cache.
+- [x] 4.5.6 Extract the in-memory analysis cache.
 - [ ] 4.5.7 Validate performance and document the architecture.
 
 ### 5. Persistent indexing

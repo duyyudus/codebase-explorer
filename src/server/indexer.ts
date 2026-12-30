@@ -1,6 +1,7 @@
 import { realpath, stat } from "node:fs/promises";
 import { basename } from "node:path";
 import type { Analyzer, ScanProgress, Snapshot } from "../index-model";
+import { memoryCache } from "./cache/memory";
 import { analyze } from "./indexing/analysis";
 import type { IndexOptions } from "./indexing/context";
 import { discover } from "./indexing/discovery";
@@ -10,20 +11,14 @@ import { readText } from "./indexing/source";
 export { defaultWorkers } from "./indexing/scheduler";
 export { sourceAt } from "./indexing/source";
 
-const parserKeys = new WeakMap<Snapshot, string>();
+// Bump when the meaning of stored parser output changes.
+const analyzerVersion = 1;
 export async function indexRepository(
 	input: string,
 	includeDirs: string[] = [],
 	options: IndexOptions = {},
 ) {
 	const root = await realpath(input);
-	const parserKey = JSON.stringify([root, options.annotations ?? []]);
-	const reuse =
-		options.previous &&
-		!options.clangAst &&
-		parserKeys.get(options.previous) === parserKey
-			? options.previous.analysis
-			: undefined;
 	const limit = options.maxMiB ?? 8;
 	if (!(await stat(root)).isDirectory())
 		throw Error("Expected a repository directory");
@@ -64,10 +59,17 @@ export async function indexRepository(
 	const context = { root, repo, queue, configs, options, read, report };
 	await discover(context);
 	report("analyze");
-	await analyze(context, reuse);
+	// Clang enrichment mutates definitions, so keep enriched snapshots isolated.
+	const cache = options.clangAst
+		? undefined
+		: await (options.openCache ?? memoryCache)(
+				{ root, annotations: options.annotations ?? [], analyzerVersion },
+				options.previous,
+			);
+	await analyze(context, cache);
 	report("resolve", queue.length);
 	await resolveDependencies(context, includeDirs);
-	if (!options.clangAst) parserKeys.set(repo, parserKey);
+	await cache?.publish(repo);
 	report("prepare", queue.length);
 	return repo;
 }

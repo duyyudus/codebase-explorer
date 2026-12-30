@@ -1,4 +1,5 @@
-import type { Analysis, Snapshot } from "../../index-model";
+import type { Analysis } from "../../index-model";
+import type { AnalysisCache } from "../cache/types";
 import { HeaderRecovery } from "../workers/header-recovery";
 import { parserProcess } from "../workers/parallel";
 import type { Context } from "./context";
@@ -6,13 +7,13 @@ import { defaultWorkers, dispatchOrder } from "./scheduler";
 import { digest } from "./source";
 export async function analyze(
 	{ root, repo, queue, options, read, report }: Context,
-	reuse?: Snapshot["analysis"],
+	cache?: AnalysisCache,
 ) {
 	const annotations = new Set(options.annotations);
 	const workers = options.workers ?? defaultWorkers(queue.length);
 	if (!Number.isInteger(workers) || workers < 1 || workers > 16)
 		throw Error("Expected 1 to 16 workers");
-	const order = await dispatchOrder(root, queue, reuse ? 1 : workers);
+	const order = await dispatchOrder(root, queue, cache?.warm ? 1 : workers);
 	const results = new Array<Analysis | string>(queue.length);
 	const recovery =
 		workers > 1 && options.parallelRecovery !== false
@@ -43,8 +44,14 @@ export async function analyze(
 					const source = await read(path);
 					const hash = digest(source);
 					const ready = options.onTask ? performance.now() : 0;
-					const previous = reuse?.[path];
-					if (previous?.sourceHash === hash) {
+					let previous: Analysis | undefined;
+					try {
+						previous = await cache?.get(path, hash);
+					} catch {
+						// A failed cache lookup must not skip a readable file.
+						previous = undefined;
+					}
+					if (previous) {
 						results[i] = previous;
 					} else {
 						let data: Analysis;

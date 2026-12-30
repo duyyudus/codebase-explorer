@@ -206,3 +206,7 @@ Replaced reload-based refresh with a snapshot update and inline progress. Keep v
 ## 4.5.5 Split indexing stages and isolate worker scheduling
 
 Separated discovery, worker scheduling, analysis, resolution, validated source reads and HTTP routes. Workers import the analyzer registry directly. Type checking, lint and all 29 unit tests passed. Fork full scan 11,743 ms and refresh 782 ms matched the baseline digest.
+
+## 4.5.6 Extract the in-memory analysis cache
+
+Added a scan-scoped cache with per-file lookups and one publish operation per successful resolution. The memory backend keeps weak snapshot keys and checks root, analyzer version, annotations and source hashes. Clang enrichment bypasses reuse. All 31 unit tests passed, including new dependency and failed lookup cases.
