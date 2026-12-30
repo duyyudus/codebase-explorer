@@ -1,0 +1,159 @@
+import { Background, ReactFlow, useReactFlow, useStore } from "@xyflow/react";
+import { ArrowDownLeft, ArrowUpRight, Network } from "lucide-react";
+import { useLayoutEffect, useMemo } from "react";
+import { Zoom } from "../../components/ZoomControls";
+import { Drawer } from "../../features/source/SourceDrawer";
+import {
+	anchors,
+	assignments,
+	layout,
+	neighborhood,
+	type project,
+	width,
+} from "../../graph";
+import {
+	change,
+	closeSource,
+	expanded,
+	fitOptions,
+	presets,
+	repo,
+	rows,
+	set,
+	takeReveal,
+	useView,
+} from "../../state/session";
+import { DependencyEdges } from "./DependencyEdges";
+import { types } from "./PackageCard";
+export function RepositoryMap({
+	allLinks,
+	mode,
+}: {
+	allLinks: ReturnType<typeof project>;
+	mode: "dark" | "light";
+}) {
+	const { open, basis, sel, source, focus } = useView();
+	const flow = useReactFlow();
+	const nearby = useMemo(() => neighborhood(allLinks, sel), [allLinks, sel]);
+	const scoped = focus ? nearby : null;
+	const links = scoped?.links ?? allLinks;
+	const viewport =
+		useStore((s) => s.width) || Math.max(320, window.innerWidth - 288);
+	const base = useMemo(() => layout(rows, basis, viewport), [basis, viewport]);
+	const cards = useMemo(() => {
+		if (scoped)
+			return layout(
+				rows.filter((r) => scoped.paths.has(r.path)),
+				open,
+				viewport,
+			);
+		return open === basis
+			? base
+			: layout(rows, open, viewport, assignments(base));
+	}, [base, basis, open, scoped, viewport]);
+	const points = useMemo(() => anchors(cards), [cards]);
+	useLayoutEffect(() => {
+		const pendingReveal = takeReveal();
+		if (!pendingReveal) return;
+		const p = points.get(pendingReveal);
+
+		if (p) flow.setCenter(p.x + Math.min(p.w, width) / 2, p.mid, { zoom: 1 });
+	}, [flow, points]);
+	const nodes = useMemo(
+		() =>
+			cards.map((card) => ({
+				id: card.rows[0].path,
+				type: "groupCard",
+				position: { x: card.x, y: card.y },
+				width: card.w,
+				height: card.h,
+				data: { card, links },
+			})),
+		[cards, links],
+	);
+	return (
+		<div className="workspace">
+			<nav>
+				{presets.map((name, i) => {
+					if (i === 1 && !rows.some((r) => r.depth === 1 && r.count))
+						return null;
+					const target = expanded(i);
+					return (
+						<button
+							type="button"
+							key={name}
+							aria-pressed={
+								target.size === open.size &&
+								[...target].every((p) => open.has(p))
+							}
+							onClick={() => {
+								change(target, true);
+								requestAnimationFrame(() => flow.fitView(fitOptions));
+							}}
+						>
+							{name}
+						</button>
+					);
+				})}
+			</nav>
+			{sel && (nearby.total > 0 || focus) && (
+				<div className="focusBar">
+					<button
+						type="button"
+						aria-pressed={!!focus}
+						onClick={() => {
+							if (focus) {
+								set({ focus: null });
+								flow.setViewport(focus);
+								return;
+							}
+							set({ focus: flow.getViewport(), source: null });
+							requestAnimationFrame(() => flow.fitView(fitOptions));
+						}}
+					>
+						<Network size={15} />
+						{focus ? "Exit focus" : "Focus neighbors"}
+					</button>
+					<small>
+						{focus ? `${nearby.hidden} hidden` : `${nearby.total} neighbors`}
+					</small>
+				</div>
+			)}
+			<ReactFlow
+				colorMode={mode}
+				nodes={nodes}
+				nodeTypes={types}
+				nodesDraggable={false}
+				nodesConnectable={false}
+				elementsSelectable={false}
+				fitView
+				fitViewOptions={fitOptions}
+				minZoom={0.03}
+				maxZoom={2}
+				onPaneClick={() => set({ sel: "", highlight: "" })}
+			>
+				<Background gap={19} size={1.25} color="var(--dots)" />
+				<DependencyEdges
+					links={links}
+					sel={sel}
+					cards={cards}
+					points={points}
+				/>{" "}
+			</ReactFlow>
+			<Zoom />
+			{source && (
+				<Drawer
+					key={source.path}
+					target={source}
+					hash={repo.analysis[source.path].sourceHash ?? ""}
+					close={closeSource}
+				/>
+			)}
+			<div className="legend">
+				<ArrowUpRight color="var(--out)" />
+				Imports <ArrowDownLeft color="var(--in)" />
+				Imported by
+			</div>
+		</div>
+	);
+}

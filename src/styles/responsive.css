@@ -1,0 +1,74 @@
+@media (max-width: 900px) {
+	aside {
+		width: 244px;
+	}
+	.legend {
+		display: none;
+	}
+}
+@media (max-width: 720px) {
+	main {
+		flex-direction: column;
+	}
+	aside {
+		width: 100%;
+		height: 32%;
+		border-top: 1px solid var(--line);
+		padding: 10px 16px;
+	}
+	.crumb {
+		display: none;
+	}
+	header {
+		padding: 0 10px;
+		font-size: 14px;
+	}
+	nav {
+		left: 8px;
+		top: 8px;
+	}
+	.zoom {
+		bottom: 12px;
+		left: 8px;
+	}
+	.workspace {
+		min-height: 0;
+	}
+}
+.card {
+	pointer-events: all;
+}
+
+@media (max-width: 380px) {
+	.sample {
+		display: none;
+	}
+}
+.bar,
+.crumb {
+	min-width: 0;
+}
+.filename,
+.crumb {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.label svg,
+.badge {
+	flex-shrink: 0;
+}
+.relation pre {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.bar {
+	overflow-wrap: anywhere;
+	text-align: left;
+}
+.bar span {
+	flex-shrink: 0;
+}
+.crumb + button {
+	margin-left: auto;
+}

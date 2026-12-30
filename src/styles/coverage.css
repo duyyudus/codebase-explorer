@@ -1,0 +1,86 @@
+aside details {
+	margin-bottom: 10px;
+}
+.coverage {
+	background: light-dark(#f4f7fc, #1a202a);
+	padding: 12px;
+	border-radius: 9px;
+	margin: 14px 0;
+	font-size: 13px;
+	line-height: 1.8;
+}
+.coverage span {
+	float: right;
+	font-variant-numeric: tabular-nums;
+}
+.coverage details {
+	margin: 6px 0 0;
+}
+.coverage .meter {
+	height: 6px;
+	display: flex;
+	border-radius: 5px;
+	overflow: hidden;
+	margin: 9px 0;
+}
+[data-state="Analyzed"] {
+	--state: var(--out);
+}
+[data-state="Tree only"] {
+	--state: var(--mut);
+}
+[data-state="Partial"] {
+	--state: var(--in);
+}
+[data-state="Skipped"] {
+	--state: light-dark(#b23157, #ff8080);
+}
+.meter i {
+	background: var(--state);
+}
+.coverage[data-state]::before,
+.category::before {
+	content: "";
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--state);
+	margin-right: 7px;
+}
+.label .state {
+	color: var(--state);
+	white-space: nowrap;
+	font-size: 10px;
+	padding: 2px 4px;
+}
+
+.category {
+	width: 100%;
+	padding: 1px 4px;
+	justify-content: start;
+}
+.category span {
+	margin-left: auto;
+}
+.category[aria-pressed="true"] {
+	background: light-dark(#dce7ff, #483b25);
+}
+.row.highlight {
+	box-shadow: inset 4px 0 var(--out);
+}
+.matchList {
+	max-height: 210px;
+	overflow: auto;
+}
+.matchList button {
+	text-align: left;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+.resolution span {
+	float: right;
+}
+.resolution div {
+	line-height: 1.8;
+}

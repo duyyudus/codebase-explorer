@@ -190,3 +190,7 @@ Separated vertical stacking from horizontal collision handling. In the eight-col
 ## 4.5.1 Record regression baselines and architecture guidelines
 
 Baseline 30886fc on yllama.cpp 5a76ebf81. Full scans took 12,995 and 12,929 ms. Unchanged refresh took 909 ms. Both snapshot digests were 3096773fe580996bfa2870b130184355334319e557389f51257920ab3d9abcd8. Counted 4,998 files, 2,642 clean and 204 partial analyses, 7,230 links and 67,114 definitions. Three Edge runs at 1440 × 900 gave median times of 358 ms to map ready, 229 ms for All files, 250 ms for search and 66 ms for reveal. All files showed 178 rows and 118 edges for include. 29 unit tests passed.
+
+## 4.5.2 Extract frontend components and organize CSS
+
+Extracted feature components, toolbar and zoom controls. Preserved stylesheet order via CSS imports. The temporary session module still initializes the first snapshot. Lint, build, 29 unit and 12 Edge tests passed.

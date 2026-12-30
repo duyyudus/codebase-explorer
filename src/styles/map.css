@@ -1,0 +1,115 @@
+.card {
+	position: relative;
+	border-radius: 13px;
+	background: var(--paper);
+	box-shadow:
+		0 3px 8px #203a6212,
+		0 0 0 1px light-dark(#cad3e1, #333b47);
+	background-image: repeating-linear-gradient(
+		to right,
+		transparent 0 var(--column),
+		color-mix(in srgb, var(--line) 22%, transparent) var(--column) var(--stride)
+	);
+	overflow: hidden;
+}
+.overviewName {
+	position: absolute;
+	inset: 0 auto auto 0;
+	padding: 4px 6px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--foreground);
+	background: color-mix(in srgb, var(--tone) 14%, var(--paper));
+	transform-origin: top left;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.overviewColumn {
+	position: absolute;
+	background: repeating-linear-gradient(
+		to bottom,
+		color-mix(in srgb, var(--tone) 28%, var(--paper)) 0 28px,
+		transparent 28px 40px
+	);
+	cursor: zoom-in;
+}
+.overviewColumn:hover {
+	background-color: color-mix(in srgb, var(--tone) 25%, var(--paper));
+}
+.row {
+	position: absolute;
+	gap: 0;
+	padding-right: 9px;
+	font-weight: 500;
+}
+.row.top {
+	background: color-mix(in srgb, var(--tone) 12%, var(--paper));
+	border-bottom: 1px solid var(--line);
+	font-weight: 650;
+	font-size: 16px;
+}
+.row .label {
+	min-width: 0;
+	flex: 1;
+	height: 100%;
+	justify-content: start;
+	padding: 0 6px;
+	gap: 9px;
+}
+.fold {
+	width: 25px;
+	color: var(--mut);
+	padding: 3px;
+}
+.fold:where([aria-expanded="true"]) svg {
+	transform: rotate(90deg);
+}
+.badge {
+	color: var(--tone);
+	background: color-mix(in srgb, var(--tone) 13%, var(--paper));
+}
+.label small,
+.relation small {
+	margin-left: auto;
+}
+.label:where(:not([aria-pressed="true"])) > svg {
+	color: light-dark(#788aa4, #94979c);
+}
+.label[aria-pressed="false"] > .nestedFolder {
+	color: color-mix(in oklab, var(--tone) var(--inheritance), var(--foreground));
+}
+.label:has(> svg.lucide-file-code-2) {
+	font:
+		13px Consolas,
+		monospace;
+}
+.row.in,
+.row.out,
+.row.selected {
+	color: var(--in);
+	background: light-dark(#fff1e5, #39291f);
+}
+.row.out {
+	background: light-dark(#dff7f2, #193433);
+	color: var(--out);
+}
+.row.selected {
+	background: light-dark(#354ec4, var(--accent));
+	color: light-dark(white, var(--paper));
+}
+.selected :where(button),
+.selected :where(svg) {
+	color: inherit;
+}
+.row.selected :where(button:hover) {
+	background: light-dark(#ffffff18, #0001);
+}
+.wires {
+	position: absolute;
+	overflow: visible;
+	pointer-events: none;
+	width: 1px;
+	height: 1px;
+}

@@ -1,0 +1,46 @@
+* {
+	box-sizing: border-box;
+}
+:root {
+	color-scheme: dark;
+	--accent: #e6b450;
+	--foreground: light-dark(#192940, #bfbdb6);
+	--paper: light-dark(white, #10141c);
+	--dots: light-dark(#cdd5e2, #262d38);
+	background: var(--paper);
+	font:
+		14px "Segoe UI",
+		sans-serif;
+	color: var(--foreground);
+	--line: light-dark(#dfe5ee, #222832);
+	--mut: light-dark(#62718a, #918f89);
+	--in: light-dark(#b85406, #ff9955);
+	--out: light-dark(#007c73, #73d0bf);
+}
+button {
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+	border: none;
+	background: transparent;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	border-radius: 6px;
+	padding: 7px;
+}
+button:where(:hover) {
+	background: light-dark(#eef2fb, #232934);
+}
+header,
+nav,
+.row,
+.zoom,
+.legend,
+h3,
+.metrics {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}

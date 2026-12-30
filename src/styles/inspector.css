@@ -1,0 +1,88 @@
+aside {
+	width: 288px;
+	padding: 18px 20px;
+	border-left: 1px solid var(--line);
+	overflow: auto;
+	background: var(--paper);
+	overflow-wrap: anywhere;
+}
+h3 {
+	font-size: 14px;
+	margin: 0 0 14px;
+}
+h2 {
+	margin: 24px 0 4px;
+	letter-spacing: -0.5px;
+}
+p,
+.metrics,
+.hint,
+details,
+code {
+	color: var(--mut);
+	font-size: 13px;
+	line-height: 1.55;
+	margin: 4px 0;
+}
+.metrics {
+	justify-content: space-between;
+	margin: 20px 0;
+}
+.metrics b {
+	display: block;
+	font-size: 21px;
+	color: light-dark(#223354, #dedbd3);
+}
+section {
+	border-top: 1px solid var(--line);
+	padding: 18px 0;
+}
+.bar {
+	width: 100%;
+	justify-content: space-between;
+	padding: 8px 2px;
+	font-size: 13px;
+}
+.bar span {
+	margin-left: auto;
+	background: light-dark(#edf1f6, #282e38);
+	width: 48%;
+	border-radius: 4px;
+}
+.bar i {
+	display: block;
+	height: 6px;
+	border-radius: 4px;
+}
+.hint {
+	background: light-dark(#f3f6fb, #1a202a);
+	padding: 14px;
+	border-radius: 10px;
+}
+.hint svg {
+	display: block;
+	margin-bottom: 6px;
+	color: light-dark(#425cc4, var(--accent));
+}
+code {
+	display: block;
+	font-size: 12px;
+	margin-bottom: 12px;
+}
+.relation button {
+	width: 100%;
+	text-align: left;
+	font-weight: 500;
+	padding: 6px 0;
+}
+.relation {
+	margin-bottom: 10px;
+}
+summary {
+	cursor: pointer;
+	font-size: 12px;
+}
+.clear {
+	border: 1px solid var(--line);
+	width: 100%;
+}

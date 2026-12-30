@@ -71,7 +71,7 @@ Exit when the user test works using either keyboard or pointer.
 ### 4.5 Modularization
 
 - [x] 4.5.1 Record regression baselines and architecture guidelines.
-- [ ] 4.5.2 Extract frontend components and organize CSS.
+- [x] 4.5.2 Extract frontend components and organize CSS.
 - [ ] 4.5.3 Separate graph model, layout and routing.
 - [ ] 4.5.4 Separate repository updates, view state and history.
 - [ ] 4.5.5 Split indexing stages and isolate worker scheduling.

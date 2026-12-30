@@ -1,0 +1,85 @@
+header {
+	height: 62px;
+	border-bottom: 1px solid var(--line);
+	padding: 0 22px;
+	font-size: 16px;
+}
+header button:where(:first-of-type),
+h3 button {
+	margin-left: auto;
+}
+.logo,
+.badge {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 9px;
+	background: light-dark(#324cc8, var(--accent));
+	color: light-dark(white, var(--paper));
+}
+.crumb {
+	color: var(--mut);
+	font-size: 14px;
+}
+.sample,
+small {
+	background: light-dark(#eef2f8, #202630);
+	font:
+		12px "Segoe UI",
+		sans-serif;
+	color: light-dark(#536481, #bfbdb6);
+	padding: 2px 7px;
+	border-radius: 6px;
+}
+main {
+	display: flex;
+	height: calc(100dvh - 106px);
+}
+header {
+	background: light-dark(white, #141922);
+}
+.workspace {
+	flex: 1;
+	min-width: 0;
+	position: relative;
+	background: light-dark(#f6f8fc, #0d1118);
+}
+nav,
+.zoom,
+.legend {
+	position: absolute;
+	z-index: 5;
+	left: 18px;
+	top: 16px;
+	background: var(--paper);
+	padding: 4px;
+	gap: 3px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	box-shadow: 0 2px 6px #17304b0a;
+	font-size: 13px;
+	font-weight: 500;
+}
+nav button[aria-pressed="true"] {
+	color: light-dark(#304abe, var(--accent));
+	background: light-dark(#e9efff, #362e21);
+}
+.zoom,
+.legend {
+	top: auto;
+	bottom: 23px;
+	font-size: 12px;
+}
+.legend {
+	left: auto;
+	right: 18px;
+	gap: 6px;
+	padding: 9px;
+}
+.zoom svg,
+.legend svg,
+aside h3 :where(svg) {
+	width: 17px;
+	height: 17px;
+}
