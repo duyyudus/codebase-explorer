@@ -1,15 +1,58 @@
 import type { ScanProgress, Snapshot } from "../index-model";
+
+export type Listing = {
+	path: string;
+	parent: string | null;
+	children: { name: string; path: string }[];
+};
+export type Shortcuts = { home: string; suggested?: string };
+
+export async function loadShortcuts(): Promise<Shortcuts> {
+	const response = await fetch("/api/welcome", {
+		headers: { "x-explorer": "welcome" },
+	});
+	if (!response.ok) throw Error("Local explorer unavailable");
+	return response.json();
+}
+async function post<T>(action: "folders" | "open", body: object): Promise<T> {
+	const response = await fetch(`/api/${action}`, {
+		method: "POST",
+		headers: { "content-type": "application/json", "x-explorer": action },
+		body: JSON.stringify(body),
+	});
+	const data = await response.json();
+	if (!response.ok) throw Error(data.message || "Could not access folder.");
+	return data;
+}
+export function listFolders(path?: string) {
+	return post<Listing>("folders", { path });
+}
+
+let workspace = "";
+export function workspaceHeaders() {
+	return { "x-workspace": workspace };
+}
+export async function chooseFolder(path?: string) {
+	const { id } = await post<{ id: string }>(
+		"open",
+		path === undefined ? { demo: true } : { path },
+	);
+	workspace = id;
+}
 export async function loadRepository(
 	update: (p: ScanProgress) => void,
 	refresh = false,
 ): Promise<Snapshot> {
 	const response = await fetch("/api/index", {
 		headers: {
+			...workspaceHeaders(),
 			accept: "application/x-ndjson",
 			"x-explorer": "index",
 			"x-refresh": refresh ? "1" : "0",
 		},
 	});
+	if (response.status === 410)
+		throw Error("Session expired. Return to Welcome and reopen this folder.");
 	if (!response.ok)
 		throw Error(
 			"Could not index the repository. Check the server and directory permissions.",

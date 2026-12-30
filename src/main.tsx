@@ -1,3 +1,4 @@
+import { Welcome } from "./components/Welcome";
 import "@xyflow/react/dist/style.css";
 import "./style.css";
 import { ReactFlowProvider } from "@xyflow/react";
@@ -11,10 +12,10 @@ if (!root) throw Error("Missing application root");
 const app = createRoot(root);
 document.documentElement.style.colorScheme =
 	localStorage.getItem("theme") === "light" ? "light" : "dark";
-async function start(refresh = false) {
+async function start() {
 	app.render(<Scan />);
 	try {
-		await scan(refresh, (progress) => app.render(<Scan progress={progress} />));
+		await scan(true, (progress) => app.render(<Scan progress={progress} />));
 		app.render(
 			<ReactFlowProvider>
 				<App />
@@ -23,7 +24,7 @@ async function start(refresh = false) {
 	} catch (error) {
 		app.render(
 			<Scan
-				retry={() => start(true)}
+				retry={start}
 				error={
 					error instanceof Error
 						? error.message
@@ -33,4 +34,4 @@ async function start(refresh = false) {
 		);
 	}
 }
-void start();
+app.render(<Welcome start={start} />);

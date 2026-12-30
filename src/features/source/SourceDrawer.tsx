@@ -1,5 +1,6 @@
 import { Maximize, Minimize, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { workspaceHeaders } from "../../api/repository";
 import type { Target } from "../../features/search/search-index";
 
 const height = 22;
@@ -72,7 +73,7 @@ export function Drawer({
 	useEffect(() => {
 		const ctrl = new AbortController();
 		fetch(`/api/source?${new URLSearchParams({ path, hash })}`, {
-			headers: { "x-explorer": "source" },
+			headers: { ...workspaceHeaders(), "x-explorer": "source" },
 			signal: ctrl.signal,
 		})
 			.then(async (r) => {

@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 test("a failed scan offers a retry that refreshes the index", async ({
@@ -27,6 +28,7 @@ test("a failed scan offers a retry that refreshes the index", async ({
 		});
 	});
 	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	await expect(page.getByRole("alert")).toContainText("Scan interrupted");
 	await page.getByRole("button", { name: "Retry scan" }).click();
 	await expect(page.locator("aside h2")).toHaveText("Demo project");
@@ -48,6 +50,7 @@ test("refresh preserves camera and expansion and drops a deleted selection", asy
 				}),
 	);
 	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	const click = (name: string) =>
 		page.getByRole("button", { name, exact: true }).click();
 	await click("Expand lib");
@@ -72,4 +75,66 @@ test("refresh preserves camera and expansion and drops a deleted selection", asy
 	await click("Refresh index");
 	await expect(page.locator(".row.selected")).toHaveCount(0);
 	await expect(page.getByLabel("lib/keep.py", { exact: true })).toBeVisible();
+});
+
+test("Welcome waits for a choice, browses real folders and starts a fresh map after Close", async ({
+	page,
+}) => {
+	let scans = 0;
+	page.on("request", (req) => {
+		if (req.url().endsWith("/api/index")) scans++;
+	});
+	await page.goto("/local");
+	const click = (name: string) =>
+		page.getByRole("button", { name, exact: true }).click();
+	const field = page.getByLabel("Project folder");
+	await expect(field).toBeVisible();
+	await field.fill("not-a-directory");
+	await click("Open folder");
+	await expect(page.getByRole("alert")).toBeVisible();
+	await field.fill(resolve("tests/fixtures"));
+	await click("Browse");
+	await click("mixed");
+	await expect(field).toHaveValue(resolve("tests/fixtures/mixed"));
+	await click("Parent folder");
+	await click("mixed");
+	expect(scans).toBe(0);
+	await click("Open folder");
+	await expect(page.locator("aside h2")).toHaveText("mixed");
+	await click("client");
+	await click("Close codebase");
+	await expect(field).toBeVisible();
+	await expect(page.locator(".projectLink").first()).toContainText("mixed");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	await expect(page.locator(".card")).toHaveCount(6);
+	await expect(page.locator(".row.selected")).toHaveCount(0);
+	await expect(page.getByTitle("Back", { exact: true })).toBeDisabled();
+	expect(scans).toBe(2);
+});
+test("local folder access rejects cross-origin requests", async ({
+	request,
+}) => {
+	const response = await request.post("/api/folders", {
+		headers: { "x-explorer": "folders", origin: "https://example.org" },
+		data: { path: resolve("tests/fixtures") },
+	});
+	expect(response.status()).toBe(403);
+});
+
+test("opening a second project leaves the first tab's source available", async ({
+	page,
+	context,
+}) => {
+	await page.goto("/");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	await page.getByLabel("checkout/services/order.py", { exact: true }).click();
+	const other = await context.newPage();
+	await other.goto("/");
+	await other
+		.getByLabel("Project folder")
+		.fill(resolve("tests/fixtures/mixed"));
+	await other.getByRole("button", { name: "Open folder" }).click();
+	await expect(other.locator("aside h2")).toHaveText("mixed");
+	await page.getByRole("button", { name: "View source", exact: true }).click();
+	await expect(page.locator(".lines")).toContainText("def submit");
 });

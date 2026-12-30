@@ -7,6 +7,7 @@ test("mixed repository exposes folder and file coverage with local links", async
 	const repo = await indexRepository("tests/fixtures/mixed");
 	await page.route("**/api/index", (route) => route.fulfill({ json: repo }));
 	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	const panel = page.locator("aside");
 	await expect(panel.locator(".coverage")).toContainText("8 / 9");
 	await expect(panel.locator(".coverage")).toContainText("100.0% of 8");
@@ -50,6 +51,7 @@ test("dense maps reveal off-screen rows and preserve hidden importer access", as
 	};
 	await page.route("**/api/index", (route) => route.fulfill({ json: repo }));
 	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	await page.getByText("All files", { exact: true }).click();
 	await page.keyboard.press("Control+k");
 	await page.getByRole("combobox").fill(target);
@@ -84,6 +86,7 @@ test("trace a nested Python package to its caller and return", async ({
 		await route.fulfill({ status: result.status, json: result });
 	});
 	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	await page.getByLabel("Expand src", { exact: true }).click();
 	await page.getByLabel("src/billing", { exact: true }).click();
 	const viewport = page.locator(".react-flow__viewport");
@@ -127,6 +130,7 @@ test("package folds keep unrelated cards pinned and search reveals later columns
 	await page.setViewportSize({ width: 1600, height: 900 });
 	await page.route("**/api/index", (r) => r.fulfill({ json: repo }));
 	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	const fold = (name: string) =>
 		page.getByRole("button", { name, exact: true }).click();
 	await fold("Expand a");
@@ -175,6 +179,7 @@ test("fit a large repository and zoom into a later file column", async ({
 	const repo = { name: "large", files, analysis: {}, issues: [], sites: [] };
 	await page.route("**/api/index", (r) => r.fulfill({ json: repo }));
 	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	await page.getByRole("button", { name: "All files", exact: true }).click();
 	await expect(page.locator(".overviewName")).toHaveText("src");
 	const columns = page.locator(".overviewColumn");
@@ -197,6 +202,7 @@ test("package hues survive changed root order and focus", async ({ page }) => {
 	};
 	await page.route("**/api/index", (r) => r.fulfill({ json: repo }));
 	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	const card = (name: string) =>
 		page
 			.locator(".card")
@@ -212,6 +218,7 @@ test("package hues survive changed root order and focus", async ({ page }) => {
 	expect(await tone("src")).toBe(original);
 	repo.files.unshift("0/new.py");
 	await page.reload();
+	await page.getByText("Storefront demo", { exact: true }).click();
 	await expect(page.locator(".card")).toHaveCount(4);
 	expect(await tone("src")).toBe(original);
 });

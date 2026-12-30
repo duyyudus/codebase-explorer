@@ -1,13 +1,114 @@
+import { randomUUID } from "node:crypto";
+import { homedir } from "node:os";
+import { parse } from "node:path";
 import { PassThrough } from "node:stream";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { ScanProgress } from "../index-model";
+import { directory, folders } from "./folders";
 import { indexRepository, sourceAt } from "./indexer";
 import type { IndexOptions } from "./indexing/context";
+
 export function registerRoutes(
 	server: FastifyInstance,
+	suggested: string | undefined,
+	includeDirs: string[],
+	options: IndexOptions,
+	fixture: string,
+) {
+	const sessions = new Map<
+		string,
+		{ root: string; demo: boolean; api: ReturnType<typeof workspace> }
+	>();
+	const home = homedir();
+	server.addHook("onRequest", async (req, res) => {
+		if (!req.url.startsWith("/api/")) return;
+		const { host, origin } = req.headers;
+		const port = req.socket.localPort;
+		const allowed = ["127.0.0.1", "localhost", "[::1]"].some(
+			(h) => host === `${h}:${port}`,
+		);
+		if (
+			!allowed ||
+			!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
+				req.socket.remoteAddress ?? "",
+			) ||
+			(origin && origin !== `http://${host}`) ||
+			(req.headers["sec-fetch-site"] &&
+				req.headers["sec-fetch-site"] !== "same-origin") ||
+			!req.headers["x-explorer"]
+		)
+			return res.code(403).send();
+		res
+			.header("Cache-Control", "no-store")
+			.header("Cross-Origin-Resource-Policy", "same-origin");
+	});
+	server.get("/api/welcome", async () => ({ home, suggested }));
+	server.post<{ Body: { path?: string } }>("/api/folders", async (req, res) => {
+		try {
+			return await folders(req.body?.path);
+		} catch {
+			return res
+				.code(400)
+				.send({ message: "Enter an accessible absolute folder path." });
+		}
+	});
+	server.post<{ Body: { path?: string; demo?: boolean } }>(
+		"/api/open",
+		async (req, res) => {
+			const demo = req.body?.demo === true;
+			let root: string;
+			try {
+				root = await directory(demo ? fixture : req.body?.path);
+				if (root === parse(root).root) throw Error();
+			} catch {
+				return res.code(400).send({
+					message: "Choose an accessible project folder below the drive root.",
+				});
+			}
+			for (const [id, session] of sessions)
+				if (session.root === root && session.demo === demo) {
+					sessions.delete(id);
+					sessions.set(id, session);
+					return { id };
+				}
+			if (sessions.size >= 3) {
+				const oldest = [...sessions].find(([, s]) => !s.api.busy());
+				if (!oldest)
+					return res
+						.code(409)
+						.send({ message: "Wait for an active scan to finish." });
+				sessions.delete(oldest[0]);
+			}
+			const id = randomUUID();
+			const configured = !demo && (!suggested || root === suggested);
+			sessions.set(id, {
+				root,
+				demo,
+				api: workspace(
+					root,
+					configured ? includeDirs : [],
+					configured
+						? options
+						: { workers: options.workers, maxMiB: options.maxMiB },
+					demo,
+				),
+			});
+			return { id };
+		},
+	);
+	for (const method of ["index", "source"] as const) {
+		server.get(`/api/${method}`, async (req, res) => {
+			const session = sessions.get(String(req.headers["x-workspace"]));
+			if (!session) return res.code(410).send();
+			return session.api[method](req, res);
+		});
+	}
+}
+function workspace(
 	root: string,
 	includeDirs: string[],
 	options: IndexOptions,
+	demo: boolean,
 ) {
 	let cached: Awaited<ReturnType<typeof indexRepository>> | undefined;
 	let pending: ReturnType<typeof indexRepository> | undefined;
@@ -26,6 +127,7 @@ export function registerRoutes(
 			onProgress: progress,
 		})
 			.then((snapshot) => {
+				if (demo) snapshot.demo = true;
 				cached = snapshot;
 				return snapshot;
 			})
@@ -34,7 +136,7 @@ export function registerRoutes(
 				latest = undefined;
 			});
 	}
-	server.get("/api/source", async (req, res) => {
+	async function source(req: FastifyRequest, res: FastifyReply) {
 		if (req.headers["x-explorer"] !== "source") return res.code(403).send();
 		const { path, hash } = req.query as Record<string, unknown>;
 		const result = await sourceAt(root, cached, path, hash, options.maxMiB);
@@ -42,8 +144,8 @@ export function registerRoutes(
 			.header("Cache-Control", "no-store")
 			.code(result.status)
 			.send(result);
-	});
-	server.get("/api/index", async (req, res) => {
+	}
+	async function index(req: FastifyRequest, res: FastifyReply) {
 		if (req.headers["x-explorer"] !== "index") return res.code(403).send();
 		res.header("Cache-Control", "no-store");
 		if (!pending && cached && req.headers["x-refresh"] !== "1") return cached;
@@ -61,5 +163,6 @@ export function registerRoutes(
 			() => stream.end('{"error":true}\n'),
 		);
 		return res.type("application/x-ndjson").send(stream);
-	});
+	}
+	return { index, source, busy: () => !!pending };
 }

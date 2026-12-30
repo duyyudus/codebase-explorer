@@ -12,6 +12,10 @@ try {
 	page.on("pageerror", (error) => console.error(error.message));
 	const start = performance.now();
 	await page.goto(url);
+	// Wait for the CLI suggestion before selecting the first shortcut.
+
+	await page.locator(".pathEntry button:enabled").waitFor();
+	await page.locator(".projectLink").first().click();
 	await page.locator(".row").first().waitFor();
 	console.log("Map ready ms", Math.round(performance.now() - start));
 	async function measure(name: string, action: () => Promise<unknown>) {

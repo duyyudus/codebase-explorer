@@ -78,6 +78,10 @@ Exit when the user test works using either keyboard or pointer.
 - [x] 4.5.6 Extract the in-memory analysis cache.
 - [x] 4.5.7 Validate performance and document the architecture.
 
+### Welcome and project switching
+
+- [x] Choose a local folder or demo before scanning and return to Welcome from the map or scan screen.
+
 ### 5. Persistent indexing
 
 - [ ] 5.1 Store per-file analysis in SQLite with content hashes and analyzer versioning.

@@ -4,6 +4,7 @@ import {
 	ArrowRight,
 	Boxes,
 	ChevronRight,
+	FolderOpen,
 	Moon,
 	PanelRight,
 	Search,
@@ -54,6 +55,15 @@ export function Toolbar({
 					onClick={() => set({ panel: !panel })}
 				>
 					<PanelRight size={18} />
+				</button>
+				<button
+					type="button"
+					title="Close codebase and return to Welcome"
+					aria-label="Close codebase"
+					onClick={() => location.reload()}
+				>
+					<FolderOpen size={17} />
+					<span className="exitLabel">Close</span>
 				</button>
 			</header>
 			<div className="trail">

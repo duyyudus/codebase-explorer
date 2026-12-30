@@ -214,3 +214,7 @@ Added a scan-scoped cache with per-file lookups and one publish operation per su
 ## 4.5.7 Validate performance and document the architecture
 
 Recorded final measurements in BENCHMARK.md and module boundaries in ARCHITECTURE.md. Preserved shared expansion sets during history reconciliation. Full and refreshed fork snapshots matched the original hash. Confirmed anchored expansion and in-place refresh in the production CLI. Lint, build, 31 unit tests and 13 Edge tests passed.
+
+## Welcome and project switching
+
+Deferred scans until a folder or demo is selected. Browse lists immediate child folders. The previous folder shortcut uses tab session storage. Returning to Welcome resets the frontend while server scans can finish in the background. Restricted folder APIs to loopback with host and origin checks. Verified yllama.cpp → Close → mixed → TypeScript source in Edge. Lint, build, 31 unit tests and 16 browser tests passed. Verified source access across separate project tabs. The interaction benchmark waits for Welcome shortcuts before choosing a project.

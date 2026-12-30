@@ -97,6 +97,9 @@ export function Scan({
 						</ol>
 					</>
 				)}
+				<button type="button" onClick={() => location.reload()}>
+					Back to Welcome
+				</button>
 			</section>
 		</div>
 	);

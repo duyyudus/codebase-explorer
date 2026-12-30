@@ -4,10 +4,11 @@ import serveStatic from "@fastify/static";
 import fastify from "fastify";
 import { registerRoutes } from "./routes";
 
-const input = process.argv[2];
-if (!input) throw Error('Usage: pnpm explore "path/to/repository"');
-const root = await realpath(input);
-if (!(await stat(root)).isDirectory()) throw Error("Expected a directory");
+const args = process.argv.slice(2);
+const input = args[0]?.startsWith("-") ? undefined : args.shift();
+const root = input ? await realpath(input) : undefined;
+if (root && !(await stat(root)).isDirectory())
+	throw Error("Expected a directory");
 const includeDirs: string[] = [];
 const options: {
 	maxMiB?: number;
@@ -18,7 +19,7 @@ const options: {
 } = {
 	annotations: [],
 };
-for (const arg of process.argv.slice(3)) {
+for (const arg of args) {
 	if (arg.startsWith("-I") && arg.length > 2)
 		includeDirs.push(arg.slice(2).replaceAll("\\", "/"));
 	else if (/^--annotation=[A-Za-z_]\w*$/.test(arg))
@@ -47,9 +48,15 @@ await server.register(serveStatic, {
 	root: fileURLToPath(new URL("../../dist/", import.meta.url)),
 });
 server.get("/local", async (_req, res) => res.sendFile("index.html"));
-registerRoutes(server, root, includeDirs, options);
+registerRoutes(
+	server,
+	root,
+	includeDirs,
+	options,
+	fileURLToPath(new URL("../../tests/fixtures/storefront/", import.meta.url)),
+);
 const url = await server.listen({
 	host: "127.0.0.1",
 	port: Number(process.env.EXPLORER_PORT ?? 0),
 });
-console.log(`Exploring ${root}\nOpen ${url}/local`);
+console.log(`Open ${url}/local`);

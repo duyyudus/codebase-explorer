@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("hybrid exploration", async ({ page }) => {
 	await page.goto("/");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	const click = (name: string) =>
 		page.getByRole("button", { name, exact: true }).click({ timeout: 3500 });
 	const wires = page.locator("[data-edge]");
@@ -62,10 +63,12 @@ test("hybrid exploration", async ({ page }) => {
 });
 test("theme persists without losing selection", async ({ page }) => {
 	await page.goto("/");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	await page.locator('[aria-label="checkout/services/order.py"]').click();
 	await page.getByTitle("Switch to light mode").click();
 	await expect(page.locator("aside h2")).toHaveText("order.py");
 	await page.reload();
+	await page.getByText("Storefront demo", { exact: true }).click();
 	await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
 	await page.getByTitle("Switch to dark mode").click();
 	await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
@@ -73,6 +76,7 @@ test("theme persists without losing selection", async ({ page }) => {
 
 test("search and history restore the map and source", async ({ page }) => {
 	await page.goto("/");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	await page.getByRole("button", { name: "Packages", exact: true }).click();
 	await expect(page.locator(".row")).toHaveCount(6);
 	const viewport = page.locator(".react-flow__viewport");
@@ -100,6 +104,7 @@ test("search and history restore the map and source", async ({ page }) => {
 });
 test("trace a dependency into its importer", async ({ page }) => {
 	await page.goto("/");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	await page.getByLabel("payments", { exact: true }).click();
 	const rel = page
 		.locator(".relation")
@@ -135,6 +140,7 @@ test("filter groups and focus direct neighbors without losing context", async ({
 	page,
 }) => {
 	await page.goto("/");
+	await page.getByText("Storefront demo", { exact: true }).click();
 	await expect(page.locator(".card")).toHaveCount(6);
 	const count = await page.locator(".row").count();
 	await page.getByRole("searchbox").fill("checkout");

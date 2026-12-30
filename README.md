@@ -8,14 +8,16 @@ From this checkout, using Node.js and pnpm (tested with Node 24 and pnpm 11), ru
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm explore tests/fixtures/mixed
+pnpm explore
 ```
 
-Open the printed local URL ending in `/local`. Replace the fixture path with a repository directory to explore your own project. Use **Refresh index** after editing files. It keeps your camera, expanded folders and selection when the paths still exist. Stop the server with Ctrl+C.
+Open the printed local URL ending in `/local`. On Welcome, browse for a project folder or paste an absolute path and choose **Open folder**. **Close** returns to Welcome and clears map history. Quick access includes the last folder in this tab. You can also run `pnpm explore tests/fixtures/mixed` to suggest a project at startup. Use **Refresh index** after editing files. It keeps your camera, expanded folders and selection when the paths still exist. Stop the server with Ctrl+C.
 
-Run `pnpm dev` for the [Storefront demo](tests/fixtures/storefront). Each page load indexes the Python files on disk. Try selecting `checkout/services/order.py` to inspect its imports and definition. Run `pnpm explore tests/fixtures/storefront` to open the same code through the local CLI.
+Both `pnpm dev` and the CLI offer the [Storefront demo](tests/fixtures/storefront) on Welcome. Scanning starts when you select a project. Try selecting `checkout/services/order.py` to inspect its imports and definition. Run `pnpm explore tests/fixtures/storefront` to open the same code through the local CLI.
 
 Run `pnpm lint`, `pnpm test` and `pnpm build` for local checks. Install Chromium with `pnpm exec playwright install chromium` before running `pnpm e2e`.
+
+The local picker can browse directories readable by the server account. Keep the server on loopback. Choose a project below the filesystem root. Project-specific CLI options apply to the suggested folder when one is supplied.
 
 ## Follow an import
 

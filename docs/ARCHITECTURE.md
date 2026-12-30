@@ -10,7 +10,7 @@ With a running server and a warm index, use `pnpm exec tsx scripts/interaction.t
 
 ## Client
 
-- `main.tsx` opens the first scan and mounts React Flow once. `App.tsx` composes the workspace, shortcuts and theme.
+- `main.tsx` shows Welcome before scanning. Choosing a project opens a workspace and mounts React Flow after indexing. Close reloads the app to discard all map and navigation state. `App.tsx` composes the workspace, shortcuts and theme.
 - `api/repository.ts` reads JSON and streamed NDJSON. `state/scan.ts` installs successful snapshots. A failed refresh leaves the previous map available.
 - `state/repository.ts` derives the tree, colors, search index and coverage groups once per snapshot. `state/view.ts` holds user choices. `state/history.ts` tracks navigation and camera snapshots. `state/actions.ts` implements selection, expansion and source navigation.
 - Refresh retains valid selections, expanded folders, camera and history. It removes stale paths and closes source views whose analysis disappeared. Expansion sets shared across history entries keep their identity.
@@ -19,7 +19,7 @@ With a running server and a warm index, use `pnpm exec tsx scripts/interaction.t
 
 ## Server
 
-`server/cli.ts` owns CLI validation and the loopback listener. `routes.ts` shares a pending scan among clients and holds the last completed snapshot. The CLI, demo and tests call `server/indexer.ts`.
+`server/cli.ts` owns CLI validation and the loopback listener. `routes.ts` shares pending scans and completed snapshots by canonical folder and demo mode. The CLI and Vite share the same loopback API. A workspace ID scopes source and index requests. Opening a fourth workspace evicts the least recently opened idle workspace. Reopen an evicted project from Welcome. The CLI, demo and tests call `server/indexer.ts`.
 
 1. Discovery walks the repository in deterministic order, applies ignore rules and collects project configuration.
 2. The analyzer registry selects a parser. Scheduling prioritizes large inputs on full scans. Workers run isolated parser processes with selective header recovery.
