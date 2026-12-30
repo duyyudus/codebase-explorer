@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { checkChanges, watchAvailable } from "../api/repository";
+import { needsRefresh, watchAvailable, watchChanges } from "../api/repository";
 import { scan } from "../state/scan";
 
 export function RefreshIndex() {
 	const [progress, update] = useState("");
 	const [failed, fail] = useState(false);
 	const running = useRef(false);
+	const [latest, notify] = useState<number>();
 	const [automatic, enable] = useState(true);
 	const [offline, disconnect] = useState(false);
 	const refresh = useCallback(async (manual = true) => {
@@ -33,28 +34,47 @@ export function RefreshIndex() {
 		}
 	}, []);
 	useEffect(() => {
-		if (!automatic || !watchAvailable() || failed) return;
+		if (!automatic || !watchAvailable() || failed) {
+			notify(undefined);
+			return;
+		}
 		const ctrl = new AbortController();
 		let timer: number;
-		async function poll() {
+		async function connect() {
 			try {
-				if (!running.current) {
-					const changed = await checkChanges(ctrl.signal);
+				for await (const revision of watchChanges(ctrl.signal)) {
 					if (ctrl.signal.aborted) return;
 					disconnect(false);
-					if (changed) await refresh(false);
+					notify(revision);
+				}
+				if (!ctrl.signal.aborted) {
+					notify(undefined);
+					disconnect(true);
 				}
 			} catch {
-				if (!ctrl.signal.aborted) disconnect(true);
+				if (ctrl.signal.aborted) return;
+				notify(undefined);
+				disconnect(true);
+				timer = window.setTimeout(connect, 1000);
 			}
-			if (!ctrl.signal.aborted) timer = window.setTimeout(poll, 1000);
 		}
-		void poll();
+		void connect();
 		return () => {
 			ctrl.abort();
 			clearTimeout(timer);
 		};
-	}, [automatic, refresh, failed]);
+	}, [automatic, failed]);
+	// Coalesce notifications received during a scan, then check its published revision.
+	useEffect(() => {
+		if (
+			automatic &&
+			!failed &&
+			!progress &&
+			latest !== undefined &&
+			needsRefresh(latest)
+		)
+			void refresh(false);
+	}, [automatic, failed, progress, latest, refresh]);
 	return (
 		<>
 			{failed && (

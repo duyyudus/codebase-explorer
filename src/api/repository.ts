@@ -1,4 +1,5 @@
 import type { ScanProgress, Snapshot } from "../index-model";
+import { revisions } from "./revisions";
 
 export type Listing = {
 	path: string;
@@ -32,15 +33,17 @@ let revision: string | null = null;
 export function watchAvailable() {
 	return revision !== null;
 }
-export async function checkChanges(signal: AbortSignal) {
+export function needsRefresh(latest: number) {
+	return revision === "unavailable" || latest > Number(revision);
+}
+export async function* watchChanges(signal: AbortSignal) {
 	const res = await fetch("/api/changes", {
 		headers: { ...workspaceHeaders(), "x-explorer": "changes" },
 		signal,
 	});
-	if (!res.ok) throw Error("Watcher unavailable");
-	const current = await res.json();
-	if (current.revision === null) throw Error("Watcher unavailable");
-	return String(current.revision) !== revision;
+	if (res.status === 410) return;
+	yield* revisions(res);
+	throw Error("Change stream disconnected");
 }
 let workspace = "";
 export function workspaceHeaders() {

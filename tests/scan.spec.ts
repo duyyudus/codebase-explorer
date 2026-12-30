@@ -183,3 +183,71 @@ test("live updates retain the camera and selection and catch up after pause", as
 		await rm(root, { recursive: true, force: true });
 	}
 });
+
+test("reconnect catches an edit missed while the revision stream was closed", async ({
+	page,
+}) => {
+	const root = await mkdtemp(resolve(tmpdir(), "explorer-reconnect-"));
+	try {
+		const file = resolve(root, "example.py");
+		await writeFile(file, "def before(): pass");
+		let connections = 0;
+		page.on("request", (req) => {
+			if (req.url().endsWith("/api/changes")) connections++;
+		});
+		await page.route(
+			"**/api/changes",
+			(route) =>
+				route.fulfill({
+					contentType: "application/x-ndjson",
+					body: '{"revision":1}\n',
+				}),
+			{ times: 1 },
+		);
+		await page.goto("/local");
+		await page.getByLabel("Project folder").fill(root);
+		await page.getByRole("button", { name: "Open folder" }).click();
+		await expect(page.getByText("Offline", { exact: true })).toBeVisible();
+		await writeFile(file, "def after_reconnect(): pass");
+		await page.getByLabel("example.py", { exact: true }).click();
+		await expect(page.locator("aside")).toContainText("after_reconnect");
+		await expect(page.getByText("Live", { exact: true })).toBeVisible();
+		await writeFile(file, "def second_edit(): pass");
+		await expect(page.locator("aside")).toContainText("second_edit");
+		expect(connections).toBe(2);
+	} finally {
+		await page.close();
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("a pushed edit during an in-flight refresh triggers one follow-up", async ({
+	page,
+}) => {
+	const root = await mkdtemp(resolve(tmpdir(), "explorer-burst-"));
+	try {
+		const file = resolve(root, "example.py");
+		await writeFile(file, "def first(): pass");
+		let scans = 0;
+		await page.route("**/api/index", async (route) => {
+			scans++;
+			if (scans !== 2) return route.continue();
+			const response = await route.fetch();
+			// Keep the old snapshot in transit beyond the watcher's debounce.
+			await writeFile(file, "def third(): pass");
+			await new Promise((done) => setTimeout(done, 650));
+			await route.fulfill({ response });
+		});
+		await page.goto("/local");
+		await page.getByLabel("Project folder").fill(root);
+		await page.getByRole("button", { name: "Open folder" }).click();
+		await page.getByLabel("example.py", { exact: true }).click();
+		await expect(page.locator("aside")).toContainText("first");
+		await writeFile(file, "def second(): pass");
+		await expect(page.locator("aside")).toContainText("third");
+		expect(scans).toBe(3);
+	} finally {
+		await page.close();
+		await rm(root, { recursive: true, force: true });
+	}
+});

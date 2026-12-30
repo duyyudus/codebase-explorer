@@ -218,3 +218,20 @@ Each iteration rewrites src/llama.cpp in place with a different function appende
 | Sources parsed | 1 | 1 |
 
 Indexing runs from discovery through cache publication. The HTTP measurement also includes the save, debounce, 40 ms benchmark polling, transfer and snapshot digest. The browser polls once per second and renders the graph separately. These numbers describe direct writes to this file. Rename-based saves take the full path. A diagnostic rerun on the final build also matched every snapshot and measured a median of 185 ms for indexing.
+
+## Phase 5.5 browser latency
+
+Compared the production build at 1a1fe5c with the push build on Windows in headless Edge at 1440 × 1000. Each run started with a fresh temporary copy of yllama.cpp 5a76ebf81 whose initial snapshot matched the fork. After one warm-up, ten direct saves prepended distinct functions to src/llama.cpp. The same sequence of delays between saves sampled different points in the old one-second polling cycle.
+
+| Measurement in milliseconds | Polling | Push |
+| --- | ---: | ---: |
+| Median save to visible definition | 1,112 | 656 |
+| Observed range | 681–1,550 | 624–718 |
+| Median save to index request | 768 | 312 |
+| Median server indexing | 183 | 182 |
+
+The end-to-end timer starts before writing the file. It stops after the new definition is visible and hit-testable in the inspector and two animation frames have passed. This approximates a rendered update in a headless browser. All edits read and parsed one source file. The 300 ms debounce stayed unchanged. Measured changes requests across the browser run fell from 16 to one persistent stream.
+
+Polling samples in ms were 1265, 771, 1070, 1500, 848, 1154, 1550, 961, 1344, 681. Push samples were 645, 668, 639, 668, 718, 655, 642, 699, 624, 657. These timings apply to this machine and workload.
+
+Run `pnpm build` and `pnpm exec tsx scripts/live-edit.ts ../yllama.cpp src/llama.cpp --browser` with BROWSER_CHANNEL set to msedge. For the historical comparison, use the same browser harness with the Phase 5.4 app and server. Omitting --browser runs the API comparison against full refreshes.

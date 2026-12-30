@@ -37,7 +37,7 @@ On Node 24 the CLI and development server store one SQLite database per local pr
 
 Set `EXPLORER_CACHE_DIR` to choose a trusted cache location or `EXPLORER_CACHE=off` for memory only. Storefront uses memory. The app falls back to memory if the cache is inside the project or SQLite is unavailable. Startup and **Refresh index** check every supported file. Live edits to known source files normally read and hash only the changed sources. Every scan resolves all links again.
 
-Automatic updates use local filesystem notifications. The browser checks the server revision once per second while Live is enabled. The server groups rapid edits and starts another scan when a file changes during a scan. Renames, additions, deletions, uncertain events and some editors’ atomic saves trigger full validation. So does the next detected edit after five minutes without a full check. If notifications are unavailable or missed, use **Refresh index**. Watchers stop after a minute without activity. The demo stays static.
+Automatic updates use local filesystem notifications. While **Live** is enabled, the server pushes change notifications over a single open connection. The browser reconnects after an interruption and checks for missed updates. The server groups rapid edits and starts another scan when a file changes during a scan. Renames, additions, deletions, uncertain events and some editors’ atomic saves trigger full validation. So does the next detected edit after five minutes without a full check. If notifications are unavailable or missed, use **Refresh index**. Watchers stop after a minute without activity. The demo stays static.
 
 ## Large repositories
 

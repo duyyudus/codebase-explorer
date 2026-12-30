@@ -234,3 +234,7 @@ The final yllama.cpp restart and refresh reproduced the baseline digest with 2,8
 ## 5.4 Index changed source paths during live updates
 
 Measured five direct edits to src/llama.cpp in a temporary copy of yllama.cpp. Median indexing fell from 1,237 ms to 197 ms, with one source read instead of 2,846. Every snapshot matched manual refresh. The initial directory event burst triggered the fallback. See BENCHMARK.md for methodology. Lint, build, 39 unit and 17 Edge tests passed.
+
+## 5.5 Push live workspace revisions to connected browsers
+
+On temporary copies of yllama.cpp 5a76ebf81, median save-to-visible latency fell from 1,112 ms to 656 ms across ten edits per build. Indexing time was essentially unchanged. Every API regression snapshot matched full refresh. Lint, production build, 40 unit tests and 19 Edge tests passed. See BENCHMARK.md for the browser methodology.

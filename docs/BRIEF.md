@@ -113,3 +113,7 @@ Live updates preserve valid selection, expansion and camera position. Users can 
 ### 5.4 Index changed source paths during live updates
 
 Direct edits reuse unaffected analyses and rebuild dependency links. Startup, manual refresh and ambiguous watcher events use full validation.
+
+### 5.5 Push live workspace revisions to connected browsers
+
+Live clients receive change notifications over one streaming request per tab. Resume and reconnect compare the current revision against the displayed snapshot. Edits during a scan are coalesced into a follow-up.

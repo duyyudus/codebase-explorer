@@ -22,7 +22,7 @@ export function registerRoutes(
 		{ root: string; demo: boolean; api: ReturnType<typeof workspace> }
 	>();
 	const home = homedir();
-	server.addHook("onClose", async () => {
+	server.addHook("preClose", async () => {
 		for (const session of sessions.values()) session.api.close();
 	});
 	server.addHook("onRequest", async (req, res) => {
@@ -123,7 +123,19 @@ function workspace(
 	let incremental = false;
 	async function changes(req: FastifyRequest, res: FastifyReply) {
 		if (req.headers["x-explorer"] !== "changes") return res.code(403).send();
-		return { revision: monitor?.current() ?? null };
+		if (!monitor) return res.code(404).send();
+		const stream = new PassThrough();
+		const unsubscribe = monitor.subscribe((revision) => {
+			if (stream.writableEnded || stream.destroyed) return;
+			if (revision === null || stream.writableNeedDrain) {
+				stream.end();
+				return;
+			}
+			stream.write(`${JSON.stringify({ revision })}\n`);
+		});
+		stream.once("close", unsubscribe);
+		res.raw.once("close", unsubscribe);
+		return res.type("application/x-ndjson").send(stream);
 	}
 	let cached: Awaited<ReturnType<typeof indexRepository>> | undefined;
 	let pending: ReturnType<typeof indexRepository> | undefined;

@@ -88,6 +88,7 @@ Exit when the user test works using either keyboard or pointer.
 - [x] 5.2 Reuse valid entries on startup, handle changed and deleted files, and rebuild dependency resolution. Benchmark restarts and unchanged refreshes on yllama.cpp.
 - [x] 5.3 Watch for filesystem changes and update the map automatically while preserving selection and camera position.
 - [x] 5.4 Retain live edit paths, validate uncertain changes with a full scan and benchmark single-file updates on yllama.cpp.
+- [x] 5.5 Push workspace changes to live clients and benchmark save-to-render latency.
 
 ### 6. Code navigation
 

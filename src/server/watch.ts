@@ -3,7 +3,7 @@ import { sep } from "node:path";
 import type { IndexOptions } from "./indexing/context";
 import { excludedName } from "./indexing/discovery";
 
-// Keep one watcher per workspace. Browsers renew it with a cheap revision check.
+// Keep one watcher per workspace. Active streams keep it alive.
 export function watchProject(root: string, options: IndexOptions) {
 	const inputs = new Set(
 		[
@@ -17,6 +17,27 @@ export function watchProject(root: string, options: IndexOptions) {
 	let ignored: (path: string) => boolean = () => false;
 	let watcher: FSWatcher | undefined;
 	let revision = 0;
+	type Listener = (revision: number | null) => void;
+	const listeners = new Set<Listener>();
+	function idleWhenUnused() {
+		clearTimeout(idle);
+		if (!listeners.size) {
+			idle = setTimeout(close, 60000);
+			idle.unref();
+		}
+	}
+	function subscribe(listener: Listener) {
+		const value = current();
+		if (value !== null) {
+			listeners.add(listener);
+			clearTimeout(idle);
+		}
+		// Send the current version even after a reconnect to catch missed events.
+		listener(value);
+		return () => {
+			if (listeners.delete(listener)) idleWhenUnused();
+		};
+	}
 	// Undefined means discovery is required. Swap sets at scan start so that
 	// notifications arriving during a scan belong to the next revision.
 	let paths: Set<string> | undefined;
@@ -39,6 +60,9 @@ export function watchProject(root: string, options: IndexOptions) {
 		first = 0;
 		watcher?.close();
 		watcher = undefined;
+		const active = [...listeners];
+		listeners.clear();
+		for (const notify of active) notify(null);
 	}
 	function changed(event: string, filename: string | null) {
 		const path = filename?.split(sep).join("/");
@@ -75,6 +99,7 @@ export function watchProject(root: string, options: IndexOptions) {
 			() => {
 				first = 0;
 				revision++;
+				for (const notify of listeners) notify(revision);
 			},
 			Math.min(300, Math.max(0, 2000 - Date.now() + first)),
 		);
@@ -92,13 +117,12 @@ export function watchProject(root: string, options: IndexOptions) {
 				return null;
 			}
 		}
-		clearTimeout(idle);
-		idle = setTimeout(close, 60000);
-		idle.unref();
+		idleWhenUnused();
 		return revision;
 	}
 	return {
 		current,
+		subscribe,
 		take,
 		invalidate,
 		close,
