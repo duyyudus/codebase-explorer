@@ -1,0 +1,53 @@
+# Codebase Explorer
+
+## Completed — product exploration
+
+- Defined a map-first workflow with IDE-style navigation and optional explanations.
+- Designed a sample interaction for following a package dependency to its source.
+- Compared node, spatial and hybrid layouts. Chose the hybrid layout for the MVP.
+- Prototyped collapsible packages and subfolders with dependency lines shown only on selection.
+- Extended the comparison to 36 sample files across six packages and twelve subfolders.
+- Established the [MVP backlog](BACKLOG.md) and [decision log](LOG.md).
+
+## Completed — Phase 1
+
+The local React Flow app renders the Storefront fixture with 36 files and 80 imports. Select a row to inspect direct dependencies, expand or collapse folders independently, and switch between Packages, Folders and All files. Escape clears the selection. Grouped relationships retain individual fixture sites.
+
+Run `pnpm install` and `pnpm dev` from the repository root. Run `pnpm test`, `pnpm lint` and `pnpm build` for local checks. For browser tests run `pnpm exec playwright install chromium` then `pnpm e2e`. Set BROWSER_CHANNEL to msedge to use installed Edge instead.
+
+The sample line numbers follow fixture import order.
+
+Dark mode is the initial theme. The header toggle remembers the chosen theme in this browser.
+
+## Completed — Phase 2
+
+Run `pnpm explore "C:\path\to\project"` from the explorer checkout. Open the printed loopback URL ending in `/local`. Refresh index rescans the same directory and resets the view. Stop the server with Ctrl+C. The storefront demo remains available through `pnpm dev`.
+
+The CLI serves the built interface and a local in-memory index. The scanner respects nested .gitignore rules, skips symlinks and common generated directories, and reads UTF-8 Python files up to 8 MiB. Other files remain visible in the tree. Select a file to see definitions, import statements, source lines and direct dependencies. External or unresolved imports are listed separately from index errors.
+
+### Multi-language extension
+
+The same scanner and size limit now cover JavaScript, JSX, TypeScript, TSX, C, C++ and headers. Re-run `pnpm explore "C:\path\to\project"` to use the updated server. Try `pnpm explore tests/fixtures/mixed` for a nine-file example.
+
+- JS and TS resolve local imports, re-exports, literal require and dynamic import calls, and paths from the nearest tsconfig.json or jsconfig.json. Resolution uses only indexed files.
+- C and C++ check quoted includes beside the source first. Both quoted and angle includes then search optional repository-relative directories in argument order, per-file compilation database paths, include/ and the project root. Example command — `pnpm explore . -Isrc/headers -Ivendor/include`.
+- The inspector shows repository and folder coverage. Analyzed files parsed without detected syntax errors. Partial files have parser diagnostics. Skipped files could not be analyzed. Tree only files have no supported analyzer. The denominator includes all visible files in scope. Coverage does not measure how many dependencies were resolved.
+
+Python resolution uses the project root, src layout, package initializers and explicit relative imports. Dynamic imports, runtime search path changes and installed dependency resolution are outside this phase.
+
+## Completed — Phase 2.5
+
+The inspector now separates clean parses, recovered results and missing results. Click a coverage category to highlight matching files and their visible ancestors. Select a match to reveal it. Dependency resolution distinguishes direct matches from unique quoted-header suffix guesses. Dashed lines denote exclusively inferred groups.
+
+The scanner reads compile_commands.json in the root or build directory as data only. CUDA uses C++ syntax with best-effort handling for qualifiers and launches. The local server caches the index until **Refresh index** or restart. See the [yllama.cpp results](BENCHMARK.md).
+
+Optional flags after the repository path
+
+- `--max-mib=16` overrides the default 8 MiB per-file limit.
+- `--compile-db=out/compile_commands.json` selects a repository-relative database. Include search uses -I, /I, -isystem and /external:I. Conditional branches are not evaluated.
+- `--annotation=MY_EXPORT` adds a declaration annotation for retry parsing. Repeat for multiple names.
+- `--clang-ast=build/ast.json` reads an existing Clang JSON translation unit (up to 128 MiB). It attaches qualified signatures where names and line ranges uniquely match. Use absolute or repository-relative source paths in dumps. The explorer never launches Clang or a build script.
+
+## Scan progress
+
+Initial scans and **Refresh index** show elapsed time, file discovery, source analysis, dependency resolution and map preparation. The percentage counts processed source files, including failed attempts. File discovery and finalization have no fixed percentage. Reopening a cached project skips scanning. **Retry scan** starts a fresh request after an interruption.

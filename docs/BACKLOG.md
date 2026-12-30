@@ -1,0 +1,62 @@
+# Implementation backlog
+
+MVP progress · 2 of 4 phases complete
+
+**User test** — Give someone an unfamiliar Python repository. Can they find which parts depend on a package, verify one import in source, and return to their starting point without losing context? Compare time and accuracy with their usual editor.
+
+## 1. Build the hybrid map against a fixture
+
+- [x] Capture the storefront sample as a typed fixture with 36 files and 80 import edges, including 51 across packages.
+- [x] Test visible endpoints and counts independently from rendering. Cover no selection, independent expansion, grouped targets, reciprocal imports and clearing selection.
+- [x] Render package cards in stable columns. Test connectors between rows of the same card and across cards after expansion and zoom.
+- [x] Toggle folders independently, show lines only on selection and promote hidden selections to their collapsed ancestor.
+- [x] Start at top-level directories and loose files. Label groups by their actual paths.
+- [x] Aggregate imports by visible source and target. Count distinct import sites. Hide internal edges on folder selection.
+- [x] Highlight direct neighbors and update the inspector without rearranging the map. Allow pan, zoom and fit.
+
+Exit when selecting checkout/services/order.py and collapsing payments preserves the import evidence, and both directions of the inventory storage cycle are discoverable.
+
+## 2. Build a local index
+
+- [x] Accept a repository path from the CLI. Respect Git ignores, skip generated dependencies and keep reads inside the root. Never execute repository code.
+- [x] Return a language-neutral file tree. Attach Python definitions, import statements and source ranges through an analyzer interface.
+- [x] Resolve explicit relative imports and absolute imports under the root or src. Keep ambiguous and unresolved statements inspectable without drawing speculative edges.
+- [x] Test duplicate names, package initializers, cycles, syntax errors and unsupported files. Verify exact source lines.
+
+Exit when a small fixture produces the expected nodes, directed edges and diagnostics.
+
+### Phase 2 extension — mixed repositories
+
+- [x] Add JS/TS, JSX/TSX and C/C++ analysis with local alias and include resolution.
+- [x] Show coverage by repository, folder and file. Verify grouped imports and file states in a mixed-language fixture.
+
+## 2.5. Harden analysis
+
+- [x] Recover includes and nested declarations from parser errors, try C on partial .h files and normalize common annotations.
+- [x] Add CUDA parsing, optional Clang JSON signature enrichment, configurable file limits and compilation database include paths.
+- [x] Label inferred paths, separate supported-file coverage and expose partial files with and without results.
+- [x] Benchmark the fork before and after, preserve existing edges and check script-language hashes. See [benchmark](BENCHMARK.md).
+- [ ] Reach 95% clean parsing on the original file set without masking errors. Validate recovered symbols against compiler data and profile cold indexing.
+
+## 3. Follow a dependency to source
+
+- [ ] Show Imports and Imported by in the inspector. Selecting a relationship lists its source sites. Open one in a read-only drawer with line numbers and the statement highlighted.
+- [ ] Search paths and symbols with Ctrl/Cmd+K. Reveal a result in its containing group. List file definitions with line jumps.
+- [ ] Support keyboard navigation, breadcrumbs and Back/Forward. Restore scope, selection and camera. Escape closes the topmost surface.
+
+Exit when the user test works using either keyboard or pointer.
+
+## 4. Validate on real projects
+
+- [ ] Test dense views and add a searchable group list and a selected neighborhood with an explicit hidden count where needed.
+
+- [x] Stream scan progress, show coverage, empty states and unreadable file diagnostics, and offer retry and manual refresh.
+- [ ] Flag stale source locations when files change after indexing.
+- [ ] Try a flat project, a nested src layout and a mixed-language repo. Record indexing time, interaction delays and misleading or missing edges in LOG.md.
+- [ ] Run the user test and document where navigation breaks down before expanding scope.
+
+## Later
+
+- [ ] Evaluate bundler-specific aliases, TypeScript project references and additional preprocessor flags.
+- [ ] Offer opt-in Explain selection with source citations, explicit data-sharing choices and a clear distinction between inference and observed imports.
+- [ ] Evaluate persistent indexing, call graphs, runtime traces and Git overlays based on observed needs.

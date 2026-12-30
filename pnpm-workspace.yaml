@@ -1,0 +1,5 @@
+allowBuilds:
+  '@ast-grep/lang-python': false
+  esbuild: true
+  '@ast-grep/lang-c': false
+  '@ast-grep/lang-cpp': false

@@ -1,0 +1,40 @@
+{
+	"name": "codebase-explorer",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"benchmark": "tsx scripts/benchmark.ts",
+		"explore": "vite build && tsx src/server/cli.ts",
+		"build": "tsc && vite build",
+		"test": "vitest run src",
+		"e2e": "playwright test",
+		"lint": "biome check src scripts playwright.config.ts tests/map.spec.ts tests/scan.spec.ts tests/coverage.spec.ts"
+	},
+	"dependencies": {
+		"@ast-grep/lang-c": "^0.0.7",
+		"@ast-grep/lang-cpp": "^0.0.7",
+		"@ast-grep/lang-python": "^0.0.7",
+		"@ast-grep/napi": "^0.51.4",
+		"@fastify/static": "^11.0.0",
+		"@xyflow/react": "^12",
+		"fastify": "^5.12.10",
+		"ignore": "^7.0.18",
+		"lucide-react": "^0.577.0",
+		"react": "^19",
+		"react-dom": "^19",
+		"tsx": "^4.23.16",
+		"zustand": "^5",
+		"typescript": "^5.9"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2",
+		"@playwright/test": "^1.56",
+		"@types/node": "^26.6.12",
+		"@types/react": "^19",
+		"@types/react-dom": "^19",
+		"vite": "^7",
+		"vitest": "^4"
+	}
+}
