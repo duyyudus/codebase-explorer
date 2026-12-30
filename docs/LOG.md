@@ -88,3 +88,79 @@ Compared all directed source and target pairs with the previous fixture. All 80 
 - Added a shared source reader for the Storefront demo and local CLI. It checks snapshot membership, path containment, file size and content before returning text. An open drawer keeps its loaded copy until closed or changed.
 - Windowed the source lines and limited search to the top 80 matches. Search runs locally over the loaded snapshot. History stores up to 80 map states in memory.
 - Added regression checks for changed and unindexed files, incoming import evidence, symbol search, layered Escape and camera restoration. A browser test caught Enter activating the previously focused preset when the search dialog closed. Preventing its default action fixed the duplicate navigation.
+
+## Phase 4 — Dense maps and navigation
+
+### yllama.cpp
+
+Fork revision `5a76ebf81`, 4,998 files and 7,230 local import sites. A fresh server's first index request took 76.46 seconds including local transfer and JSON decoding. Phase 4 changed the UI only. Both builds used the same in-memory snapshot.
+
+Three fresh headless Edge sessions per build at 1440 × 900. Medians in milliseconds include browser automation and two animation frames after each action. Search includes opening the dialog, entering the path and waiting for results. Source includes waiting for the highlighted line. Map ready measures navigation to the first rendered row. These small samples characterize this machine only.
+
+| Action | ba66964 | Phase 4 |
+|---|---:|---:|
+| Cached map ready | 324 | 313 |
+| First selection of include | 122 | 220 |
+| All files | 519 | 66 |
+| Search include/llama.h | 482 | 67 |
+| Reveal result | 352 | 50 |
+| View source | 336 | 48 |
+| Back | 183 | 33 |
+
+The first selection varied from 57–351 ms before and 129–553 ms after. It runs immediately after the first row appears and can include remaining initialization. The slower median merits further profiling. All files mounted 175 rows instead of 5,516 at the measured viewport, reducing DOM elements from 48,666 to 2,307 while retaining 118 edges.
+
+Reproduce with a production server started by `pnpm explore ../yllama.cpp`. Warm the index once and use its printed URL in place of the example port. Repeat three times per build.
+
+```powershell
+$env:BROWSER_CHANNEL = "msedge"
+pnpm exec tsx scripts/interaction.ts http://127.0.0.1:43241/local include include/llama.h
+```
+
+### Navigation findings
+
+- With all files expanded, include/llama.h had 115 distinct direct neighbors. Focus kept 16 and reported 99 hidden. Ties initially crowded out every outgoing edge. The final ranking reserves space for both directions. Large definition lists now start collapsed to keep relationships reachable.
+- The initial trace looked for src/llama-adapter.cpp. It includes llama-adapter.h, which directly includes llama.h on line 3. Filtering importers found that header, opening the site verified the line and Back restored focus. Indirect dependencies require another step.
+- common/parsers/parsers.h line 7 had an ambiguous common.h include and no unique edge. The ggml-opt.h link from common/common.h line 7 was inferred by path. Unresolved standard headers such as map are external to the repository.
+- The automated Python task expanded src, selected billing, identified shop as an importer, verified the import on line 1 of src/shop/order.py and returned to billing with the original camera. The Storefront trace also passed. No human participant or editor timings were collected.
+
+### Fixture checks
+
+One run per layout. Times in milliseconds. Initial index includes the first local request. Search and source use the warmed snapshot.
+
+| Fixture | Files | Sites | Index | Search | Reveal | Source | Back |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| mixed/client, flat | 3 | 2 | 52 | 59 | 24 | 48 | 33 |
+| nested, Python src | 3 | 2 | 18 | 33 | 33 | 48 | 33 |
+| mixed, Python, JS/TS and native | 9 | 6 | 37 | 57 | 43 | 48 | 33 |
+
+All expected sites resolved. The CSS target is visible as a dependency but remains tree-only. A collapsed client folder has no external edges because its two imports stay within client.
+
+## Source analysis timing on yllama.cpp
+
+Measured the same 4,998 files and 2,846 supported paths on the 16-logical-processor host. Serial indexing took 75.45 s, including 0.17 s discovery, 74.71 s analysis and 0.58 s resolution. Six parser processes reduced total indexing to 25.86 s. An unchanged refresh took 1.03 s. An independent run through the CLI streaming endpoint took 22.93 s initially and 0.95 s on refresh, including local transfer and JSON decoding. These are individual runs with no attempt to clear the OS disk cache.
+
+All five serialized snapshots had 7,230 sites and the same SHA-256 digest, 3096773fe580996bfa2870b130184355334319e557389f51257920ab3d9abcd8. Parser results are merged in discovery order. The server rechecks file content, path, repository root and annotation settings before reuse. Resolution still runs on every refresh so unchanged importers pick up renamed or removed dependencies. No persistent cache is written.
+
+## Worker count comparison
+
+Ran two full scans per count in reverse order on the second pass. All 12 results matched the serial snapshot. The [worker sweep](BENCHMARK.md#parser-worker-sweep) supports 12 workers for this workstation. The automatic default remains unchanged.
+
+## Full-scan scheduling
+
+Per-file traces showed that vendor/miniaudio/miniaudio.h started near the end of discovery order and kept one worker busy long after the others finished. Its parser recovered from 4,145 initial diagnostics and returned 4,625 definitions. We retained the recovery passes. Starting files of at least 2 MiB first reduced the 12-worker scan from 21.53 s to 14.89 s with identical output. The [scheduling comparison](BENCHMARK.md#scheduling-large-files) records the memory tradeoff and reproduction steps.
+
+The large-scan default now uses logical processors minus four, bounded to 1–16. Results still merge in discovery order. Added tests for the worker limits, early dispatch, final-file progress and serialized snapshot equivalence.
+
+## Recovery profiling
+
+Traced native passes across yllama.cpp. At 12 workers the two C retries on miniaudio.h took 5.80 seconds combined. A temporary split of this header alone reduced mean full indexing from 16.28 to 12.74 seconds. At 16 workers the mean fell from 16.99 to 11.49 seconds. All eight hashes matched. Retained profiling and its regression test. The [experiment](BENCHMARK.md#recovery-pass-costs) documents the resource cost and the scheduling limitations.
+
+## Selective header recovery
+
+The file pool offers up to two C retries from one large .h file at a time. Helpers claim them between ordinary files. The owner withdraws unclaimed work before executing it, retries a failed helper locally and scores candidates in original order. This avoids waiting for a worker that has exited. Only the owning file counts toward progress.
+
+The [paired benchmark](BENCHMARK.md#selective-recovery-in-the-indexer) measured a 20% reduction at 12 workers and 30% at 16. All eight hashes matched. Kept the default at 12 on this workstation for lower CPU and memory consumption.
+
+## Phase 4 checkpoint
+
+Grouped the dense map changes, local indexing optimizations, regression fixtures and benchmark scripts in one checkpoint. The automated Python navigation task passed. A timed comparison with a participant using their own editor remains open.

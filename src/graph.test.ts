@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { layout, project, tree, visible } from "./graph";
+import { layout, neighborhood, project, tree, visible } from "./graph";
 import { indexRepository } from "./server/indexer";
 
 const { files, sites, analysis, issues } = await indexRepository(
@@ -53,4 +53,36 @@ test("cycle and independent expansion", () => {
 		"checkout/services/order.py",
 	);
 	expect(layout(tree(["loose.py"]), partial)[0].rows[0].path).toBe("loose.py");
+});
+
+test("focus ranks distinct neighbors and retains all sites and parents", () => {
+	const sites = Array.from({ length: 20 }, (_, i) => ({
+		from: "client",
+		to: `lib/${i}`,
+		line: i + 1,
+	}));
+	sites.push({ from: "lib/19", to: "client", line: 21 });
+	const focus = neighborhood(
+		project(sites, "client", new Set(["lib"])),
+		"client",
+	);
+	expect(focus.hidden).toBe(4);
+	expect(focus.paths.has("lib")).toBe(true);
+	expect(focus.links.incoming.has("lib/19")).toBe(true);
+	expect(focus.links.outgoing.has("lib/19")).toBe(true);
+	const collapsed = neighborhood(project(sites, "client", new Set()), "client");
+	expect(collapsed.hidden).toBe(0);
+	expect(collapsed.links.outgoing.get("lib")).toHaveLength(20);
+});
+
+test("a heavily imported header still shows its own includes", () => {
+	const sites = Array.from({ length: 30 }, (_, i) => ({
+		from: String(i),
+		to: "header",
+		line: 1,
+	}));
+	sites.push({ from: "header", to: "z", line: 1 });
+	const focus = neighborhood(project(sites, "header", new Set()), "header");
+	expect(focus.links.outgoing.has("z")).toBe(true);
+	expect(focus.hidden).toBe(15);
 });

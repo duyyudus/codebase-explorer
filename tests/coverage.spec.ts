@@ -35,3 +35,71 @@ test("mixed repository exposes folder and file coverage with local links", async
 	await click("server/api.py");
 	await expect(panel).toContainText("server/stats.py");
 });
+
+test("dense maps reveal off-screen rows and preserve hidden importer access", async ({
+	page,
+}) => {
+	const files = Array.from({ length: 1000 }, (_, i) => `lib/item${i}.ts`);
+	const target = "lib/item999.ts";
+	const repo = {
+		name: "dense",
+		files,
+		analysis: {},
+		issues: [],
+		sites: files.slice(0, 60).map((from) => ({ from, to: target, line: 1 })),
+	};
+	await page.route("**/api/index", (route) => route.fulfill({ json: repo }));
+	await page.goto("/local");
+	await page.getByText("All files", { exact: true }).click();
+	await page.keyboard.press("Control+k");
+	await page.getByRole("combobox").fill(target);
+	await page.keyboard.press("Enter");
+	await expect(page.getByLabel(target, { exact: true })).toBeInViewport();
+	expect(await page.locator(".row").count()).toBeLessThan(200);
+	await page.getByText("Focus neighbors").click();
+	await expect(page.locator(".focusBar")).toContainText("44 hidden");
+	await expect(page.locator("[data-edge]")).toHaveCount(16);
+	await page.getByLabel("Filter importers").fill("item59.");
+	await page.getByLabel("Reveal lib/item59.ts").click();
+	await expect(page.locator("aside h2")).toHaveText("item59.ts");
+	await expect(
+		page.getByLabel("lib/item59.ts", { exact: true }),
+	).toBeInViewport();
+});
+test("trace a nested Python package to its caller and return", async ({
+	page,
+}) => {
+	const repo = await indexRepository("tests/fixtures/nested");
+	await page.route("**/api/index", (route) => route.fulfill({ json: repo }));
+	await page.route("**/api/source?*", async (route) => {
+		const { sourceAt } = await import("../src/server/indexer");
+		const { realpath } = await import("node:fs/promises");
+		const q = new URL(route.request().url()).searchParams;
+		const result = await sourceAt(
+			await realpath("tests/fixtures/nested"),
+			repo,
+			q.get("path"),
+			q.get("hash"),
+		);
+		await route.fulfill({ status: result.status, json: result });
+	});
+	await page.goto("/local");
+	await page.getByLabel("Expand src", { exact: true }).click();
+	await page.getByLabel("src/billing", { exact: true }).click();
+	const viewport = page.locator(".react-flow__viewport");
+	const before = await viewport.evaluate((el) => el.style.transform);
+	await page
+		.locator(".relation summary")
+		.filter({ hasText: "src/shop" })
+		.click();
+	await page.locator(".relation .jump").click();
+	await expect(page.locator(".marked")).toContainText(
+		"from billing.invoice import total",
+	);
+	await page.keyboard.press("Alt+ArrowLeft");
+	await expect(page.locator("aside h2")).toHaveText("billing");
+	await expect(page.locator(".drawer")).toHaveCount(0);
+	await expect
+		.poll(() => viewport.evaluate((el) => el.style.transform))
+		.toBe(before);
+});

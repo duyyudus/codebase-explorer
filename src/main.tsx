@@ -4,6 +4,7 @@ import {
 	ReactFlow,
 	ReactFlowProvider,
 	useReactFlow,
+	useStore,
 	useViewport,
 	ViewportPortal,
 } from "@xyflow/react";
@@ -48,6 +49,7 @@ import {
 	ancestors,
 	type Card,
 	layout,
+	neighborhood,
 	project,
 	route,
 	type Site,
@@ -114,6 +116,7 @@ const useView = create(() => ({
 	open: sample
 		? new Set([...expanded(1), "checkout/services", "inventory/storage"])
 		: expanded(0),
+	focus: null as Viewport | null,
 	source: null as Target | null,
 	sel: "",
 	panel: true,
@@ -134,6 +137,11 @@ function capture() {
 function set(change: Partial<View> | ((view: View) => Partial<View>)) {
 	const current = capture();
 	const patch = typeof change === "function" ? change(current.view) : change;
+	if ("sel" in patch) {
+		patch.focus = null;
+		if (current.view.focus && !patch.sel)
+			camera.setViewport(current.view.focus);
+	}
 	if ("sel" in patch && !("source" in patch)) patch.source = null;
 	if (
 		!(Object.keys(patch) as (keyof View)[]).some(
@@ -141,7 +149,7 @@ function set(change: Partial<View> | ((view: View) => Partial<View>)) {
 		)
 	)
 		return;
-	if ("sel" in patch || "source" in patch)
+	if ("sel" in patch || "source" in patch || "focus" in patch)
 		useHistory.setState((h) => ({
 			back: [...h.back.slice(-79), current],
 			forward: [],
@@ -221,6 +229,10 @@ function toggle(p: string) {
 	change(next);
 }
 function select(p: string) {
+	if (useView.getState().focus) {
+		reveal(p);
+		return;
+	}
 	set((s) => ({ sel: s.sel === p ? "" : p, panel: true, highlight: "" }));
 }
 function PackageCard({
@@ -228,15 +240,41 @@ function PackageCard({
 }: {
 	data: { card: Card; index: number; links: ReturnType<typeof project> };
 }) {
-	const { open, sel, highlight } = useView();
+	const open = useView((s) => s.open),
+		sel = useView((s) => s.sel),
+		highlight = useView((s) => s.highlight);
 	const { card, index, links } = data;
+	// Keep card geometry and edge anchors stable while scrolling large trees.
+	const range = useStore(({ transform: [, y, zoom], height }) => {
+		if (rows.length < 400 || !height) return `0:${card.rows.length}`;
+		const top = (-y / zoom - card.y) / 40;
+		const from = Math.min(
+			card.rows.length,
+			Math.max(0, Math.floor(top / 10) * 10 - 10),
+		);
+		const to = Math.max(
+			from,
+			Math.min(
+				card.rows.length,
+				Math.ceil((top + height / zoom / 40) / 10) * 10 + 10,
+			),
+		);
+		return `${from}:${to}`;
+	});
+	const [from, to] = range.split(":").map(Number);
 	const Icon = sample ? (icons.get(card.rows[0].path) ?? Folder) : Folder;
 	return (
 		<div
 			className="card"
-			style={{ "--tone": colors[index % colors.length] } as CSSProperties}
+			style={
+				{
+					height: card.h,
+					paddingTop: from ? from * 40 + 9 : 0,
+					"--tone": colors[index % colors.length],
+				} as CSSProperties
+			}
 		>
-			{card.rows.map(({ path: p, depth, count }) => {
+			{card.rows.slice(from, to).map(({ path: p, depth, count }) => {
 				const label = p.split("/").at(-1);
 				const incoming = links.incoming.has(p),
 					outgoing = links.outgoing.has(p);
@@ -315,6 +353,26 @@ function Relations({
 	group: Map<string, Site[]>;
 	inward: boolean;
 }) {
+	const [query, filter] = useState("");
+	const [limit, more] = useState(30);
+	const count = [...group.values()].reduce(
+		(sum, sites) => sum + sites.length,
+		0,
+	);
+	const needle = query.trim().toLowerCase();
+	const entries = [...group]
+		.map(
+			([path, sites]) =>
+				[
+					path,
+					needle
+						? sites.filter((site) =>
+								(inward ? site.from : site.to).toLowerCase().includes(needle),
+							)
+						: sites,
+				] as const,
+		)
+		.filter(([, sites]) => sites.length);
 	return (
 		<section>
 			<h3>
@@ -323,11 +381,24 @@ function Relations({
 				) : (
 					<ArrowUpRight color="var(--out)" />
 				)}
-				{inward ? "Imported by" : "Imports"}{" "}
-				<small>{[...group.values()].flat().length}</small>
+				{inward ? "Imported by" : "Imports"} <small>{count}</small>
 			</h3>
 			{!group.size && <p>None</p>}
-			{Array.from(group, ([key, list]) => (
+			{count > 12 && (
+				<input
+					className="groupSearch"
+					type="search"
+					placeholder="Filter relationships…"
+					aria-label={inward ? "Filter importers" : "Filter imports"}
+					value={query}
+					onChange={(e) => {
+						filter(e.target.value);
+						more(30);
+					}}
+				/>
+			)}
+			{group.size > 0 && !entries.length && <p>No matches</p>}
+			{entries.slice(0, limit).map(([key, list]) => (
 				<div key={key} className="relation">
 					<details>
 						<summary title="Show import sites">
@@ -357,6 +428,11 @@ function Relations({
 					</button>
 				</div>
 			))}
+			{entries.length > limit && (
+				<button type="button" onClick={() => more(limit + 30)}>
+					Show more ({entries.length - limit} hidden)
+				</button>
+			)}
 		</section>
 	);
 }
@@ -545,7 +621,7 @@ function AnalysisPanel({ path }: { path: string }) {
 						<FileCode2 size={15} />
 						View source
 					</button>
-					<details open>
+					<details open={info.definitions.length <= 10}>
 						<summary>Definitions ({info.definitions.length})</summary>
 						{info.definitions.slice(0, shown).map((d) => (
 							<button
@@ -608,6 +684,11 @@ function AnalysisPanel({ path }: { path: string }) {
 }
 function Inspector({ links }: { links: ReturnType<typeof project> }) {
 	const { sel } = useView();
+	const [query, filter] = useState("");
+	const groups = roots.filter((r) =>
+		r.path.toLowerCase().includes(query.toLowerCase()),
+	);
+	const [limit, more] = useState(50);
 	return (
 		<aside>
 			<h3>
@@ -663,21 +744,36 @@ function Inspector({ links }: { links: ReturnType<typeof project> }) {
 					</div>
 					<section>
 						<h3>Outgoing imports</h3>
-						{roots.map(({ path: p }, i) => {
+						<input
+							className="groupSearch"
+							type="search"
+							aria-label="Filter top-level groups"
+							placeholder="Filter top-level groups…"
+							value={query}
+							onChange={(e) => {
+								filter(e.target.value);
+								more(50);
+							}}
+						/>
+						{!groups.length && <p>No matches</p>}
+						{groups.slice(0, limit).map(({ path: p }) => {
 							const n = rootCounts.get(p) ?? 0;
 							return (
 								<button
 									type="button"
 									key={p}
 									className="bar"
-									onClick={() => select(p)}
+									onClick={() => reveal(p)}
 								>
 									{p}
 									<span>
 										<i
 											style={{
 												width: `${(n * 100) / maxImports}%`,
-												background: colors[i % colors.length],
+												background:
+													colors[
+														roots.findIndex((r) => r.path === p) % colors.length
+													],
 											}}
 										/>
 									</span>
@@ -685,6 +781,11 @@ function Inspector({ links }: { links: ReturnType<typeof project> }) {
 								</button>
 							);
 						})}
+						{groups.length > limit && (
+							<button type="button" onClick={() => more(limit + 50)}>
+								Show more ({groups.length - limit} hidden)
+							</button>
+						)}
 					</section>
 					<div className="hint">
 						<MousePointer2 size={17} />
@@ -728,7 +829,7 @@ function App() {
 		document.documentElement.style.colorScheme = mode;
 	}, [mode]);
 
-	const { open, sel, panel, source } = useView();
+	const { open, sel, panel, source, focus } = useView();
 	const [searching, search] = useState(false);
 	const history = useHistory();
 	useLayoutEffect(() => {
@@ -736,16 +837,30 @@ function App() {
 	});
 
 	const flow = useReactFlow();
-	const cards = useMemo(() => layout(rows, open), [open]);
-	const links = useMemo(() => project(sites, sel, open), [open, sel]);
-	const nodes = cards.map((card, index) => ({
-		id: card.rows[0].path,
-		type: "groupCard",
-		position: { x: card.x, y: card.y },
-		width,
-		height: card.h,
-		data: { card, index, links },
-	}));
+	const allLinks = useMemo(() => project(sites, sel, open), [sel, open]);
+	const nearby = useMemo(() => neighborhood(allLinks, sel), [allLinks, sel]);
+	const scoped = focus ? nearby : null;
+	const links = scoped?.links ?? allLinks;
+	const cards = useMemo(
+		() =>
+			layout(
+				scoped ? rows.filter((r) => scoped.paths.has(r.path)) : rows,
+				open,
+			),
+		[open, scoped],
+	);
+	const nodes = useMemo(
+		() =>
+			cards.map((card, index) => ({
+				id: card.rows[0].path,
+				type: "groupCard",
+				position: { x: card.x, y: card.y },
+				width,
+				height: card.h,
+				data: { card, index, links },
+			})),
+		[cards, links],
+	);
 	useEffect(() => {
 		function key(e: KeyboardEvent) {
 			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -898,6 +1013,31 @@ function App() {
 							);
 						})}
 					</nav>
+					{sel && (nearby.total > 0 || focus) && (
+						<div className="focusBar">
+							<button
+								type="button"
+								aria-pressed={!!focus}
+								onClick={() => {
+									if (focus) {
+										set({ focus: null });
+										flow.setViewport(focus);
+										return;
+									}
+									set({ focus: flow.getViewport(), source: null });
+									requestAnimationFrame(() => flow.fitView(fitOptions));
+								}}
+							>
+								<Network size={15} />
+								{focus ? "Exit focus" : "Focus neighbors"}
+							</button>
+							<small>
+								{focus
+									? `${nearby.hidden} hidden`
+									: `${nearby.total} neighbors`}
+							</small>
+						</div>
+					)}
 					<ReactFlow
 						colorMode={mode}
 						nodes={nodes}
@@ -968,7 +1108,7 @@ function App() {
 						Imported by
 					</div>
 				</div>
-				{panel && <Inspector key={sel} links={links} />}
+				{panel && <Inspector key={sel} links={allLinks} />}
 			</main>
 		</>
 	);

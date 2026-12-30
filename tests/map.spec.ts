@@ -130,3 +130,24 @@ test("trace a dependency into its importer", async ({ page }) => {
 		.click();
 	await expect(page.locator(".marked")).toContainText("def submit");
 });
+
+test("filter groups and focus direct neighbors without losing context", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await expect(page.locator(".card")).toHaveCount(6);
+	const count = await page.locator(".row").count();
+	await page.getByRole("searchbox").fill("checkout");
+	await expect(page.locator(".bar")).toHaveCount(1);
+	await page.locator(".bar").click();
+	await expect(page.locator("aside h2")).toHaveText("checkout");
+	const before = await page.locator("[data-edge]").count();
+	await page.getByRole("button", { name: "Focus neighbors" }).click();
+	await expect(page.locator(".focusBar")).toContainText("0 hidden");
+	await expect(page.locator("[data-edge]")).toHaveCount(before);
+	expect(await page.locator(".row").count()).toBeLessThan(count);
+	await page.getByRole("button", { name: "Exit focus" }).click();
+	await expect(page.locator(".row")).toHaveCount(count);
+	await page.keyboard.press("Alt+ArrowLeft");
+	await expect(page.getByRole("button", { name: "Exit focus" })).toBeVisible();
+});

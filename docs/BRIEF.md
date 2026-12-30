@@ -57,3 +57,17 @@ Initial scans and **Refresh index** show elapsed time, file discovery, source an
 - Expand an incoming or outgoing relationship to inspect individual import sites. Open a site, file or definition in the read-only source drawer.
 - Search paths and symbols with Ctrl/Cmd+K. Arrow keys and Enter reveal results inside collapsed folders. Breadcrumbs and Back/Forward restore context.
 - Source loads on demand for analyzed and partially analyzed files. Each request checks the indexed content hash. Refresh the index if the file changed.
+
+## Phase 4 — Dense maps and validation
+
+- Large trees render rows around the viewport. The graph still uses the complete layout for search, navigation and edges.
+- Filter top-level groups, imports and importers. Focus neighbors keeps up to 16 distinct endpoints ranked by import-site count, reserving representation for both directions. The map reports omitted neighbors and the inspector keeps all sites accessible.
+- Validated the built app on yllama.cpp, flat TypeScript, nested Python and mixed-language fixtures. The automated Python navigation task passed. A timed comparison with a human participant's editor remains open.
+
+## Faster source analysis
+
+Scans with at least 200 supported files use available logical processors minus four, clamped to 1–16 workers. Full parallel scans prioritize files of at least 2 MiB. Progress identifies the last active file. The CLI accepts `--workers=1` through `--workers=16`. Small scans default to serial parsing. Refresh checks source hashes against the last in-memory snapshot and rebuilds dependency resolution. Clang AST enrichment disables reuse.
+
+The [worker benchmark](BENCHMARK.md#parser-worker-sweep) compares time, CPU and peak working set. For the tested Ryzen 7 7800X3D and yllama.cpp fork, the automatic setting selects 12 workers.
+
+The opt-in worker trace records native parsing and recovery timings. A [single-header experiment](BENCHMARK.md#recovery-pass-costs) reduced indexing time on yllama.cpp. The indexer now uses [selective parallel recovery](BENCHMARK.md#selective-recovery-in-the-indexer) for .h files of at least 2 MiB with multiple workers. One header at a time can borrow up to two workers. A worker can always finish alone if no helper is available.

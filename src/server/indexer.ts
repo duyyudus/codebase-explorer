@@ -1,11 +1,24 @@
 import { createHash } from "node:crypto";
 import { lstat, readdir, readFile, realpath, stat } from "node:fs/promises";
+import { availableParallelism } from "node:os";
 import { basename, isAbsolute, join, relative, sep } from "node:path";
 import ignore from "ignore";
-import type { Analyzer, ScanProgress, Snapshot } from "../index-model";
+import type {
+	Analysis,
+	Analyzer,
+	ScanProgress,
+	Snapshot,
+} from "../index-model";
 import { attachClangTypes } from "./clang";
 import { compilePaths } from "./compile-db";
-import { isNative, nativeAnalyzer, resolveHeaders } from "./native";
+import { HeaderRecovery, largeSourceBytes } from "./header-recovery";
+import {
+	isNative,
+	nativeAnalyzer,
+	type PassTiming,
+	resolveHeaders,
+} from "./native";
+import { parserProcess } from "./parallel";
 import { python, resolveImports } from "./python";
 import { isScript, resolveScripts, scripts } from "./scripts";
 
@@ -26,7 +39,10 @@ const excluded = new Set([
 	"build",
 	"site-packages",
 ]);
-function analyzerFor(path: string, native: Analyzer): Analyzer | undefined {
+export function analyzerFor(
+	path: string,
+	native: Analyzer,
+): Analyzer | undefined {
 	return path.endsWith(".py")
 		? python
 		: isNative(path)
@@ -35,6 +51,40 @@ function analyzerFor(path: string, native: Analyzer): Analyzer | undefined {
 				? scripts
 				: undefined;
 }
+// Keep cache compatibility metadata private to the local process.
+const parserKeys = new WeakMap<Snapshot, string>();
+export function defaultWorkers(
+	files: number,
+	threads = availableParallelism(),
+) {
+	return files < 200 ? 1 : Math.max(1, Math.min(16, threads - 4));
+}
+
+// Prioritize outliers without starting every memory-heavy parse together.
+// This is a scheduling hint only. readText still validates each file at open.
+async function dispatchOrder(
+	root: string,
+	queue: { path: string }[],
+	workers: number,
+) {
+	const order = queue.map((_, i) => i);
+	if (workers <= 1) return order;
+	const large = new Uint8Array(queue.length);
+	let cursor = 0;
+	async function measure() {
+		while (cursor < queue.length) {
+			const i = cursor++;
+			try {
+				const info = await lstat(join(root, queue[i].path));
+				if (info.size >= largeSourceBytes) large[i] = 1;
+			} catch {
+				/* The reader reports inaccessible paths. */
+			}
+		}
+	}
+	await Promise.all(Array.from({ length: workers }, measure));
+	return order.sort((a, b) => large[b] - large[a]);
+}
 type Rule = { dir: string; matcher: ReturnType<typeof ignore> };
 export async function indexRepository(
 	input: string,
@@ -42,13 +92,33 @@ export async function indexRepository(
 	options: {
 		onProgress?: (progress: ScanProgress) => void;
 		maxMiB?: number;
+		workers?: number;
+		parallelRecovery?: boolean;
+		onPass?: (event: PassTiming) => void;
+		onTask?: (event: {
+			lane: number;
+			path: string;
+			start: number;
+			ready: number;
+			finish: number;
+			size: number;
+		}) => void;
+		previous?: Snapshot;
 		annotations?: string[];
 		database?: string;
 		clangAst?: string;
 	} = {},
 ) {
 	const root = await realpath(input);
-	const native = nativeAnalyzer(new Set(options.annotations));
+	const parserKey = JSON.stringify([root, options.annotations ?? []]);
+	const reuse =
+		options.previous &&
+		!options.clangAst &&
+		parserKeys.get(options.previous) === parserKey
+			? options.previous.analysis
+			: undefined;
+	const annotations = new Set(options.annotations);
+	const native = nativeAnalyzer(annotations, options.onPass);
 	const limit = options.maxMiB ?? 8;
 	if (!(await stat(root)).isDirectory())
 		throw Error("Expected a repository directory");
@@ -66,7 +136,12 @@ export async function indexRepository(
 	function report(phase: ScanProgress["phase"], processed = 0, path?: string) {
 		if (!options.onProgress) return;
 		const now = Date.now();
-		if (path && (phase !== "analyze" || processed > 0) && now - last < 100)
+		if (
+			path &&
+			(phase !== "analyze" ||
+				(processed > 0 && processed < queue.length - 1)) &&
+			now - last < 100
+		)
 			return;
 		last = now;
 		options.onProgress({
@@ -144,23 +219,96 @@ export async function indexRepository(
 	}
 	await walk("", []);
 	report("analyze");
-	for (const [i, { path, analyzer }] of queue.entries()) {
-		report("analyze", i, path);
+
+	const workers = options.workers ?? defaultWorkers(queue.length);
+	if (!Number.isInteger(workers) || workers < 1 || workers > 16)
+		throw Error("Expected 1 to 16 workers");
+	const order = await dispatchOrder(root, queue, reuse ? 1 : workers);
+	const results = new Array<Analysis | string>(queue.length);
+	const recovery =
+		workers > 1 && options.parallelRecovery !== false
+			? new HeaderRecovery(annotations, options.onPass)
+			: undefined;
+	const active = new Set<string>();
+	let next = 0,
+		done = 0;
+	async function run(_: unknown, lane: number) {
+		let parser: ReturnType<typeof parserProcess> | undefined;
+		let parallel = workers > 1;
 		try {
-			const source = await read(path);
-			const data = analyzer.analyze(source, path);
-			data.sourceHash = digest(source);
-			repo.analysis[path] = data;
-			for (const message of data.errors) repo.issues.push({ path, message });
-		} catch (err) {
-			repo.issues.push({
-				path,
-				message:
-					err instanceof Error && !("code" in err)
-						? err.message
-						: "Unable to read entry",
-			});
+			while (next < queue.length) {
+				const helper =
+					parser && !parser.stopped && parallel
+						? recovery?.claim(parser)
+						: undefined;
+				if (helper) {
+					await helper;
+					continue;
+				}
+				const i = order[next++];
+				const { path, analyzer } = queue[i];
+				active.add(path);
+				if (done || next === 1) report("analyze", done, path);
+				try {
+					const start = options.onTask ? performance.now() : 0;
+					const source = await read(path);
+					const hash = digest(source);
+					const ready = options.onTask ? performance.now() : 0;
+					const previous = reuse?.[path];
+					if (previous?.sourceHash === hash) {
+						results[i] = previous;
+					} else {
+						let data: Analysis;
+						if (parallel) {
+							try {
+								parser ??= parserProcess(options.annotations ?? []);
+								data = await (recovery?.analyze(parser, source, path) ??
+									parser.analyze(source, path));
+							} catch (err) {
+								if (parser && !parser.stopped) throw err;
+								parallel = false;
+								data = analyzer.analyze(source, path);
+							}
+						} else data = analyzer.analyze(source, path);
+						data.sourceHash = hash;
+						results[i] = data;
+					}
+					options.onTask?.({
+						lane,
+						path,
+						start,
+						ready,
+						finish: performance.now(),
+						size: source.length,
+					});
+				} catch (err) {
+					results[i] =
+						err instanceof Error && !("code" in err)
+							? err.message
+							: "Unable to read entry";
+				}
+				done++;
+				active.delete(path);
+				// The last file can still need several seconds of parser recovery.
+				if (next === queue.length && active.size === 1)
+					report("analyze", done, [...active][0]);
+			}
+		} finally {
+			parser?.close();
 		}
+	}
+	await Promise.all(
+		Array.from({ length: Math.min(queue.length, workers) }, run),
+	);
+	// Preserve discovery order for resolution, diagnostics and stable snapshots.
+	for (const [i, data] of results.entries()) {
+		const path = queue[i].path;
+		if (typeof data === "string") {
+			repo.issues.push({ path, message: data });
+			continue;
+		}
+		repo.analysis[path] = data;
+		for (const message of data.errors) repo.issues.push({ path, message });
 	}
 	report("resolve", queue.length);
 	resolveImports(repo);
@@ -204,6 +352,7 @@ export async function indexRepository(
 			});
 		}
 	}
+	if (!options.clangAst) parserKeys.set(repo, parserKey);
 	report("prepare", queue.length);
 	return repo;
 }

@@ -49,3 +49,115 @@ pnpm benchmark ../yllama.cpp .benchmarks/next.json current.json
 ```
 
 The script rejects a changed file inventory. Verify the Git revision and build database separately when comparing results. The original captures are kept locally under .benchmarks/ and excluded from version control.
+
+## Parser worker sweep
+
+Windows, Ryzen 7 7800X3D, 8 cores, 16 logical processors, 31.4 GiB usable RAM, Node 24.19.0. The clean yllama.cpp checkout at 5a76ebf81 had 4,998 files and 7,230 resolved sites. All 12 snapshots matched the serial SHA-256 digest recorded in LOG.md.
+
+| Workers | Run 1 s | Run 2 s | Mean s | Peak GiB | Mean CPU |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 54.624 | 51.687 | 53.16 | 2.48 | 11.7% |
+| 4 | 37.912 | 33.087 | 35.50 | 2.74 | 19.3% |
+| 6 | 28.463 | 27.891 | 28.18 | 3.50 | 25.0% |
+| 8 | 24.591 | 24.284 | 24.44 | 3.88 | 30.8% |
+| 12 | 21.604 | 21.032 | 21.32 | 4.55 | 38.5% |
+| 16 | 20.804 | 20.969 | 20.89 | 5.22 | 42.5% |
+
+Each full index used a fresh Node process without a previous snapshot. Runs were sequential in the order 8, 2, 16, 4, 12, 6 and then reversed. The OS file cache was left intact. Wall time covers indexRepository including parser startup, excluding CLI startup and snapshot hashing. CPU is the average fraction of all 16 logical processors used by the indexer and its parser children, calculated from CPU seconds divided by elapsed seconds and logical processor count. Memory is the largest simultaneous sum of working sets sampled about every 50 ms across both runs. Shared pages can count more than once and brief spikes can be missed.
+
+For this workstation, use 12 workers for a full scan. It is the smallest tested count within 10% of the fastest mean. Relative to six, it saved 6.86 seconds with about 1.05 GiB more peak working set. Moving from 12 to 16 saved just 0.43 seconds at a cost of another 0.67 GiB. Two runs cannot establish a precise advantage at that margin. The scheduling experiments below supersede the original automatic worker cap.
+
+Run from the project root in PowerShell 7 with Node 24 and installed dependencies.
+
+```powershell
+./scripts/workers.ps1 -Root ../yllama.cpp
+pnpm explore ../yllama.cpp --workers=12
+```
+
+## Scheduling large files
+
+The same fork and workstation were used for all runs. The former queue assigned files in discovery order as workers became free. With 16 workers the final file started at 8.84 s. All but one worker had finished at 10.25 s. The last worker, parsing vendor/miniaudio/miniaudio.h, finished at 19.62 s. That left a single active parser for 9.37 s. Reading and hashing accounted for 9.18 aggregate worker-seconds across 155.81 aggregate worker-seconds of file processing. The remainder includes parser startup, IPC and recovery.
+
+| Workers | Queue | Index time | Average CPU | Peak working set |
+|---:|---|---:|---:|---:|
+| 12 | Discovery order | 21.53 s | 36.3% | 4.71 GiB |
+| 12 | Largest first | 16.11 s | 52.8% | 5.72 GiB |
+| 12 | At least 2 MiB first | 14.89 s | 52.5% | 5.56 GiB |
+| 16 | Discovery order | 19.81 s | 43.2% | 5.19 GiB |
+| 16 | Largest first | 17.85 s | 52.5% | 6.25 GiB |
+| 16 | At least 2 MiB first | 15.87 s | 55.0% | 5.98 GiB |
+
+Discovery and largest-first rows are single instrumented runs. The adopted queue uses mean time and CPU and maximum peak memory from two runs per count in opposite order. The earlier 42.5% figure came from the separate two-pass sweep above. Every snapshot matched the serial digest. These results are specific to this checkout and machine.
+
+With 12 workers the header began at 0.19 s both times and ran alone for 3.67–3.82 s at the end. A single file still belongs to one parser. The new policy uses more memory than discovery order because the large header now overlaps other jobs. The 2 MiB threshold is a heuristic. Refresh skips size probing when reusing a compatible snapshot.
+
+To save local per-file timings in PowerShell 7, create a trace folder and run a single pass. Each count writes one JSON file containing relative paths and timestamps in milliseconds. Reusing a count overwrites its trace.
+
+```powershell
+New-Item -ItemType Directory -Force .benchmarks/trace | Out-Null
+$env:EXPLORER_TRACE_DIR = '.benchmarks/trace'
+./scripts/workers.ps1 -Root ../yllama.cpp -Counts 12,16
+Remove-Item Env:EXPLORER_TRACE_DIR
+```
+
+## Recovery pass costs
+
+On yllama.cpp at 5a76ebf81, 431 of 1,784 native sources entered recovery. Only 23 ran all four parse candidates. The timing trace described above now includes a passes array from parser children. Each entry records a repository-relative path, pass name, start in epoch milliseconds, elapsed milliseconds, process CPU milliseconds and, for parser passes, diagnostics and definitions. Parse times include traversing the tree and extracting results. Normalization and literal include scanning are separate. Timings exclude reading the file, IPC and queueing.
+
+Two full scans per worker count used sequential recovery within each file. The repository column sums elapsed seconds across concurrent workers, averaged across the two 12-worker scans. It exceeds wall time because files overlap.
+
+| Pass | Calls per scan | Repository worker-seconds | miniaudio.h at 12 workers, seconds | miniaudio.h at 16 workers, seconds |
+|---|---:|---:|---:|---:|
+| Original C++ | 1,674 | 47.585 | 4.147 | 5.043 |
+| Original C | 110 | 6.230 | — | — |
+| Normalize source | 431 | 2.034 | 0.262 | 0.304 |
+| Reparse after macro and attribute normalization | 230 | 25.121 | 4.543 | 4.643 |
+| Reparse normalized CUDA | 98 | 3.015 | — | — |
+| C grammar on original header | 56 | 5.546 | 3.295 | 2.727 |
+| C grammar on normalized header | 23 | 3.858 | 2.502 | 2.413 |
+| Recover literal includes | 431 | 0.437 | 0.052 | 0.045 |
+
+### Full-repository experiment
+
+A temporary prototype changed only vendor/miniaudio/miniaudio.h. After its initial C++ parse failed, the parent normalized the source. The original worker parsed the normalized C++ and the next two available workers took the C candidates ahead of ordinary queued files. We compared results in the existing order and merged include evidence as before. The C++ retry won with 1,051 diagnostics and 4,625 definitions. The original and normalized C candidates had 4,639 and 1,546 diagnostics respectively.
+
+| Pool | Recovery | Runs in seconds | Mean seconds | Mean CPU | Mean CPU seconds | Peak GiB |
+|---:|---|---|---:|---:|---:|---:|
+| 12 | Sequential | 16.105, 16.459 | 16.28 | 50.6% | 131.71 | 5.92 |
+| 12 | Split | 12.812, 12.666 | 12.74 | 66.6% | 135.57 | 5.97 |
+| 16 | Sequential | 17.441, 16.542 | 16.99 | 52.1% | 141.49 | 5.93 |
+| 16 | Split | 11.498, 11.489 | 11.49 | 78.6% | 144.60 | 6.33 |
+
+The second round reversed the order. All eight full snapshots matched the serial SHA-256 digest. CPU and memory use the worker sweep methodology. The split runs include additional IPC and parent-side preparation. Only the sequential runs logged pass timings for this header. These are end-to-end indexing measurements on one fork with two samples per variant.
+
+The measured savings justify testing a bounded scheduler for unusually expensive headers. Do not assume all retries are needed on other headers. Sequential recovery can stop early. Keep the original selection order, cap speculative work and fall back to local parsing if no worker can accept a job. The prototype required other workers to still be drawing from the queue. It was removed after measurement. The normal trace command reproduces the sequential measurements.
+
+## Selective recovery in the indexer
+
+Measured on yllama.cpp at 5a76ebf81 on the same Windows workstation. Both modes use the existing file pool, prioritize large files and trace native passes. Sequential mode disables only within-header parallel recovery. Two rounds used fresh Node processes and reversed both mode and worker order. CPU is mean process-tree utilization across all 16 logical processors. Memory is the highest sampled sum of working sets across the two runs. Shared pages can count more than once.
+
+| Workers | Recovery | A seconds | B seconds | Mean seconds | Average CPU | Peak GiB |
+|---:|---|---:|---:|---:|---:|---:|
+| 12 | Sequential | 16.453 | 15.633 | 16.04 | 51.3% | 5.67 |
+| 12 | Selective | 12.936 | 12.711 | 12.82 | 66.4% | 5.80 |
+| 16 | Sequential | 16.481 | 16.991 | 16.74 | 53.4% | 6.37 |
+| 16 | Selective | 11.564 | 11.804 | 11.68 | 78.2% | 6.51 |
+
+All eight serialized snapshots matched the original serial digest, including the same 7,230 sites. All four selective traces show overlapping normalized C++, original C and normalized C passes for vendor/miniaudio/miniaudio.h. Results are evaluated in serial order. A clean result skips further scoring, though helpers already parsing may finish unused work.
+
+For the 16-thread test machine, the 12-worker default saves 3.22 s over sequential recovery. Using 16 instead saves another 1.14 s at higher CPU and memory cost. These are full scans of one checkout. Small repositories and unchanged refreshes may see no gain.
+
+Run from the project root in PowerShell 7. Each invocation writes trace files by worker count, so use separate directories for each round and mode.
+
+```powershell
+foreach ($mode in 'serialA','parallelA','parallelB','serialB') {
+    $counts = if ($mode.EndsWith('A')) { @(12,16) } else { @(16,12) }
+    $dir = ".benchmarks/selective-$mode"
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    $env:EXPLORER_TRACE_DIR = $dir
+    $serial = $mode.StartsWith('serial')
+    ./scripts/workers.ps1 -Root ../yllama.cpp -Counts $counts -SerialRecovery:$serial |
+        Tee-Object -FilePath "$dir/runs.jsonl"
+}
+Remove-Item Env:EXPLORER_TRACE_DIR
+```

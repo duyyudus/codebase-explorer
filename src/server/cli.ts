@@ -13,6 +13,7 @@ if (!(await stat(root)).isDirectory()) throw Error("Expected a directory");
 const includeDirs: string[] = [];
 const options: {
 	maxMiB?: number;
+	workers?: number;
 	annotations: string[];
 	database?: string;
 	clangAst?: string;
@@ -24,6 +25,8 @@ for (const arg of process.argv.slice(3)) {
 		includeDirs.push(arg.slice(2).replaceAll("\\", "/"));
 	else if (/^--annotation=[A-Za-z_]\w*$/.test(arg))
 		options.annotations.push(arg.slice(13));
+	else if (/^--workers=([1-9]|1[0-6])$/.test(arg))
+		options.workers = Number(arg.slice(10));
 	else if (/^--max-mib=\d+$/.test(arg) && Number(arg.slice(10)) > 0)
 		options.maxMiB = Number(arg.slice(10));
 	else if (arg.startsWith("--clang-ast=") && arg.length > 12)
@@ -32,7 +35,7 @@ for (const arg of process.argv.slice(3)) {
 		options.database = arg.slice(13);
 	else
 		throw Error(
-			"Expected -Ipath, --max-mib=N, --annotation=NAME --clang-ast=relative/path or --compile-db=relative/path",
+			"Expected --workers=1..16, -Ipath, --max-mib=N, --annotation=NAME --clang-ast=relative/path or --compile-db=relative/path",
 		);
 }
 const server = fastify();
@@ -59,6 +62,7 @@ function progress(p: ScanProgress) {
 function start() {
 	return indexRepository(root, includeDirs, {
 		...options,
+		previous: cached,
 		onProgress: progress,
 	})
 		.then((snapshot) => {

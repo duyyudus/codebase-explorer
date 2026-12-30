@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
 import { coverage } from "../coverage";
-import { indexRepository } from "./indexer";
+import { defaultWorkers, indexRepository } from "./indexer";
+import { nativeAnalyzer, type PassTiming } from "./native";
 
 async function fixture(data: Record<string, string>) {
 	const root = await mkdtemp(join(tmpdir(), "explorer-"));
@@ -297,4 +298,91 @@ test("progress counts supported files, including skipped files, separately from 
 		found: 4,
 	});
 	expect(Object.keys(result.analysis)).toHaveLength(2);
+});
+
+test("parallel parsing and refresh match clean scans after edits and deletions", async ({
+	onTestFinished,
+}) => {
+	const root = await fixture({
+		"a.py": "import b",
+		"b.py": "def f(): pass",
+		"main.cpp": '#include "lib.h"',
+		"lib.h": "int count();",
+		"app.ts": "export const x = 2",
+	});
+	onTestFinished(() => rm(root, { recursive: true, force: true }));
+	const first = await indexRepository(root, [], { workers: 2 });
+	expect(first).toEqual(await indexRepository(root));
+	await rm(join(root, "b.py"));
+	await writeFile(join(root, "lib.h"), "int other();");
+	await writeFile(join(root, "new.py"), "import a");
+	const refreshed = await indexRepository(root, [], { previous: first });
+	expect(refreshed.analysis["a.py"]).toBe(first.analysis["a.py"]);
+	expect(refreshed.analysis["lib.h"]).not.toBe(first.analysis["lib.h"]);
+	expect(refreshed).toEqual(await indexRepository(root));
+	expect(refreshed.sites.some((s) => s.to === "b.py")).toBe(false);
+	const different = await indexRepository(root, [], {
+		previous: refreshed,
+		annotations: ["MY_EXPORT"],
+	});
+	expect(different.analysis["lib.h"]).not.toBe(refreshed.analysis["lib.h"]);
+});
+
+test("large scans reserve four logical processors within the worker limits", () => {
+	expect(defaultWorkers(199, 16)).toBe(1);
+	expect(defaultWorkers(200, 4)).toBe(1);
+	expect(defaultWorkers(200, 8)).toBe(4);
+	expect(defaultWorkers(200, 16)).toBe(12);
+	expect(defaultWorkers(200, 64)).toBe(16);
+});
+test("large files start early without changing output order", async ({
+	onTestFinished,
+}) => {
+	const root = await fixture({
+		"a.py": "import b",
+		"b.py": "import z",
+		"z.py": `#${"x".repeat(2 * 1024 * 1024)}`,
+	});
+	onTestFinished(() => rm(root, { recursive: true, force: true }));
+	const starts: { path: string; start: number }[] = [];
+	const progress: string[] = [];
+	const result = await indexRepository(root, [], {
+		workers: 2,
+		onTask: (event) => starts.push(event),
+		onProgress: (e) => {
+			if (e.phase === "analyze" && e.processed === 2 && e.path)
+				progress.push(e.path);
+		},
+	});
+	expect(progress).toHaveLength(1);
+	expect(starts.sort((a, b) => a.start - b.start).map((t) => t.path)).toEqual([
+		"z.py",
+		"a.py",
+		"b.py",
+	]);
+	const serial = await indexRepository(root, [], { workers: 1 });
+	expect(JSON.stringify(result)).toBe(JSON.stringify(serial));
+});
+
+test("native pass tracing preserves results and captures retry costs", () => {
+	const events: PassTiming[] = [];
+	const source = "LIB_API int f();\nstruct broken {";
+	const path = "fixture.h";
+	const result = nativeAnalyzer(new Set(), (e) => events.push(e)).analyze(
+		source,
+		path,
+	);
+	expect(result).toEqual(nativeAnalyzer().analyze(source, path));
+	expect(events.map((e) => e.pass)).toEqual([
+		"Original cpp",
+		"Normalize",
+		"Macro and attribute normalization",
+		"C header grammar",
+		"C header grammar and annotation normalization",
+		"Literal includes",
+	]);
+	expect(
+		events.every((e) => e.ms >= 0 && e.cpuMs >= 0 && e.path === path),
+	).toBe(true);
+	expect(events[0].errors).toBe(result.rawErrors);
 });

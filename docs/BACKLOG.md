@@ -1,6 +1,6 @@
 # Implementation backlog
 
-MVP progress · 3 of 4 phases complete
+MVP progress · 4 phases implemented · human editor comparison pending
 
 **User test** — Give someone an unfamiliar Python repository. Can they find which parts depend on a package, verify one import in source, and return to their starting point without losing context? Compare time and accuracy with their usual editor.
 
@@ -48,12 +48,21 @@ Exit when the user test works using either keyboard or pointer.
 
 ## 4. Validate on real projects
 
-- [ ] Test dense views and add a searchable group list and a selected neighborhood with an explicit hidden count where needed.
-
+- [x] Test dense views and add a searchable group list and a selected neighborhood with an explicit hidden count where needed.
 - [x] Stream scan progress, show coverage, empty states and unreadable file diagnostics, and offer retry and manual refresh.
 - [x] Check for changed source when opening a file after indexing.
-- [ ] Try a flat project, a nested src layout and a mixed-language repo. Record indexing time, interaction delays and misleading or missing edges in LOG.md.
-- [ ] Run the user test and document where navigation breaks down before expanding scope.
+- [x] Try a flat project, a nested src layout and a mixed-language repo. Record indexing time, interaction delays and misleading or missing edges in LOG.md.
+- [x] Automate the Python dependency trace and record navigation issues on yllama.cpp.
+- [ ] Observe a participant performing the same unfamiliar Python task in the explorer and their editor. Compare completion time and accuracy.
+
+## Source analysis performance
+
+- [x] Profile cold indexing on yllama.cpp, parallelize parsing and verify snapshot equivalence.
+- [x] Reuse unchanged file analysis on refresh and retest after edits, additions and deletions.
+- [x] Compare 2, 4, 6, 8, 12 and 16 workers on yllama.cpp and document the workstation recommendation.
+- [x] Trace worker finish times, compare full-scan scheduling policies, and update the automatic worker count.
+- [x] Measure each native parse and recovery stage and benchmark split recovery on yllama.cpp.
+- [x] Implement and benchmark bounded large-header recovery with a fallback when no worker is available, deterministic scoring and early exit tests.
 
 ## Later
 

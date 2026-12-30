@@ -23,6 +23,18 @@ In Storefront, select **payments**. Under **Imported by**, expand a relationship
 
 Press **Ctrl+K** or **Cmd+K** to search paths and symbols. Try **submit**, then press Enter to jump to the definition. Use **Alt+Left** and **Alt+Right** for history. **Esc** dismisses search, then source, then the selection.
 
+## Scan performance
+
+For 200 or more supported files the CLI uses available logical processors minus four, bounded to 1–16 workers. Smaller scans default to one. On full parallel scans, files of at least 2 MiB start first. Set `--workers=2` after the project path to reduce CPU and memory use, or `--workers=1` for serial analysis. **Refresh index** rereads files, reuses unchanged analysis from the running server and resolves all dependencies again. Restarting the server clears this cache. Scans using `--clang-ast` always reanalyze files.
+
+For a full scan with multiple workers, a C/C++ header ending in `.h` and at least 2 MiB in size can share parser recovery with up to two other workers. The same behavior applies to modified headers on refresh. The original worker handles outstanding retries itself if helpers are unavailable. See [recovery benchmarks](docs/BENCHMARK.md#selective-recovery-in-the-indexer).
+
+## Large repositories
+
+Filter top-level groups in the inspector or search for a file. Select **Focus neighbors** to see up to 16 directly connected files or folders plus their ancestors. The hidden count covers distinct connected endpoints. Expand folders first to inspect individual files. The inspector still lists relationships outside the focused map. Use **Exit focus** to restore the previous camera.
+
+See the [Phase 4 measurements](docs/LOG.md#phase-4--dense-maps-and-navigation) for the local benchmark procedure and limitations.
+
 ## Scope
 
 Static analysis supports Python, JavaScript, TypeScript, C, C++ and CUDA. Other files remain visible. Conditional compilation and runtime imports can affect the actual dependencies. Dashed connections indicate groups made up entirely of inferred links.
