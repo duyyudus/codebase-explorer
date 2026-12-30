@@ -202,3 +202,7 @@ Moved path trees and dependency projection into graph/. Pure layout, edge routin
 ## 4.5.4 Separate repository updates, view state and history
 
 Replaced reload-based refresh with a snapshot update and inline progress. Keep valid history and expansion, clear deleted selections and retain the last good map on failure. Lint, build, 29 unit tests and 13 Edge tests passed, including camera preservation.
+
+## 4.5.5 Split indexing stages and isolate worker scheduling
+
+Separated discovery, worker scheduling, analysis, resolution, validated source reads and HTTP routes. Workers import the analyzer registry directly. Type checking, lint and all 29 unit tests passed. Fork full scan 11,743 ms and refresh 782 ms matched the baseline digest.

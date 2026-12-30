@@ -1,4 +1,4 @@
-import type { ImportStatement } from "../index-model";
+import type { ImportStatement } from "../../index-model";
 
 // Keep line/column offsets stable and never turn text in comments or strings into directives.
 const tokens =

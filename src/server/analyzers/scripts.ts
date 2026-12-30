@@ -1,7 +1,12 @@
 import { posix } from "node:path";
 import ts from "typescript";
-import { language } from "../coverage";
-import type { Analysis, Analyzer, Definition, Snapshot } from "../index-model";
+import { language } from "../../coverage";
+import type {
+	Analysis,
+	Analyzer,
+	Definition,
+	Snapshot,
+} from "../../index-model";
 
 export const scripts: Analyzer = {
 	analyze(source, path) {

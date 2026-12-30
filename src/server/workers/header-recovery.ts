@@ -1,10 +1,10 @@
-import type { Analysis } from "../index-model";
+import type { Analysis } from "../../index-model";
 import {
 	type NativePass,
 	type PassTiming,
 	prepareNative,
 	recoveryPlan,
-} from "./native";
+} from "../analyzers/native";
 
 export const largeSourceBytes = 2 * 1024 * 1024;
 

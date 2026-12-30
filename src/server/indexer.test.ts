@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
 import { coverage } from "../coverage";
+import { nativeAnalyzer, type PassTiming } from "./analyzers/native";
 import { defaultWorkers, indexRepository } from "./indexer";
-import { nativeAnalyzer, type PassTiming } from "./native";
 
 async function fixture(data: Record<string, string>) {
 	const root = await mkdtemp(join(tmpdir(), "explorer-"));

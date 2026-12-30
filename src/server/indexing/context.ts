@@ -1,0 +1,34 @@
+import type { Analyzer, ScanProgress, Snapshot } from "../../index-model";
+import type { PassTiming } from "../analyzers/native";
+export type IndexOptions = {
+	onProgress?: (progress: ScanProgress) => void;
+	maxMiB?: number;
+	workers?: number;
+	parallelRecovery?: boolean;
+	onPass?: (event: PassTiming) => void;
+	onTask?: (event: {
+		lane: number;
+		path: string;
+		start: number;
+		ready: number;
+		finish: number;
+		size: number;
+	}) => void;
+	previous?: Snapshot;
+	annotations?: string[];
+	database?: string;
+	clangAst?: string;
+};
+export type Context = {
+	root: string;
+	repo: Snapshot;
+	queue: { path: string; analyzer: Analyzer }[];
+	configs: Map<string, string>;
+	options: IndexOptions;
+	read: (path: string, max?: number) => Promise<string>;
+	report: (
+		phase: ScanProgress["phase"],
+		processed?: number,
+		path?: string,
+	) => void;
+};

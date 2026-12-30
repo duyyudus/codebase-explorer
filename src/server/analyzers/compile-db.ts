@@ -1,5 +1,5 @@
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
-import type { Issue } from "../index-model";
+import type { Issue } from "../../index-model";
 
 // Treat compilation records only as data. Never invoke the compiler, shell or response files.
 export function compilePaths(

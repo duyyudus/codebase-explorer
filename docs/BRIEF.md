@@ -88,3 +88,4 @@ Top-level packages use distinct hues for up to 360 folders. Nested folder icons 
 - 4.5.2 Extract frontend components and organize CSS.
 - 4.5.3 Separate graph model, layout and routing.
 - 4.5.4 Separate repository updates, view state and history.
+- 4.5.5 Split indexing stages and isolate worker scheduling.

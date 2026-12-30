@@ -1,10 +1,10 @@
-import { analyzerFor } from "./indexer";
 import {
 	type NativePass,
 	nativeAnalyzer,
 	type PassTiming,
 	parsePass,
-} from "./native";
+} from "../analyzers/native";
+import { analyzerFor } from "../analyzers/registry";
 
 const passes: PassTiming[] | undefined = process.env.EXPLORER_TRACE_DIR
 	? []

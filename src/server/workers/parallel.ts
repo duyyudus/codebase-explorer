@@ -1,6 +1,6 @@
 import { fork } from "node:child_process";
-import type { Analysis } from "../index-model";
-import type { NativePass } from "./native";
+import type { Analysis } from "../../index-model";
+import type { NativePass } from "../analyzers/native";
 
 // Each process owns its native grammar registry and handles one request at a time.
 export function parserProcess(annotations: string[]) {

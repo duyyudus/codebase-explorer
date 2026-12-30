@@ -1,7 +1,12 @@
 import { posix } from "node:path";
 import { parse, type SgNode } from "@ast-grep/napi";
-import { language } from "../coverage";
-import type { Analysis, Analyzer, Definition, Snapshot } from "../index-model";
+import { language } from "../../coverage";
+import type {
+	Analysis,
+	Analyzer,
+	Definition,
+	Snapshot,
+} from "../../index-model";
 import { span } from "./parsers";
 import { literalIncludes, normalize } from "./recovery";
 

@@ -1,5 +1,5 @@
 import { relative, resolve, sep } from "node:path";
-import type { Snapshot } from "../index-model";
+import type { Snapshot } from "../../index-model";
 // Optional Clang JSON AST enrichment. Accept only explicit file changes
 // and match declarations by source file, line and unqualified name.
 export function attachClangTypes(repo: Snapshot, root: string, text: string) {

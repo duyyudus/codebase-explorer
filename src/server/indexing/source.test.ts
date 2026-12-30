@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { indexRepository, sourceAt } from "./indexer";
+import { indexRepository, sourceAt } from "../indexer";
 
 test("source is limited to analyzed, unchanged snapshot files", async () => {
 	const root = await mkdtemp(join(tmpdir(), "explorer-source-"));

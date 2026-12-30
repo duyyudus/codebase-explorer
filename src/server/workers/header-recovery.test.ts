@@ -2,9 +2,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import type { NativePass } from "../analyzers/native";
+import { indexRepository } from "../indexer";
 import { HeaderRecovery } from "./header-recovery";
-import { indexRepository } from "./indexer";
-import type { NativePass } from "./native";
 
 const header =
 	"#define PAD " +

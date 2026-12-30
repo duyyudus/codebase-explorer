@@ -4,7 +4,7 @@ import type {
 	Analyzer,
 	ImportStatement,
 	Snapshot,
-} from "../index-model";
+} from "../../index-model";
 import { span } from "./parsers";
 
 export const python: Analyzer = {
