@@ -1,0 +1,3 @@
+STORE = "Storefront"
+RETURN_DAYS = 30
+PAYMENT_LIMIT = 100_000

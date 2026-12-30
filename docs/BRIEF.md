@@ -15,7 +15,7 @@ The local React Flow app renders the Storefront fixture with 36 files and 80 imp
 
 Run `pnpm install` and `pnpm dev` from the repository root. Run `pnpm test`, `pnpm lint` and `pnpm build` for local checks. For browser tests run `pnpm exec playwright install chromium` then `pnpm e2e`. Set BROWSER_CHANNEL to msedge to use installed Edge instead.
 
-The sample line numbers follow fixture import order.
+The demo and graph regression tests use the local indexer on [the Python Storefront fixture](../tests/fixtures/storefront). File paths, definitions and line numbers come from the source. The demo indexes on reload and requires no Python interpreter.
 
 Dark mode is the initial theme. The header toggle remembers the chosen theme in this browser.
 

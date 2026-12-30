@@ -1,12 +1,7 @@
 import type { ScanProgress, Snapshot } from "./index-model";
-import { files, sites } from "./storefront";
-export const sample = location.pathname !== "/local";
 export async function loadRepository(
 	update: (p: ScanProgress) => void,
 ): Promise<Snapshot> {
-	if (sample) {
-		return { name: "Storefront", sites, files, analysis: {}, issues: [] };
-	}
 	const refresh = sessionStorage.getItem("rescan") === "1";
 	sessionStorage.removeItem("rescan");
 	const response = await fetch("/api/index", {

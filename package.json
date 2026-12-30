@@ -10,7 +10,7 @@
 		"build": "tsc && vite build",
 		"test": "vitest run src",
 		"e2e": "playwright test",
-		"lint": "biome check src scripts playwright.config.ts tests/map.spec.ts tests/scan.spec.ts tests/coverage.spec.ts"
+		"lint": "biome check src scripts vite.config.ts playwright.config.ts tests/map.spec.ts tests/scan.spec.ts tests/coverage.spec.ts"
 	},
 	"dependencies": {
 		"@ast-grep/lang-c": "^0.0.7",

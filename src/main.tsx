@@ -52,7 +52,7 @@ import {
 	visible,
 	width,
 } from "./graph";
-import { loadRepository, sample } from "./repository";
+import { loadRepository } from "./repository";
 import "./style.css";
 
 const root = document.getElementById("root");
@@ -60,7 +60,7 @@ if (!root) throw Error("Missing application root");
 const app = createRoot(root);
 document.documentElement.style.colorScheme =
 	localStorage.getItem("theme") === "light" ? "light" : "dark";
-if (!sample) app.render(<Scan />);
+app.render(<Scan />);
 const repo = await loadRepository((progress) =>
 	app.render(<Scan progress={progress} />),
 ).catch((error) => {
@@ -69,7 +69,7 @@ const repo = await loadRepository((progress) =>
 	);
 	throw error;
 });
-const { files, sites } = repo;
+const { files, sites, demo: sample } = repo;
 document.title = `${repo.name} · Codebase Explorer`;
 const rows = tree(files);
 const rootCounts = new Map<string, number>();
@@ -82,7 +82,16 @@ const maxImports = Array.from(rootCounts.values()).reduce(
 	1,
 );
 const roots = rows.filter((r) => !r.depth);
-const icons = [Globe, ShoppingCart, CreditCard, Package, Workflow, Layers];
+const icons = new Map(
+	Object.entries({
+		api: Globe,
+		checkout: ShoppingCart,
+		payments: CreditCard,
+		inventory: Package,
+		workers: Workflow,
+		shared: Layers,
+	}),
+);
 const colors = [
 	"light-dark(#326ce0, #78acff)",
 	"light-dark(#734ada, #b59aff)",
@@ -108,13 +117,12 @@ const useView = create(() => ({
 }));
 const set = useView.setState;
 const matches = new Map<string, Set<string>>();
-if (!sample)
-	for (const file of files) {
-		const key = status(repo, file);
-		const paths = matches.get(key) ?? new Set();
-		for (const path of [...ancestors(file), file]) paths.add(path);
-		matches.set(key, paths);
-	}
+for (const file of files) {
+	const key = status(repo, file);
+	const paths = matches.get(key) ?? new Set();
+	for (const path of [...ancestors(file), file]) paths.add(path);
+	matches.set(key, paths);
+}
 function change(open: Set<string>) {
 	set((s) => ({ open, sel: visible(s.sel, open) }));
 }
@@ -134,7 +142,7 @@ function PackageCard({
 }) {
 	const { open, sel, highlight } = useView();
 	const { card, index, links } = data;
-	const Icon = sample ? icons[index % icons.length] : Folder;
+	const Icon = sample ? (icons.get(card.rows[0].path) ?? Folder) : Folder;
 	return (
 		<div
 			className="card"
@@ -189,7 +197,7 @@ function PackageCard({
 							)}
 							<span
 								className="filename"
-								title={sample || count ? p : `${p} · ${status(repo, p)}`}
+								title={count ? p : `${p} · ${status(repo, p)}`}
 							>
 								{label}
 							</span>
@@ -199,7 +207,7 @@ function PackageCard({
 								</strong>
 							)}
 							{count > 0 && <small>{count}</small>}
-							{!sample && !count && status(repo, p) !== "Analyzed" && (
+							{!count && status(repo, p) !== "Analyzed" && (
 								<small className="state" data-state={status(repo, p)}>
 									{status(repo, p)}
 								</small>
@@ -275,7 +283,7 @@ function Coverage({ path }: { path: string }) {
 					(!path || p.startsWith(`${path}/`)) && matches.get(highlight)?.has(p),
 			)
 		: [];
-	if (sample) return null;
+
 	if (files.includes(path)) {
 		const state = status(repo, path);
 		const analysis = repo.analysis[path];
@@ -439,7 +447,7 @@ function AnalysisPanel({ path }: { path: string }) {
 	return (
 		<>
 			<Coverage path={path} />
-			{!sample && <Resolution path={path} notes={notes} />}
+			<Resolution path={path} notes={notes} />
 
 			{info && (
 				<>
@@ -514,9 +522,7 @@ function Inspector({ links }: { links: ReturnType<typeof project> }) {
 					<h2>{sel.split("/").at(-1)}</h2>
 					<code>{sel}</code>
 					<AnalysisPanel key={sel} path={sel} />
-					{(sample ||
-						!files.includes(sel) ||
-						Object.hasOwn(repo.analysis, sel)) && (
+					{(!files.includes(sel) || Object.hasOwn(repo.analysis, sel)) && (
 						<Relations group={links.outgoing} inward={false} />
 					)}
 					<Relations group={links.incoming} inward />
@@ -644,7 +650,7 @@ function App() {
 					<Boxes size={22} />
 				</span>
 				<b>Codebase Explorer</b>
-				<span className="crumb">/　 {sample ? "storefront" : repo.name}</span>
+				<span className="crumb">/　 {repo.name}</span>
 				{sample ? (
 					<span className="sample">Sample</span>
 				) : (

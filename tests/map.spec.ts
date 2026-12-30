@@ -6,9 +6,14 @@ test("hybrid exploration", async ({ page }) => {
 		page.getByRole("button", { name, exact: true }).click({ timeout: 3500 });
 	const wires = page.locator("[data-edge]");
 	await expect(page.locator(".card")).toHaveCount(6);
+	await expect(page.locator("aside .coverage")).toContainText("36 / 36");
 	await expect(wires).toHaveCount(0);
 	await click("checkout/services/order.py");
 	await expect(wires).toHaveCount(8);
+	await expect(page.locator("aside")).toContainText("function submit");
+	await expect(page.locator("aside")).toContainText(
+		"from payments.services.charge import charge",
+	);
 	await click("Collapse payments");
 	await expect(page.locator('[data-edge="payments"]')).toHaveCount(1);
 	await expect(page.locator("aside")).toContainText(

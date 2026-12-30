@@ -6,7 +6,7 @@ MVP progress · 2 of 4 phases complete
 
 ## 1. Build the hybrid map against a fixture
 
-- [x] Capture the storefront sample as a typed fixture with 36 files and 80 import edges, including 51 across packages.
+- [x] Index the Python Storefront fixture for the demo and regression tests. Preserve 36 files and 80 import edges, including 51 across packages.
 - [x] Test visible endpoints and counts independently from rendering. Cover no selection, independent expansion, grouped targets, reciprocal imports and clearing selection.
 - [x] Render package cards in stable columns. Test connectors between rows of the same card and across cards after expansion and zoom.
 - [x] Toggle folders independently, show lines only on selection and promote hidden selections to their collapsed ancestor.

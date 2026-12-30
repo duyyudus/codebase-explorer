@@ -43,6 +43,7 @@ export type Issue = {
 	line?: number;
 };
 export type Snapshot = {
+	demo?: boolean;
 	buildEntries?: number;
 	name: string;
 	files: string[];

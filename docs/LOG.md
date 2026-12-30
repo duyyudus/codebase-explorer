@@ -76,3 +76,9 @@ Verified the 4,998-file yllama.cpp checkout in Edge. Progress advanced through 2
 ## 013 — v0.1.0 checkpoint
 
 Added setup instructions, extended type and lint checks to the benchmark and browser tests, and replaced fixed browser waits with an assertion on zoom changes. Raw benchmark snapshots and generated output stay local. Verified a frozen install, lint, TypeScript build, 12 unit tests and four Edge browser tests.
+
+## 014 — Storefront source fixture
+
+Replaced the synthetic graph with 36 Python modules under tests/fixtures/storefront. Vite development and preview servers index the fixture through the same indexRepository function as the CLI. The browser receives the snapshot through /api/index. The production client has no embedded fixture data.
+
+Compared all directed source and target pairs with the previous fixture. All 80 matched, including 51 across packages and the inventory storage cycle. A separate Python smoke test placed an order, consumed the receipt event, refunded the order and checked stock restoration. The graph and browser tests now verify parsed symbols and import evidence.

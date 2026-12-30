@@ -1,10 +1,28 @@
+import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { layout, project, tree, visible } from "./graph";
-import { files, sites } from "./storefront";
+import { indexRepository } from "./server/indexer";
+
+const { files, sites, analysis, issues } = await indexRepository(
+	fileURLToPath(new URL("../tests/fixtures/storefront/", import.meta.url)),
+);
 
 const rows = tree(files);
 const open = new Set(rows.filter((r) => r.count).map((r) => r.path));
 test("fixture integrity", () => {
+	expect(issues).toEqual([]);
+	expect(Object.keys(analysis)).toHaveLength(36);
+	expect(analysis["checkout/services/order.py"].definitions).toContainEqual(
+		expect.objectContaining({ name: "submit", kind: "function" }),
+	);
+	expect(sites).toContainEqual(
+		expect.objectContaining({
+			from: "checkout/services/order.py",
+			to: "payments/services/charge.py",
+			line: 3,
+			text: "from payments.services.charge import charge",
+		}),
+	);
 	expect(new Set(files).size).toBe(36);
 	expect(sites).toHaveLength(80);
 	expect(
