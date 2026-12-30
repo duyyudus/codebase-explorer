@@ -17,9 +17,11 @@ const titles = {
 export function Scan({
 	progress: p,
 	error,
+	retry,
 }: {
 	progress?: ScanProgress;
 	error?: string;
+	retry?: () => void;
 }) {
 	const [now, tick] = useState(Date.now);
 	useEffect(() => {
@@ -46,13 +48,7 @@ export function Scan({
 					<div role="alert">
 						<h2>Scan interrupted</h2>
 						<p>{error}</p>
-						<button
-							type="button"
-							onClick={() => {
-								sessionStorage.setItem("rescan", "1");
-								location.reload();
-							}}
-						>
+						<button type="button" onClick={retry}>
 							Retry scan
 						</button>
 					</div>

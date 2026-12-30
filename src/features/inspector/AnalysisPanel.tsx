@@ -1,6 +1,8 @@
 import { FileCode2 } from "lucide-react";
 import { useState } from "react";
-import { openSource, repo, sites } from "../../state/session";
+import { openSource } from "../../state/actions";
+import { useRepository } from "../../state/repository";
+
 import { Coverage } from "./Coverage";
 
 function Resolution({
@@ -8,8 +10,9 @@ function Resolution({
 	notes,
 }: {
 	path: string;
-	notes: typeof repo.issues;
+	notes: import("../../index-model").Snapshot["issues"];
 }) {
+	const { sites } = useRepository();
 	const local = sites.filter(
 		(s) => !path || s.from === path || s.from.startsWith(`${path}/`),
 	);
@@ -45,6 +48,7 @@ function Resolution({
 	);
 }
 export function AnalysisPanel({ path }: { path: string }) {
+	const { repo } = useRepository();
 	const info = Object.hasOwn(repo.analysis, path)
 		? repo.analysis[path]
 		: undefined;

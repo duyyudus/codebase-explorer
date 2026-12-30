@@ -1,22 +1,16 @@
 import { MousePointer2, Network, X } from "lucide-react";
 import { useState } from "react";
 import type { project } from "../../graph/dependencies";
-import {
-	colors,
-	files,
-	maxImports,
-	repo,
-	reveal,
-	rootCounts,
-	roots,
-	sample,
-	set,
-	sites,
-	useView,
-} from "../../state/session";
+import { reveal } from "../../state/actions";
+import { set } from "../../state/history";
+import { useRepository } from "../../state/repository";
+
+import { useView } from "../../state/view";
 import { AnalysisPanel } from "./AnalysisPanel";
 import { Relations } from "./Relations";
 export function Inspector({ links }: { links: ReturnType<typeof project> }) {
+	const { colors, files, maxImports, repo, rootCounts, roots, sample, sites } =
+		useRepository();
 	const { sel } = useView();
 	const [query, filter] = useState("");
 	const groups = roots.filter((r) =>

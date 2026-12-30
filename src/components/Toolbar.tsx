@@ -10,16 +10,11 @@ import {
 	Sun,
 } from "lucide-react";
 import { ancestors } from "../graph/tree";
-import {
-	fitOptions,
-	repo,
-	reveal,
-	sample,
-	set,
-	travel,
-	useHistory,
-	useView,
-} from "../state/session";
+import { reveal } from "../state/actions";
+import { set, travel, useHistory } from "../state/history";
+import { useRepository } from "../state/repository";
+import { fitOptions, useView } from "../state/view";
+import { RefreshIndex } from "./RefreshIndex";
 export function Toolbar({
 	dark,
 	setDark,
@@ -29,6 +24,7 @@ export function Toolbar({
 	setDark: (v: boolean) => void;
 	search: (v: boolean) => void;
 }) {
+	const { repo, sample } = useRepository();
 	const { sel, panel } = useView();
 	const flow = useReactFlow();
 	const history = useHistory();
@@ -41,19 +37,7 @@ export function Toolbar({
 				</span>
 				<b>Codebase Explorer</b>
 				<span className="crumb">/　 {repo.name}</span>
-				{sample ? (
-					<span className="sample">Sample</span>
-				) : (
-					<button
-						type="button"
-						onClick={() => {
-							sessionStorage.setItem("rescan", "1");
-							location.reload();
-						}}
-					>
-						Refresh index
-					</button>
-				)}
+				{sample ? <span className="sample">Sample</span> : <RefreshIndex />}
 				<button
 					type="button"
 					title={dark ? "Switch to light mode" : "Switch to dark mode"}

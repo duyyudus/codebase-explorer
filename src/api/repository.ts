@@ -1,9 +1,8 @@
-import type { ScanProgress, Snapshot } from "./index-model";
+import type { ScanProgress, Snapshot } from "../index-model";
 export async function loadRepository(
 	update: (p: ScanProgress) => void,
+	refresh = false,
 ): Promise<Snapshot> {
-	const refresh = sessionStorage.getItem("rescan") === "1";
-	sessionStorage.removeItem("rescan");
 	const response = await fetch("/api/index", {
 		headers: {
 			accept: "application/x-ndjson",

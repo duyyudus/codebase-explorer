@@ -198,3 +198,7 @@ Extracted feature components, toolbar and zoom controls. Preserved stylesheet or
 ## 4.5.3 Separate graph model, layout and routing
 
 Moved path trees and dependency projection into graph/. Pure layout, edge routing and color assignment live beside the map. Type checking, lint and all 29 unit tests passed.
+
+## 4.5.4 Separate repository updates, view state and history
+
+Replaced reload-based refresh with a snapshot update and inline progress. Keep valid history and expansion, clear deleted selections and retain the last good map on failure. Lint, build, 29 unit tests and 13 Edge tests passed, including camera preservation.

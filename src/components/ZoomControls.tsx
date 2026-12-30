@@ -1,6 +1,6 @@
 import { useReactFlow, useViewport } from "@xyflow/react";
 import { Maximize, Minus, Plus } from "lucide-react";
-import { fitOptions } from "../state/session";
+import { fitOptions } from "../state/view";
 export function Zoom() {
 	const flow = useReactFlow(),
 		{ zoom } = useViewport();

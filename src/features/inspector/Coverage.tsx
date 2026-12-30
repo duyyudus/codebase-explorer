@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { coverage, language, status } from "../../coverage";
-import {
-	files,
-	matches,
-	repo,
-	reveal,
-	set,
-	useView,
-} from "../../state/session";
+import { reveal } from "../../state/actions";
+import { set } from "../../state/history";
+import { useRepository } from "../../state/repository";
+import { useView } from "../../state/view";
 export function Coverage({ path }: { path: string }) {
+	const { files, matches, repo } = useRepository();
 	const highlight = useView((s) => s.highlight);
 	const [limit, more] = useState(20);
 	const matching = highlight

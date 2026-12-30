@@ -13,17 +13,10 @@ import {
 import type { CSSProperties } from "react";
 import { status } from "../../coverage";
 import type { project } from "../../graph/dependencies";
-import {
-	camera,
-	colors,
-	matches,
-	repo,
-	rows,
-	sample,
-	select,
-	toggle,
-	useView,
-} from "../../state/session";
+import { select, toggle } from "../../state/actions";
+import { camera } from "../../state/history";
+import { useRepository } from "../../state/repository";
+import { useView } from "../../state/view";
 import {
 	type Card,
 	headerHeight,
@@ -62,6 +55,7 @@ function PackageCard({
 }: {
 	data: { card: Card; links: ReturnType<typeof project> };
 }) {
+	const { colors, matches, repo, rows, sample } = useRepository();
 	const open = useView((s) => s.open),
 		sel = useView((s) => s.sel),
 		highlight = useView((s) => s.highlight);

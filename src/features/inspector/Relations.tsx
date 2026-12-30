@@ -1,7 +1,7 @@
 import { ArrowDownLeft, ArrowUpRight, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import type { Site } from "../../graph/dependencies";
-import { openSource, reveal } from "../../state/session";
+import { openSource, reveal } from "../../state/actions";
 export function Relations({
 	group,
 	inward,

@@ -4,18 +4,10 @@ import { useLayoutEffect, useMemo } from "react";
 import { Zoom } from "../../components/ZoomControls";
 import { Drawer } from "../../features/source/SourceDrawer";
 import { neighborhood, type project } from "../../graph/dependencies";
-import {
-	change,
-	closeSource,
-	expanded,
-	fitOptions,
-	presets,
-	repo,
-	rows,
-	set,
-	takeReveal,
-	useView,
-} from "../../state/session";
+import { change, closeSource, takeReveal } from "../../state/actions";
+import { set } from "../../state/history";
+import { useRepository } from "../../state/repository";
+import { fitOptions, useView } from "../../state/view";
 import { DependencyEdges } from "./DependencyEdges";
 import { anchors, assignments, layout, width } from "./layout";
 import { types } from "./PackageCard";
@@ -26,6 +18,7 @@ export function RepositoryMap({
 	allLinks: ReturnType<typeof project>;
 	mode: "dark" | "light";
 }) {
+	const { expanded, presets, repo, rows } = useRepository();
 	const { open, basis, sel, source, focus } = useView();
 	const flow = useReactFlow();
 	const nearby = useMemo(() => neighborhood(allLinks, sel), [allLinks, sel]);
@@ -33,7 +26,10 @@ export function RepositoryMap({
 	const links = scoped?.links ?? allLinks;
 	const viewport =
 		useStore((s) => s.width) || Math.max(320, window.innerWidth - 288);
-	const base = useMemo(() => layout(rows, basis, viewport), [basis, viewport]);
+	const base = useMemo(
+		() => layout(rows, basis, viewport),
+		[rows, basis, viewport],
+	);
 	const cards = useMemo(() => {
 		if (scoped)
 			return layout(
@@ -44,7 +40,7 @@ export function RepositoryMap({
 		return open === basis
 			? base
 			: layout(rows, open, viewport, assignments(base));
-	}, [base, basis, open, scoped, viewport]);
+	}, [rows, base, basis, open, scoped, viewport]);
 	const points = useMemo(() => anchors(cards), [cards]);
 	useLayoutEffect(() => {
 		const pendingReveal = takeReveal();
@@ -137,7 +133,7 @@ export function RepositoryMap({
 			<Zoom />
 			{source && (
 				<Drawer
-					key={source.path}
+					key={source.path + repo.analysis[source.path].sourceHash}
 					target={source}
 					hash={repo.analysis[source.path].sourceHash ?? ""}
 					close={closeSource}

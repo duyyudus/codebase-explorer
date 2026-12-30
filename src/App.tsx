@@ -5,17 +5,12 @@ import { Inspector } from "./features/inspector/Inspector";
 import { RepositoryMap } from "./features/map/RepositoryMap";
 import { Finder } from "./features/search/SearchDialog";
 import { project } from "./graph/dependencies";
-import {
-	bindCamera,
-	closeSource,
-	find,
-	reveal,
-	set,
-	sites,
-	travel,
-	useView,
-} from "./state/session";
+import { closeSource, reveal } from "./state/actions";
+import { bindCamera, set, travel } from "./state/history";
+import { useRepository } from "./state/repository";
+import { useView } from "./state/view";
 export function App() {
+	const { find, sites } = useRepository();
 	const [dark, setDark] = useState(
 		() => localStorage.getItem("theme") !== "light",
 	);
@@ -31,7 +26,7 @@ export function App() {
 	});
 
 	const flow = useReactFlow();
-	const allLinks = useMemo(() => project(sites, sel, open), [sel, open]);
+	const allLinks = useMemo(() => project(sites, sel, open), [sites, sel, open]);
 	useEffect(() => {
 		function key(e: KeyboardEvent) {
 			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
