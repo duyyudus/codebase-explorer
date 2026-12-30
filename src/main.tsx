@@ -1,3 +1,4 @@
+import type { Viewport } from "@xyflow/react";
 import {
 	Background,
 	ReactFlow,
@@ -6,7 +7,9 @@ import {
 	useViewport,
 	ViewportPortal,
 } from "@xyflow/react";
+import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { coverage, language, status } from "./coverage";
+import { Drawer, Finder, searchIndex, type Target } from "./Explore";
 import { Scan } from "./Scan";
 import "@xyflow/react/dist/style.css";
 import {
@@ -111,11 +114,96 @@ const useView = create(() => ({
 	open: sample
 		? new Set([...expanded(1), "checkout/services", "inventory/storage"])
 		: expanded(0),
+	source: null as Target | null,
 	sel: "",
 	panel: true,
 	highlight: "",
 }));
-const set = useView.setState;
+
+const find = searchIndex(rows, repo);
+type View = ReturnType<typeof useView.getState>;
+type Entry = { view: View; camera: Viewport };
+let camera: ReturnType<typeof useReactFlow>;
+const useHistory = create(() => ({
+	back: [] as Entry[],
+	forward: [] as Entry[],
+}));
+function capture() {
+	return { view: useView.getState(), camera: camera.getViewport() };
+}
+function set(change: Partial<View> | ((view: View) => Partial<View>)) {
+	const current = capture();
+	const patch = typeof change === "function" ? change(current.view) : change;
+	if ("sel" in patch && !("source" in patch)) patch.source = null;
+	if (
+		!(Object.keys(patch) as (keyof View)[]).some(
+			(k) => patch[k] !== current.view[k],
+		)
+	)
+		return;
+	if ("sel" in patch || "source" in patch)
+		useHistory.setState((h) => ({
+			back: [...h.back.slice(-79), current],
+			forward: [],
+		}));
+	useView.setState(patch);
+}
+function travel(dir: "back" | "forward") {
+	const h = useHistory.getState(),
+		other = dir === "back" ? "forward" : "back";
+	const entry = h[dir].at(-1);
+	if (!entry) return;
+	useHistory.setState({
+		[dir]: h[dir].slice(0, -1),
+		[other]: [...h[other], capture()],
+	});
+	useView.setState(entry.view);
+	camera.setViewport(entry.camera);
+}
+function openSource(path: string, line = 1, column?: number) {
+	const statement = repo.analysis[path].imports.find(
+		(i) => i.line === line && (column === undefined || i.column === column),
+	);
+	const endLine = statement
+		? Math.max(line, statement.endLine - Number(statement.endColumn === 1))
+		: line;
+	set({ source: { path, line, endLine } });
+}
+function closeSource() {
+	const current = useView.getState();
+	const previous = useHistory.getState().back.at(-1)?.view;
+	if (
+		previous &&
+		previous.sel === current.sel &&
+		previous.open === current.open &&
+		!previous.source
+	) {
+		travel("back");
+		return;
+	}
+	useView.setState({ source: null });
+}
+
+function reveal(file: string, line = 0) {
+	const open = new Set([...useView.getState().open, ...ancestors(file)]);
+	set({
+		open,
+		sel: file,
+		highlight: "",
+		panel: true,
+		source: line ? { path: file, line, endLine: line } : null,
+	});
+	const card = layout(rows, open).find((c) =>
+		c.rows.some((r) => r.path === file),
+	);
+	if (card)
+		camera?.setCenter(
+			card.x + width / 2,
+			card.y + card.rows.findIndex((r) => r.path === file) * 40 + 28,
+			{ zoom: 1 },
+		);
+}
+
 const matches = new Map<string, Set<string>>();
 for (const file of files) {
 	const key = status(repo, file);
@@ -241,20 +329,32 @@ function Relations({
 			{!group.size && <p>None</p>}
 			{Array.from(group, ([key, list]) => (
 				<div key={key} className="relation">
-					<button type="button" onClick={() => select(key)}>
-						{key}
-						<small>{list.length}</small>
-					</button>
 					<details>
-						<summary>Import sites</summary>
+						<summary title="Show import sites">
+							{key}
+							<small>{list.length}</small>
+						</summary>
 						{list.map((s) => (
-							<code key={JSON.stringify([s.from, s.line, s.column, s.to])}>
+							<button
+								type="button"
+								className="jump"
+								onClick={() => openSource(s.from, s.line, s.column)}
+								key={JSON.stringify([s.from, s.line, s.column, s.to])}
+							>
 								{s.from}:{s.line} → {s.to}
 								{s.inferred && " (inferred by path)"}
 								{s.text && <pre>{s.text}</pre>}
-							</code>
+							</button>
 						))}
 					</details>
+					<button
+						type="button"
+						aria-label={`Reveal ${key}`}
+						title="Reveal on map"
+						onClick={() => reveal(key)}
+					>
+						<ChevronRight size={16} />
+					</button>
 				</div>
 			))}
 		</section>
@@ -263,20 +363,6 @@ function Relations({
 function Coverage({ path }: { path: string }) {
 	const highlight = useView((s) => s.highlight);
 	const [limit, more] = useState(20);
-	const flow = useReactFlow();
-	function reveal(file: string) {
-		const open = new Set([...useView.getState().open, ...ancestors(file)]);
-		set({ open, sel: file, highlight: "" });
-		const card = layout(rows, open).find((c) =>
-			c.rows.some((r) => r.path === file),
-		);
-		if (card)
-			flow.setCenter(
-				card.x + width / 2,
-				card.y + card.rows.findIndex((r) => r.path === file) * 40 + 28,
-				{ zoom: 1 },
-			);
-	}
 	const matching = highlight
 		? files.filter(
 				(p) =>
@@ -451,13 +537,26 @@ function AnalysisPanel({ path }: { path: string }) {
 
 			{info && (
 				<>
+					<button
+						type="button"
+						className="clear"
+						onClick={() => openSource(path)}
+					>
+						<FileCode2 size={15} />
+						View source
+					</button>
 					<details open>
 						<summary>Definitions ({info.definitions.length})</summary>
 						{info.definitions.slice(0, shown).map((d) => (
-							<code key={`${d.line}-${d.column}`}>
+							<button
+								type="button"
+								className="jump"
+								onClick={() => openSource(path, d.line, d.column)}
+								key={`${d.line}-${d.column}`}
+							>
 								{d.kind} {d.name} · L{d.line}–{d.endLine}
 								{d.signature && <span> · Clang {d.signature}</span>}
-							</code>
+							</button>
 						))}
 						{info.definitions.length > shown && (
 							<button type="button" onClick={() => show(shown + 50)}>
@@ -468,9 +567,14 @@ function AnalysisPanel({ path }: { path: string }) {
 					<details>
 						<summary>Imports and includes ({info.imports.length})</summary>
 						{info.imports.map((d) => (
-							<code key={`${d.line}-${d.column}`}>
+							<button
+								type="button"
+								className="jump"
+								onClick={() => openSource(path, d.line, d.column)}
+								key={`${d.line}-${d.column}`}
+							>
 								L{d.line} {d.text}
-							</code>
+							</button>
 						))}
 					</details>
 				</>
@@ -624,7 +728,13 @@ function App() {
 		document.documentElement.style.colorScheme = mode;
 	}, [mode]);
 
-	const { open, sel, panel } = useView();
+	const { open, sel, panel, source } = useView();
+	const [searching, search] = useState(false);
+	const history = useHistory();
+	useLayoutEffect(() => {
+		camera = flow;
+	});
+
 	const flow = useReactFlow();
 	const cards = useMemo(() => layout(rows, open), [open]);
 	const links = useMemo(() => project(sites, sel, open), [open, sel]);
@@ -638,13 +748,27 @@ function App() {
 	}));
 	useEffect(() => {
 		function key(e: KeyboardEvent) {
-			if (e.key === "Escape") set({ sel: "", highlight: "" });
+			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+				e.preventDefault();
+				search(true);
+				return;
+			}
+			if (searching) return;
+			if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+				e.preventDefault();
+				travel(e.key === "ArrowLeft" ? "back" : "forward");
+			}
+			if (e.key === "Escape") {
+				if (source) closeSource();
+				else set({ sel: "", highlight: "" });
+			}
 		}
 		window.addEventListener("keydown", key);
 		return () => window.removeEventListener("keydown", key);
-	}, []);
+	}, [searching, source]);
 	return (
 		<>
+			{" "}
 			<header>
 				<span className="logo">
 					<Boxes size={22} />
@@ -682,6 +806,73 @@ function App() {
 					<PanelRight size={18} />
 				</button>
 			</header>
+			<div className="trail">
+				<button
+					type="button"
+					title="Back"
+					disabled={!history.back.length}
+					onClick={() => travel("back")}
+				>
+					<ArrowLeft size={16} />
+				</button>
+				<button
+					type="button"
+					title="Forward"
+					disabled={!history.forward.length}
+					onClick={() => travel("forward")}
+				>
+					<ArrowRight size={16} />
+				</button>
+				<div
+					className="crumbs"
+					key={sel}
+					ref={(el) => {
+						if (el) el.scrollLeft = el.scrollWidth;
+					}}
+				>
+					<button
+						type="button"
+						onClick={() => {
+							set({ sel: "", highlight: "" });
+							flow.fitView(fitOptions);
+						}}
+					>
+						{repo.name}
+					</button>
+					{sel &&
+						[...ancestors(sel), sel].map((path) => (
+							<button
+								type="button"
+								aria-label={`Go to ${path}`}
+								key={path}
+								onClick={() => reveal(path)}
+							>
+								<ChevronRight size={13} />
+								{path.split("/").at(-1)}
+							</button>
+						))}
+				</div>
+				<button
+					className="lookup"
+					type="button"
+					aria-label="Search paths and symbols"
+					onClick={() => search(true)}
+				>
+					<Search size={15} />
+					<span>Search paths and symbols</span>
+					<small>Ctrl / ⌘ K</small>
+				</button>
+			</div>
+			{searching && (
+				<Finder
+					find={find}
+					close={() => search(false)}
+					choose={(path, line) => {
+						search(false);
+						reveal(path, line);
+					}}
+				/>
+			)}
 			<main>
 				<div className="workspace">
 					<nav>
@@ -763,13 +954,21 @@ function App() {
 						</ViewportPortal>
 					</ReactFlow>
 					<Zoom />
+					{source && (
+						<Drawer
+							key={source.path}
+							target={source}
+							hash={repo.analysis[source.path].sourceHash ?? ""}
+							close={closeSource}
+						/>
+					)}
 					<div className="legend">
 						<ArrowUpRight color="var(--out)" />
 						Imports <ArrowDownLeft color="var(--in)" />
 						Imported by
 					</div>
 				</div>
-				{panel && <Inspector links={links} />}
+				{panel && <Inspector key={sel} links={links} />}
 			</main>
 		</>
 	);

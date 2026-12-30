@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import serveStatic from "@fastify/static";
 import fastify from "fastify";
 import type { ScanProgress } from "../index-model";
-import { indexRepository } from "./indexer";
+import { indexRepository, sourceAt } from "./indexer";
 
 const input = process.argv[2];
 if (!input) throw Error('Usage: pnpm explore "path/to/repository"');
@@ -70,6 +70,15 @@ function start() {
 			latest = undefined;
 		});
 }
+server.get("/api/source", async (req, res) => {
+	if (req.headers["x-explorer"] !== "source") return res.code(403).send();
+	const { path, hash } = req.query as Record<string, unknown>;
+	const result = await sourceAt(root, cached, path, hash, options.maxMiB);
+	return res
+		.header("Cache-Control", "no-store")
+		.code(result.status)
+		.send(result);
+});
 server.get("/api/index", async (req, res) => {
 	if (req.headers["x-explorer"] !== "index") return res.code(403).send();
 	res.header("Cache-Control", "no-store");

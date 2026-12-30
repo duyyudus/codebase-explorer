@@ -17,6 +17,12 @@ Run `pnpm dev` for the [Storefront demo](tests/fixtures/storefront). Each page l
 
 Run `pnpm lint`, `pnpm test` and `pnpm build` for local checks. Install Chromium with `pnpm exec playwright install chromium` before running `pnpm e2e`.
 
+## Follow an import
+
+In Storefront, select **payments**. Under **Imported by**, expand a relationship and select the import from `checkout/services/order.py`. The drawer highlights line 3. Use the chevron beside a relationship to reveal its other endpoint on the map.
+
+Press **Ctrl+K** or **Cmd+K** to search paths and symbols. Try **submit**, then press Enter to jump to the definition. Use **Alt+Left** and **Alt+Right** for history. **Esc** dismisses search, then source, then the selection.
+
 ## Scope
 
 Static analysis supports Python, JavaScript, TypeScript, C, C++ and CUDA. Other files remain visible. Conditional compilation and runtime imports can affect the actual dependencies. Dashed connections indicate groups made up entirely of inferred links.

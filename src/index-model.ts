@@ -26,6 +26,7 @@ export type ImportStatement = Span & {
 	names: string[];
 };
 export type Analysis = {
+	sourceHash?: string;
 	definitions: Definition[];
 	imports: ImportStatement[];
 	errors: string[];

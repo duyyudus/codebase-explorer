@@ -1,6 +1,6 @@
 # Implementation backlog
 
-MVP progress · 2 of 4 phases complete
+MVP progress · 3 of 4 phases complete
 
 **User test** — Give someone an unfamiliar Python repository. Can they find which parts depend on a package, verify one import in source, and return to their starting point without losing context? Compare time and accuracy with their usual editor.
 
@@ -40,9 +40,9 @@ Exit when a small fixture produces the expected nodes, directed edges and diagno
 
 ## 3. Follow a dependency to source
 
-- [ ] Show Imports and Imported by in the inspector. Selecting a relationship lists its source sites. Open one in a read-only drawer with line numbers and the statement highlighted.
-- [ ] Search paths and symbols with Ctrl/Cmd+K. Reveal a result in its containing group. List file definitions with line jumps.
-- [ ] Support keyboard navigation, breadcrumbs and Back/Forward. Restore scope, selection and camera. Escape closes the topmost surface.
+- [x] Show Imports and Imported by in the inspector. Selecting a relationship lists its source sites. Open one in a read-only drawer with line numbers and the statement highlighted.
+- [x] Search paths and symbols with Ctrl/Cmd+K. Reveal a result in its containing group. List file definitions with line jumps.
+- [x] Support keyboard navigation, breadcrumbs and Back/Forward. Restore scope, selection and camera. Escape closes the topmost surface.
 
 Exit when the user test works using either keyboard or pointer.
 
@@ -51,7 +51,7 @@ Exit when the user test works using either keyboard or pointer.
 - [ ] Test dense views and add a searchable group list and a selected neighborhood with an explicit hidden count where needed.
 
 - [x] Stream scan progress, show coverage, empty states and unreadable file diagnostics, and offer retry and manual refresh.
-- [ ] Flag stale source locations when files change after indexing.
+- [x] Check for changed source when opening a file after indexing.
 - [ ] Try a flat project, a nested src layout and a mixed-language repo. Record indexing time, interaction delays and misleading or missing edges in LOG.md.
 - [ ] Run the user test and document where navigation breaks down before expanding scope.
 

@@ -70,3 +70,63 @@ test("theme persists without losing selection", async ({ page }) => {
 	await page.getByTitle("Switch to dark mode").click();
 	await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
 });
+
+test("search and history restore the map and source", async ({ page }) => {
+	await page.goto("/");
+	await page.getByRole("button", { name: "Packages", exact: true }).click();
+	await expect(page.locator(".row")).toHaveCount(6);
+	const viewport = page.locator(".react-flow__viewport");
+	const before = await viewport.evaluate((el) => el.style.transform);
+	await page.keyboard.press("Control+k");
+	await page.getByRole("combobox").fill("submit");
+	await page.keyboard.press("Enter");
+	await expect(page.locator(".marked")).toContainText("def submit");
+	await expect(page.locator("aside h2")).toHaveText("order.py");
+	await page.keyboard.press("Control+k");
+	await page.keyboard.press("Escape");
+	await expect(page.locator("dialog")).toHaveCount(0);
+	await expect(page.locator(".drawer")).toBeVisible();
+	await page.keyboard.press("Alt+ArrowLeft");
+	await expect(page.locator(".row")).toHaveCount(6);
+	await expect
+		.poll(() => viewport.evaluate((el) => el.style.transform))
+		.toBe(before);
+	await page.getByTitle("Forward", { exact: true }).click();
+	await expect(page.locator(".marked")).toContainText("def submit");
+	await page.keyboard.press("Escape");
+	await expect(page.locator(".drawer")).toHaveCount(0);
+	await page.getByLabel("Go to checkout/services", { exact: true }).click();
+	await expect(page.locator("aside h2")).toHaveText("services");
+});
+test("trace a dependency into its importer", async ({ page }) => {
+	await page.goto("/");
+	await page.getByLabel("payments", { exact: true }).click();
+	const rel = page
+		.locator(".relation")
+		.filter({ hasText: "from payments.services.charge import charge" })
+		.first();
+	await rel.locator("summary").click();
+	await rel
+		.locator(".jump")
+		.filter({ hasText: "checkout/services/order.py" })
+		.first()
+		.click();
+	await expect(page.locator(".marked")).toHaveText(
+		"3from payments.services.charge import charge",
+	);
+	await page.getByTitle("Close source").click();
+	await expect(page.locator("aside h2")).toHaveText("payments");
+	await rel.locator("summary").focus();
+	await page.keyboard.press("Tab");
+	await page.keyboard.press("Enter");
+	await expect(page.locator(".marked")).toBeVisible();
+	await page.keyboard.press("Escape");
+	await page.getByLabel("Search paths and symbols").click();
+	await page.getByRole("combobox").fill("order.py");
+	await page.getByRole("option").first().click();
+	await page
+		.locator("aside .jump")
+		.filter({ hasText: "function submit" })
+		.click();
+	await expect(page.locator(".marked")).toContainText("def submit");
+});

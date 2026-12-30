@@ -51,3 +51,9 @@ Optional flags after the repository path
 ## Scan progress
 
 Initial scans and **Refresh index** show elapsed time, file discovery, source analysis, dependency resolution and map preparation. The percentage counts processed source files, including failed attempts. File discovery and finalization have no fixed percentage. Reopening a cached project skips scanning. **Retry scan** starts a fresh request after an interruption.
+
+## Phase 3 — Follow a dependency to source
+
+- Expand an incoming or outgoing relationship to inspect individual import sites. Open a site, file or definition in the read-only source drawer.
+- Search paths and symbols with Ctrl/Cmd+K. Arrow keys and Enter reveal results inside collapsed folders. Breadcrumbs and Back/Forward restore context.
+- Source loads on demand for analyzed and partially analyzed files. Each request checks the indexed content hash. Refresh the index if the file changed.

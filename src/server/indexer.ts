@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { lstat, readdir, readFile, realpath, stat } from "node:fs/promises";
 import { basename, isAbsolute, join, relative, sep } from "node:path";
 import ignore from "ignore";
@@ -79,22 +80,7 @@ export async function indexRepository(
 		});
 	}
 	report("discover");
-	async function read(path: string, max = limit) {
-		const full = join(root, path);
-		const info = await lstat(full);
-		const rel = relative(root, await realpath(full));
-		if (
-			!info.isFile() ||
-			isAbsolute(rel) ||
-			rel === ".." ||
-			rel.startsWith(`..${sep}`)
-		)
-			throw Error("Unsafe path");
-		if (info.size > max * 1024 * 1024) throw Error(`Larger than ${max} MiB`);
-		return new TextDecoder("utf-8", { fatal: true }).decode(
-			await readFile(full),
-		);
-	}
+	const read = (path: string, max = limit) => readText(root, path, max);
 	async function walk(dir: string, rules: Rule[]) {
 		const entries = await readdir(join(root, dir), { withFileTypes: true });
 		if (entries.some((e) => e.name === ".gitignore" && e.isFile())) {
@@ -161,7 +147,9 @@ export async function indexRepository(
 	for (const [i, { path, analyzer }] of queue.entries()) {
 		report("analyze", i, path);
 		try {
-			const data = analyzer.analyze(await read(path), path);
+			const source = await read(path);
+			const data = analyzer.analyze(source, path);
+			data.sourceHash = digest(source);
 			repo.analysis[path] = data;
 			for (const message of data.errors) repo.issues.push({ path, message });
 		} catch (err) {
@@ -218,4 +206,46 @@ export async function indexRepository(
 	}
 	report("prepare", queue.length);
 	return repo;
+}
+
+async function readText(root: string, path: string, max: number) {
+	const full = join(root, path);
+	const info = await lstat(full);
+	const rel = relative(root, await realpath(full));
+	if (
+		!info.isFile() ||
+		isAbsolute(rel) ||
+		rel === ".." ||
+		rel.startsWith(`..${sep}`)
+	)
+		throw Error("Unsafe path");
+	if (info.size > max * 1024 * 1024) throw Error(`Larger than ${max} MiB`);
+	return new TextDecoder("utf-8", { fatal: true }).decode(await readFile(full));
+}
+
+function digest(source: string) {
+	return createHash("sha256").update(source).digest("hex");
+}
+export async function sourceAt(
+	root: string,
+	snapshot: Snapshot | undefined,
+	path: unknown,
+	hash: unknown,
+	max = 8,
+) {
+	if (
+		!snapshot ||
+		typeof path !== "string" ||
+		!Object.hasOwn(snapshot.analysis, path)
+	)
+		return { status: 404 };
+	if (typeof hash === "string" && snapshot.analysis[path].sourceHash === hash) {
+		try {
+			const source = await readText(root, path, max);
+			if (digest(source) === hash) return { status: 200, source };
+		} catch {
+			/* Removed or no longer readable since indexing. */
+		}
+	}
+	return { status: 409 };
 }
