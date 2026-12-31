@@ -27,7 +27,11 @@ const tree = detailed?.tree ?? plan(repo, selection);
 console.log(
 	config.url,
 	JSON.stringify(tree, (key, value) =>
-		key === "files" ? value.slice(0, 3) : value,
+		key === "loop"
+			? value?.map((e: { line: number }) => e.line)
+			: key === "files"
+				? value.slice(0, 3)
+				: value,
 	),
 );
 if (process.argv.includes("--validate")) {

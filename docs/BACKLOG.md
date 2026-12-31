@@ -157,6 +157,7 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 - [x] 10.6c Budget adaptive analysis depths and synthesis.
 - [x] 10.6d Show analysis coverage and depth controls.
 - [x] 10.6e Continue background analysis with pause, resume and priority.
+- [x] 10.6f Sample entry-point loops within the existing adaptive request budget.
 
 ### 11. Architecture view
 
@@ -174,6 +175,14 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 - [ ] Answer questions in the current view's context with navigable evidence and explicit uncertainty.
 
 ## Later
+
+### Execution path sampling follow-ups (10.6f)
+
+- [ ] Keep evidence IDs out of model prose. Render source references from validated citations and test that each linked line supports the associated claim.
+- [ ] Compare competing loops across entry points, callbacks and worker functions. Check whether the first sampled branch crowds out more relevant paths during repository synthesis.
+- [ ] Preserve early returns, error branches, nested loop boundaries and feedback updates when a loop exceeds nine sampled lines. Test against hand-labelled examples across supported languages.
+- [ ] For Flow, allow drilling into a sampled call. Use the path from decode through microbatch processing, graph construction and backend dispatch in yllama.cpp as a test case. Mark uncertain links and gaps.
+- [ ] Benchmark repeated runs at fixed request and token budgets. Record prompt and output tokens when available, planning time, generation latency and whether key steps survive in the final summary.
 
 ### Optional package color modes
 

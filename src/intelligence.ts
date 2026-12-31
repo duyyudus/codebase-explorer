@@ -19,7 +19,13 @@ export type Evidence = {
 	path: string;
 	line: number;
 	text: string;
-	kind: "source" | "definition" | "import" | "inferred link" | "resolved call";
+	kind:
+		| "source"
+		| "definition"
+		| "import"
+		| "inferred link"
+		| "resolved call"
+		| "loop source";
 };
 export type Context = {
 	synthesis?: boolean;

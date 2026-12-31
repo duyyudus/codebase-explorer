@@ -449,3 +449,18 @@ An initial Qwen4-35B-A3B Standard run took 228,967 ms fresh and 3,505 ms cached.
 Workspace jobs support pause between requests, cancellation, retry, explicit continuation and priority within the approved plan. Preserve synthesis order when navigation changes execution order. The final synthesis uses package citations instead of unrelated first declarations.
 
 Final live Standard on Qwen4-35B-A3B at http://127.0.0.1:8001/v1 took 216,315 ms fresh and 2,742 ms with all 36 steps reused. Benchmark parent peak was 627 MiB including planning and excluding model serving. Times include semantic planning with a warm index and exclude initial repository indexing and discovery. Single runs with other validation active are indicative. The summary identified graph scheduling and chat-template conditions and explicitly flagged missing decode evidence. Edge passed pause, resume, 36 cache hits, coverage and citation navigation on the fork. Lint, build, 118 unit tests and 31 browser tests passed.
+
+### 10.6f — Keep entry loops visible in Standard
+
+Compared a14949e and the revised sampler against yllama.cpp 5a76ebf81 with Qwen4-35B-A3B on http://127.0.0.1:8001/v1. Ran `pnpm exec tsx scripts/intelligence.ts ../yllama.cpp --depth=standard --share` on each version. Both used a warm index, 36 fresh requests and a matching all-cache repeat. Single runs with other validation active, excluding indexing and model discovery.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Fresh generation including planning | 212,938 ms | 258,285 ms |
+| Cached replay | 2,702 ms | 2,890 ms |
+| Parent peak excluding model | 610 MiB | 604 MiB |
+| Evidence files, paths, resolved hops | 25, 12, 22 | 25, 12, 22 |
+
+The first trace originally chose batch_set_tokens at line 161. The decoder and sampler were probable links. File sampling retained line 186 without the header, sampling and feedback lines. The revised sampler preserved lines 184, 186, 191, 195, 198, 199, 203, 213 and 214 together and shifted the same resolved edge to 213. The repository summary now describes decode, sample, EOG and one-token feedback. Clickable citations point to 184, 186, 198 and 213. The model mixed evidence IDs and source lines in prose and did not cover the error branch. Use the linked evidence for navigation.
+
+Standard retained 9 groups and 12 anchor files. Deep and Comprehensive validated locally at 144 and 329 steps. The semantic digest and all 67 checks matched. Lint, production build, 122 unit tests and 31 browser tests passed.

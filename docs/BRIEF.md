@@ -209,3 +209,7 @@ Choose **Explain with AI** in the repository or folder inspector. Quick uses one
 With explicit sharing, adaptive runs continue while you browse the open workspace. Selecting a node prioritizes matching pending siblings within the approved plan. Pause takes effect between requests. Resume, cancel, retry or explicitly continue to the next depth. Closing the workspace or refreshing the snapshot stops the run. Starting the same depth again reuses completed matching steps when disk caching is enabled.
 
 The inspector reports sampled groups, unique files supplying evidence, direct file summaries, sampled functions and static call paths. A path follows resolved calls and does not prove runtime ordering or exhaustiveness. Review model interpretations against the source citations.
+
+### 10.6f — Sampling entry-point loops
+
+Adaptive analysis can include an entry loop's header, linked calls, exit checks and input updates in existing summaries. The inspector labels the additional excerpts **loop source**. An inferred target may help locate code to read. Only resolved links count toward the static call path. Standard keeps the same request cap.

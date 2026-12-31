@@ -3,10 +3,13 @@ import type { Context, Explanation, Selection } from "../../intelligence";
 import { components } from "../semantics/components";
 import { ModelError } from "./client";
 import { context, filesFor } from "./context";
+import { includeLoop } from "./loops";
 import { traceContext } from "./paths";
 import type { Schedule } from "./schedule";
 export type Plan = {
+	anchor?: boolean;
 	rollup?: boolean;
+	loop?: Context["evidence"];
 	steps?: Parameters<typeof traceContext>[2];
 	label: string;
 	selection: Selection;
@@ -187,5 +190,6 @@ export async function summarize(
 			);
 		}
 	}
+	if (node.loop) includeLoop(data, node.loop);
 	return { ...(await generate(data, node)), subject: node.label, children };
 }

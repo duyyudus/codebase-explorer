@@ -10,6 +10,7 @@ import { architecture, overviewText } from "./architecture";
 import { ModelError } from "./client";
 import { filesFor } from "./context";
 import type { Plan } from "./hierarchy";
+import { addLoops } from "./loops";
 import { traces } from "./paths";
 
 function merge(label: string, children: Plan[], path: string): Plan {
@@ -83,6 +84,7 @@ export async function adaptive(
 			coverage.anchors++;
 			const steps = trace(file);
 			const node: Plan = {
+				anchor: true,
 				label: file,
 				files: [file],
 				selection: { path: file },
@@ -147,5 +149,6 @@ export async function adaptive(
 		layer,
 		path,
 	);
+	await addLoops(root, repo, graph, tree);
 	return { tree, coverage };
 }
