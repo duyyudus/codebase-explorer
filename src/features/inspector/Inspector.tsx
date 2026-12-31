@@ -8,6 +8,7 @@ import { useView } from "../../state/view";
 import { AnalysisPanel } from "./AnalysisPanel";
 import { Architecture } from "./Architecture";
 import { Coverage } from "./Coverage";
+import { ExplanationPanel } from "./ExplanationPanel";
 import { Relations } from "./Relations";
 export function Inspector({ links }: { links: ReturnType<typeof project> }) {
 	const { colors, files, maxImports, repo, rootCounts, roots, sample, sites } =
@@ -42,6 +43,9 @@ export function Inspector({ links }: { links: ReturnType<typeof project> }) {
 					<h2>{sel.split("/").at(-1)}</h2>
 					{sel.includes("/") && <code>{sel}</code>}
 					{isFile && <Coverage path={sel} />}
+					{(!isFile || repo.analysis[sel]?.sourceHash) && (
+						<ExplanationPanel key={sel} path={sel} />
+					)}
 					<Architecture path={sel} />
 					{!isFile && <Coverage path={sel} />}
 					<AnalysisPanel path={sel} />
@@ -80,6 +84,7 @@ export function Inspector({ links }: { links: ReturnType<typeof project> }) {
 							</div>
 						))}
 					</div>
+					<ExplanationPanel key="root-ai" path="" />
 					<Architecture path="" />
 					<Coverage path="" />
 					<AnalysisPanel path="" />

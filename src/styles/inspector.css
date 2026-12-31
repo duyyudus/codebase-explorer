@@ -273,3 +273,43 @@ aside .sourceTools {
 .loop .evidence {
 	white-space: normal;
 }
+
+.explain {
+	border-top: 1px solid var(--line);
+	padding: 12px 0;
+}
+.explain summary {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--in);
+}
+.explain label,
+.explain h3 {
+	display: block;
+	margin: 12px 0 5px;
+}
+.explain select {
+	display: block;
+	width: 100%;
+	margin-top: 4px;
+	padding: 7px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--paper);
+	color: inherit;
+}
+aside .explain button:not(:disabled) {
+	display: block;
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-align: left;
+	padding: 7px 3px;
+}
+.explain code {
+	margin: 3px 0;
+	white-space: pre-wrap;
+}
+.explain p {
+	margin: 8px 0;
+}

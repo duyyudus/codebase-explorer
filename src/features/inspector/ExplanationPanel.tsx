@@ -1,0 +1,180 @@
+import { useEffect, useRef, useState } from "react";
+import { intelligence } from "../../api/intelligence";
+import type { Explanation } from "../../intelligence";
+import { openSource } from "../../state/actions";
+import { useRepository } from "../../state/repository";
+
+export function ExplanationPanel({ path }: { path: string }) {
+	const { repo } = useRepository();
+	const file = repo.analysis[path];
+	const [url, setUrl] = useState("");
+	const [models, setModels] = useState<string[]>([]);
+	const [model, choose] = useState("");
+	const [symbol, select] = useState("");
+	const [result, show] = useState<Explanation>();
+	const [error, fail] = useState("");
+	const [progress, status] = useState("");
+	const request = useRef<AbortController | null>(null);
+	useEffect(() => {
+		return () => request.current?.abort();
+	}, []);
+	async function run(action: "settings" | "models" | "generate") {
+		const controller = new AbortController();
+		request.current = controller;
+		fail("");
+		status(
+			action === "generate" ? "Generating explanation…" : "Loading settings…",
+		);
+		const signal = controller.signal;
+		try {
+			if (action === "settings") {
+				const info = await intelligence<{ url: string; model?: string }>(
+					{ action },
+					signal,
+				);
+				setUrl(info.url);
+				if (info.model) {
+					setModels([info.model]);
+					choose(info.model);
+				}
+			} else if (action === "models") {
+				const data = await intelligence<{ models: string[] }>(
+					{ action },
+					signal,
+				);
+				setModels(data.models);
+				choose(data.models[0]);
+			} else {
+				show(undefined);
+				show(
+					await intelligence<Explanation>(
+						{
+							action,
+							endpoint: url,
+							consent: true,
+							model,
+							selection: {
+								path,
+								symbol: symbol === "" ? undefined : Number(symbol),
+							},
+							hash: file?.sourceHash,
+						},
+						signal,
+					),
+				);
+			}
+		} catch (e) {
+			if (!signal.aborted)
+				fail(e instanceof Error ? e.message : "Request failed.");
+		} finally {
+			if (request.current === controller) status("");
+		}
+	}
+	return (
+		<details
+			className="explain"
+			onToggle={(e) => {
+				if (e.currentTarget.open && !url && !progress) void run("settings");
+			}}
+		>
+			<summary>Explain with AI</summary>
+			{url && (
+				<>
+					<p>Destination</p>
+					<code>{url}</code>
+					{!models.length ? (
+						<button
+							type="button"
+							disabled={!!progress}
+							onClick={() => run("models")}
+						>
+							Connect to model
+						</button>
+					) : (
+						<>
+							<label>
+								Model
+								<select
+									value={model}
+									disabled={!!progress}
+									onChange={(e) => {
+										choose(e.target.value);
+										show(undefined);
+									}}
+								>
+									{models.map((m) => (
+										<option key={m}>{m}</option>
+									))}
+								</select>
+							</label>
+							{file && (
+								<label>
+									Scope
+									<select
+										value={symbol}
+										disabled={!!progress}
+										onChange={(e) => {
+											select(e.target.value);
+											show(undefined);
+										}}
+									>
+										<option value="">Whole file</option>
+										{file.definitions.map((d, i) => (
+											<option key={`${d.line}:${d.column}:${d.name}`} value={i}>
+												{d.name} · L{d.line}
+											</option>
+										))}
+									</select>
+								</label>
+							)}
+							<p>
+								Generating shares sampled source, paths and dependency details
+								with this endpoint. Check for secrets first.
+							</p>
+							{!progress && (
+								<button
+									type="button"
+									className="viewSource"
+									onClick={() => run("generate")}
+								>
+									Share and explain
+								</button>
+							)}
+						</>
+					)}
+				</>
+			)}
+			{progress && (
+				<div role="status">
+					{progress}{" "}
+					<button type="button" onClick={() => request.current?.abort()}>
+						Cancel
+					</button>
+				</div>
+			)}
+			{error && <p role="alert">{error}</p>}
+			{result && (
+				<>
+					<h3>Model interpretation</h3>
+					<p>{result.summary}</p>
+					{result.sampled && <small>Based on selected excerpts</small>}
+					<h3>Source evidence</h3>
+					{result.citations.map((c) => (
+						<button
+							key={`${c.path}:${c.line}`}
+							type="button"
+							onClick={() => openSource(c.path, c.line)}
+						>
+							<b>
+								{c.path} · L{c.line}
+							</b>
+							<code>
+								{c.kind} · {c.text}
+							</code>
+						</button>
+					))}
+				</>
+			)}
+		</details>
+	);
+}

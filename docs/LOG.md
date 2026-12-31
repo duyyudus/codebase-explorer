@@ -396,3 +396,7 @@ Server-owned EXPLORER_LLM_URL, EXPLORER_LLM_MODEL and EXPLORER_LLM_KEY. Reject r
 ### 10.2 Assemble bounded source context from indexed selections
 
 Source reads verify snapshot hashes. Budget serialized UTF-8 bytes and retain source line anchors, symbol declarations, resolved imports and sampling status. This avoids a mandatory whole-repository semantic pass.
+
+### 10.3 Explain selections with validated source citations in the Inspector
+
+The model receives numbered evidence after explicit consent. Only valid IDs open local source. Label model text separately from observed evidence. A first Qwen4-35B-A3B response for main at examples/simple/simple.cpp focused too much on argument setup, so long excerpts now sample calls across the body.

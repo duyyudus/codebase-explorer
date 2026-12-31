@@ -16,7 +16,7 @@ export function filesFor(repo: Snapshot, selection: Selection) {
 		return [path];
 	}
 	const files = Object.keys(repo.analysis).filter(
-		(p) => (!path || p.startsWith(path + "/")) && repo.analysis[p].sourceHash,
+		(p) => (!path || p.startsWith(`${path}/`)) && repo.analysis[p].sourceHash,
 	);
 	if (symbol !== undefined || !files.length)
 		throw new ModelError("No indexed code in this selection.");
@@ -78,13 +78,27 @@ export async function context(
 		if (def) add(start, "definition");
 		const links = repo.sites.filter((s) => s.from === file);
 		for (const s of links.slice(0, def ? 3 : 5))
-			add(s.line, s.inferred ? "inferred link" : "import", " → " + s.to);
+			add(s.line, s.inferred ? "inferred link" : "import", ` → ${s.to}`);
 		if (!def)
 			for (const d of info.definitions.slice(0, 10)) add(d.line, "definition");
+		// Reserve room for calls throughout long bodies before filling in nearby lines.
+		const calls: number[] = [];
+		for (let i = start; i <= end; i++)
+			if (/\b(?!if\b|while\b|for\b|switch\b)\w+\s*\(/.test(lines[i - 1] ?? ""))
+				calls.push(i);
+		const capacity = Math.max(1, Math.floor(left / 180));
+		for (let i = 0; i < Math.min(capacity, calls.length); i++) {
+			const at =
+				calls.length <= capacity
+					? i
+					: Math.round((i * (calls.length - 1)) / Math.max(1, capacity - 1));
+			add(calls[at], "source");
+		}
 		for (let line = start; line <= end && left > 75; line++)
 			add(line, "source");
 		if (used.size < end - start + 1 || info.errors.length) data.sampled = true;
 	}
+	data.evidence.sort((a, b) => a.path.localeCompare(b.path) || a.line - b.line);
 	if (!data.evidence.length || Buffer.byteLength(JSON.stringify(data)) > limit)
 		throw new ModelError("No source fits the context budget.");
 	return data;

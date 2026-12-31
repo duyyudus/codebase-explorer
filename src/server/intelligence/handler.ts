@@ -1,0 +1,64 @@
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { Snapshot } from "../../index-model";
+import type { Selection } from "../../intelligence";
+import { authorize, client, endpoint, ModelError } from "./client";
+import { context } from "./context";
+import { explain } from "./explain";
+
+export function intelligence(
+	root: string,
+	current: () => Snapshot | undefined,
+) {
+	let active: AbortController | undefined;
+	return {
+		busy: () => !!active,
+		close: () => active?.abort(),
+		async request(req: FastifyRequest, res: FastifyReply) {
+			if (req.headers["x-explorer"] !== "explain") return res.code(403).send();
+			const body = req.body as {
+				action?: string;
+				selection?: Selection;
+				hash?: string;
+			};
+			const controller = new AbortController();
+			const signal = controller.signal;
+			res.raw.once("close", () => controller.abort());
+			try {
+				const config = endpoint();
+				const api = client(config);
+				if (body?.action === "settings")
+					return { url: config.url, model: config.model };
+				if (body?.action === "models")
+					return { models: await api.models(signal) };
+				const model = authorize(config, body);
+				if (active) throw new ModelError("An explanation is already running.");
+				const repo = current(),
+					selection = body?.selection;
+				if (
+					!repo ||
+					!selection ||
+					typeof selection.path !== "string" ||
+					repo.analysis[selection.path]?.sourceHash !== body.hash
+				)
+					throw new ModelError("Refresh the selection before generating.");
+				active = controller;
+				const data = await context(root, repo, selection);
+				if (repo !== current())
+					throw new ModelError("Repository changed. Try again.");
+				const result = await explain(api, model, data, signal);
+				if (repo !== current())
+					throw new ModelError("Repository changed. Try again.");
+				return result;
+			} catch (e) {
+				return res.code(400).send({
+					message:
+						e instanceof ModelError
+							? e.message
+							: "Could not generate an explanation.",
+				});
+			} finally {
+				if (active === controller) active = undefined;
+			}
+		},
+	};
+}

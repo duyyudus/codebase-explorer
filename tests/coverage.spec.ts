@@ -441,3 +441,46 @@ test("selected column headers follow the package text color in both themes", asy
 		await expect(header.locator(".continuation bdi")).toHaveCSS("color", color);
 	}
 });
+
+test("AI explanations require explicit sharing and open source citations", async ({
+	page,
+}) => {
+	let sent = 0;
+	await page.route("**/api/explain", (route) => {
+		const b = route.request().postDataJSON();
+		if (b.action === "settings")
+			return route.fulfill({ json: { url: "http://localhost:8001/v1" } });
+		if (b.action === "models")
+			return route.fulfill({ json: { models: ["test-model"] } });
+		expect(b.consent).toBe(true);
+		expect(b.model).toBe("test-model");
+		sent++;
+		return route.fulfill({
+			json: {
+				summary: "The checkout coordinates orders.",
+				sampled: true,
+				citations: [
+					{
+						path: "checkout/services/returns.py",
+						line: 1,
+						kind: "source",
+						text: "from payments.services.refund import refund",
+					},
+				],
+			},
+		});
+	});
+	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	await page.getByText("Explain with AI", { exact: true }).click();
+	await page.getByRole("button", { name: "Connect to model" }).click();
+	await expect(page.getByText("test-model", { exact: true })).toBeAttached();
+	expect(sent).toBe(0);
+	await page.getByRole("button", { name: "Share and explain" }).click();
+	await expect(
+		page.getByText("The checkout coordinates orders."),
+	).toBeVisible();
+	expect(sent).toBe(1);
+	await page.locator(".explain button").filter({ hasText: "L1" }).click();
+	await expect(page.locator(".drawer")).toBeVisible();
+});

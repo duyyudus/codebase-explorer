@@ -9,6 +9,7 @@ import { localCache } from "./cache/sqlite";
 import { directory, folders } from "./folders";
 import { indexRepository, sourceAt } from "./indexer";
 import type { IndexOptions } from "./indexing/context";
+import { intelligence } from "./intelligence/handler";
 import { navigationCache } from "./navigation/cache";
 import { query, reader } from "./navigation/query";
 import { references as findReferences } from "./references";
@@ -106,6 +107,11 @@ export function registerRoutes(
 			return { id };
 		},
 	);
+	server.post("/api/explain", async (req, res) => {
+		const session = sessions.get(String(req.headers["x-workspace"]));
+		if (!session) return res.code(410).send();
+		return session.api.explain(req, res);
+	});
 	for (const method of [
 		"index",
 		"source",
@@ -301,7 +307,13 @@ function workspace(
 		);
 		return res.type("application/x-ndjson").send(stream);
 	}
+	const ai = intelligence(root, () =>
+		pending || (monitor && published !== monitor.current())
+			? undefined
+			: cached,
+	);
 	return {
+		explain: ai.request,
 		index,
 		source,
 		syntax: (req: FastifyRequest, res: FastifyReply) => source(req, res, true),
@@ -310,9 +322,10 @@ function workspace(
 		references,
 		changes,
 		close: () => {
+			ai.close();
 			navigation.close();
 			monitor?.close();
 		},
-		busy: () => !!pending,
+		busy: () => !!pending || ai.busy(),
 	};
 }
