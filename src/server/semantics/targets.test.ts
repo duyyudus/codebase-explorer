@@ -5,7 +5,7 @@ test("manifest evidence is relative and does not execute build scripts", () => {
 	expect(
 		targets(
 			"app/CMakeLists.txt",
-			"# add_library(fake)\nset(TARGET demo)\nadd_executable(${TARGET} main.cpp)\nadd_library(core STATIC a.cpp)",
+			`# add_library(fake)\nset(TARGET demo)\nadd_executable(\${TARGET} main.cpp)\nadd_library(core STATIC a.cpp)`,
 		),
 	).toMatchObject([
 		{ name: "demo", line: 3, entry: "app/main.cpp" },

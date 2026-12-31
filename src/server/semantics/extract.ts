@@ -79,6 +79,14 @@ function definition(
 		internal: /^static\b/.test(signature),
 	};
 }
+export type Call = {
+	caller: number | null;
+	name: string;
+	receiver?: string;
+	arity?: number;
+	line: number;
+	column: number;
+};
 export async function extract(
 	path: string,
 	text: string,
@@ -93,11 +101,28 @@ export async function extract(
 		input = normalize(input, /\.cuh?$/i.test(path), new Set());
 	const root = (await parseAsync(lang, input)).root();
 	const symbols: SymbolInfo[] = [];
-	const stack: [SgNode, string][] = [[root, ""]];
+	const calls: Call[] = [];
+	const stack: [SgNode, string, number | null][] = [[root, "", null]];
 	while (stack.length) {
 		const item = stack.pop();
 		if (!item) break;
-		const [node, owner] = item;
+		const [node, owner, caller] = item;
+		if (node.kind() === "call" || node.kind() === "call_expression") {
+			const fn = node.field("function");
+			if (fn) {
+				const raw = fn.text();
+				const match = raw.match(/^(?:(.+)(?:->|::|\.))?([\w$]+)$/);
+				const { line, column } = span(fn);
+				calls.push({
+					caller,
+					name: match?.[2] ?? raw.slice(0, 100),
+					receiver: match?.[1]?.slice(-100),
+					line,
+					column,
+					arity: arity(node.field("arguments")),
+				});
+			}
+		}
 		const def = definition(node, owner, input);
 		if (def) symbols.push(def);
 		const scope = def
@@ -108,7 +133,17 @@ export async function extract(
 		const children = node.children();
 		for (let j = children.length - 1; j >= 0; j--)
 			if (children[j].isNamed() && !children[j].isLeaf())
-				stack.push([children[j], scope]);
+				stack.push([
+					children[j],
+					scope,
+					def && def.kind !== "type"
+						? symbols.length - 1
+						: /^(lambda|lambda_expression|arrow_function|function_expression)$/.test(
+									String(node.kind()),
+								)
+							? null
+							: caller,
+				]);
 	}
 	const entries =
 		family(path) === "native"
@@ -119,6 +154,6 @@ export async function extract(
 					)
 					.map((s) => s.line)
 			: entryLines(path, text);
-	return { path, symbols, entries };
+	return { path, symbols, entries, calls };
 }
 export type Unit = Awaited<ReturnType<typeof extract>>;

@@ -30,7 +30,7 @@ export function targets(path: string, text: string): Target[] {
 	if (path.endsWith("package.json")) {
 		const pkg = JSON.parse(text);
 		const field = (key: string) =>
-			text.slice(0, text.indexOf('"' + key + '"')).split("\n").length;
+			text.slice(0, text.indexOf(`"${key}"`)).split("\n").length;
 		for (const key of ["main", "module"])
 			if (typeof pkg[key] === "string")
 				add("library", String(pkg.name || path), field(key), pkg[key]);
@@ -50,7 +50,7 @@ export function targets(path: string, text: string): Target[] {
 					"executable",
 					m[1],
 					i + 1,
-					m[2].split(":")[0].replaceAll(".", "/") + ".py",
+					`${m[2].split(":")[0].replaceAll(".", "/")}.py`,
 				);
 		});
 	} else {

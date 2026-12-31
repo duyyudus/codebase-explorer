@@ -342,3 +342,7 @@ Read literal CMake targets, Node package entry fields and Python scripts without
 ### 9.2 Extract scoped signatures and distinguish prototypes
 
 Tree-sitter extracts bounded signatures, ownership, spans and arity separately from map indexing. Native main detection now requires a function body. Checked C++, TS and Python examples.
+
+### 9.3 Link source calls to compatible definitions with confidence
+
+Recorded caller and call-site coordinates. Lookups use language, owner, argument count, direct dependency and prototype evidence. Unknown receivers and ties do not get speculative edges.
