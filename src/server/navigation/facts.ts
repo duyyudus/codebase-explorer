@@ -45,6 +45,7 @@ export async function extractFacts(
 	path: string,
 	text: string,
 	recovery: string[] = [],
+	focus?: string,
 ): Promise<Facts | undefined> {
 	const lang = recovery.some((r) => r.startsWith("C header grammar"))
 		? "c"
@@ -54,6 +55,22 @@ export async function extractFacts(
 		? normalize(text, /\.cuh?$/i.test(path), new Set())
 		: text;
 	const root = (await parseAsync(lang, input)).root();
+	// Parse the entire translation unit. A plain native name needs its ancestor
+	// scopes and every same-name binding, including shadowing declarations.
+	if (focus && family(path) === "native" && input.length < 250000) {
+		const partial = await collect(root, path, input, focus);
+		if (!partial?.items.some((item) => item.qualifier && item.name === focus))
+			return partial;
+	}
+	// A member lookup can depend on a differently named receiver declaration.
+	return collect(root, path, input);
+}
+async function collect(
+	root: SgNode,
+	path: string,
+	input: string,
+	focus?: string,
+): Promise<Facts | undefined> {
 	const aliases: Alias[] = [];
 	const parents = [-1],
 		items: Occurrence[] = [];
@@ -70,6 +87,10 @@ export async function extractFacts(
 		const entry = stack.pop();
 		if (!entry) break;
 		const [node, scope, owner, parent] = entry;
+		if (focus) {
+			const { start, end } = node.range();
+			if (!input.slice(start.index, end.index).includes(focus)) continue;
+		}
 		const k = String(node.kind());
 		if (
 			k === "aliased_import" ||

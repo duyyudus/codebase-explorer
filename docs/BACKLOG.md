@@ -104,6 +104,7 @@ Exit when the user test works using either keyboard or pointer.
 - [x] 6.5.4 Filter receivers and overloads.
 - [x] 6.5.5 Show confidence in definition and reference navigation.
 - [x] 6.5.6 Cache metadata, invalidate stale results and validate against yllama.cpp.
+- [x] Reduce cold reference latency and peak memory with resolution parity checks on yllama.cpp.
 
 ### 7. Architecture exploration
 

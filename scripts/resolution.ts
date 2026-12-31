@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { localCache } from "../src/server/cache/sqlite";
 import { indexRepository } from "../src/server/indexer";
+import { digest } from "../src/server/indexing/source";
 import { navigationCache } from "../src/server/navigation/cache";
 import { query, reader } from "../src/server/navigation/query";
 import { references } from "../src/server/references";
@@ -43,9 +44,18 @@ const path = "src/llama.cpp",
 const cache = navigationCache(
 	root,
 	true,
-	process.argv[3] ? resolve(process.argv[3]) : undefined,
+	process.argv[3] && process.argv[3] !== "--compare"
+		? resolve(process.argv[3])
+		: undefined,
 );
-const read = cache.wrap(repo, reader(root, repo));
+const raw = cache.wrap(repo, reader(root, repo));
+let elapsed = 0;
+const read: typeof raw = async (...args) => {
+	const t = performance.now();
+	const facts = await raw(...args);
+	elapsed += performance.now() - t;
+	return facts;
+};
 const point = { line: 460, column: 22 };
 const stop = () => false;
 global.gc?.();
@@ -54,7 +64,6 @@ let peak = rss();
 console.log("before MiB", peak);
 const timer = setInterval(() => (peak = Math.max(peak, rss())), 10);
 try {
-	console.log(definitions(repo, "examples/simple/simple.cpp").get(name));
 	for (let i = 0; i < 3; i++) {
 		const start = performance.now();
 		const result = await cache.lookup(
@@ -74,7 +83,12 @@ try {
 			calls.slice().sort(),
 		);
 		if (!i) {
-			console.log(result.hits.map((h) => `${h.path}:${h.line}`).join(" "));
+			console.log(
+				"facts ms",
+				Math.round(elapsed),
+				"digest",
+				digest(JSON.stringify(result)),
+			);
 			console.log(
 				"confidence",
 				result.hits.reduce<Record<string, number>>((counts, h) => {
@@ -139,4 +153,43 @@ for (const [symbol, line, target] of [
 		[target],
 	);
 	console.log(symbol, r.resolution.confidence, target);
+}
+
+// Optional parity run outside the timed region. Ignore focused reads for the control.
+if (process.argv.includes("--compare")) {
+	const full = reader(root, repo);
+	for (const [file, symbol, line] of [
+		[path, name, 460],
+		[path, "llama_model_load_from_splits", 467],
+		["src/llama-context.cpp", "llama_memory_clear", 5010],
+		["src/llama-model.cpp", "llama_model_get_vocab", 3809],
+		[example, "model_params", 95],
+	] as const) {
+		const location = (await full(file))?.items.find(
+			(o) => o.line === line && o.name === symbol,
+		);
+		assert.ok(location, symbol);
+		const control = await references(
+			root,
+			repo,
+			file,
+			symbol,
+			8,
+			stop,
+			location,
+			(p, text) => full(p, text),
+		);
+		const actual = await references(
+			root,
+			repo,
+			file,
+			symbol,
+			8,
+			stop,
+			location,
+			full,
+		);
+		assert.deepEqual(actual, control, symbol);
+		console.log("parity", symbol, actual.hits.length);
+	}
 }

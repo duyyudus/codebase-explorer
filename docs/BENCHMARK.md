@@ -331,3 +331,20 @@ Run `node --expose-gc --import tsx scripts/resolution.ts ../yllama.cpp .benchmar
 RSS covers the server-side benchmark process including the original candidate lookup. The 10 ms sampler can miss transient allocations. Native allocator reserves can remain after GC. Measurements cover the three searches before the additional accuracy cases.
 
 Production Edge check using scripts/navigation.ts with three fresh pages against one running server. Definition choices took 215, 45 and 45 ms. Reference searches took 1,861, 92 and 92 ms. Opening examples/simple/simple.cpp line 98 took 32, 33 and 29 ms. Each run returned to src/llama.cpp line 460. These include browser interaction and rendering and should be compared separately from server-only times.
+
+## Cold reference lookup optimization
+
+Compared d9c59ea with focused extraction on yllama.cpp 5a76ebf81. Three fresh Node processes per version on Windows, each with an empty navigation cache and the same warm repository index. The benchmark times the server call for llama_model_load_from_file at src/llama.cpp line 460, column 22. It excludes indexing and browser rendering. The timing harness now measures fact reads and removes the old unused browser definition map allocation before the timed region. The same harness ran on both versions.
+
+| Metric | Before runs | After runs | Median before → after |
+| --- | --- | --- | --- |
+| Cold lookup (ms) | 1813, 1763, 1752 | 585, 583, 598 | 1763 → 585 |
+| Time in fact reads (ms) | 1168, 1117, 1127 | 156, 148, 149 | 1127 → 149 |
+| Node RSS before lookup (MiB) | 248, 233, 233 | 247, 232, 231 | 233 → 232 |
+| Sampled peak RSS (MiB) | 338, 323, 325 | 279, 267, 265 | 325 → 267 |
+| Peak growth per process (MiB) | 90, 90, 92 | 32, 35, 34 | 90 → 34 |
+| Growth after forced GC (MiB) | 75, 75, 77 | 28, 31, 29 | 75 → 29 |
+
+Peak sampling every 10 ms can miss brief allocations. Fact time includes loading, parsing, extraction and caching. The result digest matched across all six runs. All 26 reviewed lines remained present with 23 Probable and three Textual hits. Eight function targets and four local bindings stayed correct. The updated reader reused an existing pre-change result with zero fact extraction.
+
+Run `node --expose-gc --import tsx scripts/resolution.ts ../yllama.cpp .benchmarks/new-empty-directory --compare` after warming the repository index. Use a different empty directory for every cold run. The optional comparison follows timing and bypasses caches. Complete results matched the unpruned traversal for llama_model_load_from_file (26), llama_model_load_from_splits (1), llama_memory_clear (33), llama_model_get_vocab (99) and model_params (2). Equality checks cover order, locations, confidence and skipped/truncated state. These checks establish parity for the sample only.

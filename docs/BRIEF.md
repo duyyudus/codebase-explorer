@@ -161,3 +161,7 @@ Click an identifier to inspect binding evidence. Find references compares identi
 ### 6.5.6 Persist navigation facts and validate resolution on yllama.cpp
 
 File metadata survives restarts and unchanged-file refreshes. Reference results are cached by source position and repository state.
+
+### Cold reference lookup
+
+Native reference searches skip unrelated syntax branches and preserve full receiver lookup. On yllama.cpp the measured cold search median fell from 1,763 to 585 ms and peak RSS growth from 90 to 34 MiB.

@@ -79,3 +79,26 @@ test("cache survives restart, reuses unchanged facts, and refreshes edited bindi
 		await rm(dir, { recursive: true, force: true });
 	}
 });
+test("focused reads never populate the complete file cache", async () => {
+	const root = await mkdtemp(join(tmpdir(), "focused-"));
+	const cache = navigationCache(root, false);
+	try {
+		const path = "calls.cpp";
+		await writeFile(
+			join(root, path),
+			"void charge(){} void submit(){ charge(); }",
+		);
+		const repo = await indexRepository(root);
+		const read = vi.fn(reader(root, repo));
+		const wrapped = cache.wrap(repo, read);
+		const partial = await wrapped(path, undefined, "charge");
+		expect(partial?.items.map((o) => o.name)).toEqual(["charge", "charge"]);
+		const full = await wrapped(path);
+		expect(full?.items.map((o) => o.name)).toContain("submit");
+		expect(await wrapped(path, undefined, "submit")).toEqual(full);
+		expect(read).toHaveBeenCalledTimes(2);
+	} finally {
+		cache.close();
+		await rm(root, { recursive: true, force: true });
+	}
+});

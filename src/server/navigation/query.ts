@@ -9,16 +9,22 @@ import { candidate, local } from "./resolve";
 export type ReadFacts = (
 	path: string,
 	text?: string,
+	focus?: string,
 ) => Promise<Facts | undefined>;
 export function reader(root: string, repo: Snapshot, max?: number): ReadFacts {
-	return async (path, text) => {
+	return async (path, text, focus) => {
 		const source =
 			text ??
 			(await sourceAt(root, repo, path, repo.analysis[path]?.sourceHash, max))
 				.source;
 		if (source === undefined) return;
 		try {
-			return await extractFacts(path, source, repo.analysis[path]?.recovery);
+			return await extractFacts(
+				path,
+				source,
+				repo.analysis[path]?.recovery,
+				focus,
+			);
 		} catch {
 			return;
 		}

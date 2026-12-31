@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { isAbsolute, join, relative, sep } from "node:path";
@@ -28,6 +29,23 @@ function disk(root: string, dir: string) {
 	} catch {
 		db?.close();
 	}
+}
+
+function fingerprint(repo: Snapshot) {
+	// Stream the same JSON as the v3 cache fingerprint, without holding
+	// every serialized definition and its UTF-8 encoding simultaneously.
+	const hash = createHash("sha256").update("[3,[");
+	let separator = "";
+	for (const [file, a] of Object.entries(repo.analysis)) {
+		hash.update(
+			separator +
+				JSON.stringify([file, a.sourceHash, a.recovery, a.definitions]),
+		);
+		separator = ",";
+	}
+	hash.update("],");
+	hash.update(JSON.stringify(repo.sites));
+	return hash.update("]").digest("hex");
 }
 
 export function navigationCache(
@@ -86,13 +104,14 @@ export function navigationCache(
 	let revision = "";
 	return {
 		wrap(repo: Snapshot, read: ReadFacts): ReadFacts {
-			return async (path, text) => {
+			return async (path, text, focus) => {
 				const hash = repo.analysis[path]?.sourceHash;
 				if (!hash) return;
 				const key = `facts/${path}`,
 					version = `3/${hash}/${repo.analysis[path].recovery?.join()}`;
 				const hit = get<Facts>(key, version);
 				if (hit) return hit;
+				if (focus) return read(path, text, focus);
 				const data = await read(path, text);
 				if (data) put(key, version, data);
 				return data;
@@ -106,18 +125,7 @@ export function navigationCache(
 		) {
 			if (previous?.deref() !== repo) {
 				previous = new WeakRef(repo);
-				revision = digest(
-					JSON.stringify([
-						3,
-						Object.entries(repo.analysis).map(([p, a]) => [
-							p,
-							a.sourceHash,
-							a.recovery,
-							a.definitions,
-						]),
-						repo.sites,
-					]),
-				);
+				revision = fingerprint(repo);
 			}
 			const version = revision;
 			const key = `refs/${JSON.stringify(params)}`;

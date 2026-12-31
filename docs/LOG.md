@@ -282,3 +282,9 @@ Storefront jump and fallback browser tests passed. First uncached syntax-based r
 ## 6.5.6 Persist navigation facts and validate resolution on yllama.cpp
 
 The fork revealed a C header recovery mismatch. Matching indexer grammar selection gave eight unique probable implementation targets and four resolved local bindings. All 26 expected reference lines matched. Cold lookup time and memory increased, with repeat browser lookup down to 92 ms. See BENCHMARK.md. Lint, build, 63 unit tests and 21 browser tests passed.
+
+## Cold reference lookup
+
+Profiling isolated metadata extraction as the largest cost. Focused traversal reduced a trial to 755 ms. Overlapping reads and streaming the snapshot fingerprint reduced the three-run median to 585 ms. Verified the pre-change SQLite result still loads, compared five queries to full traversal and checked the fork's known call sites. See BENCHMARK.md.
+
+The cache regression now exercises a native file with two functions and verifies that a focused read cannot hide the other function from a later full read. Cancelled searches stop scheduling file reads.
