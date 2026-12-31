@@ -143,13 +143,21 @@ test("package folds keep unrelated cards pinned and search reveals later columns
 					n.getBoundingClientRect().y,
 				]),
 			);
+	const viewport = page.locator(".react-flow__viewport");
+	const transform = await viewport.getAttribute("style");
 	const before = await positions();
 	await fold("Expand a/sub");
 	await expect(page.locator(".row")).toHaveCount(87);
 	const after = await positions();
 	expect(after[0]).toEqual(before[0]);
-	expect(after[1][0]).toBeGreaterThan(before[1][0]);
-	expect(after[1][1]).toBe(before[1][1]);
+	const shift = after[1][0] - before[1][0];
+	expect(shift).toBeGreaterThan(0);
+	for (const [i, [x, y]] of before.entries()) {
+		if (x <= before[0][0]) continue;
+		expect(after[i][0] - x).toBeCloseTo(shift, 2);
+		expect(after[i][1]).toBe(y);
+	}
+	expect(await viewport.getAttribute("style")).toBe(transform);
 	await fold("Collapse a/sub");
 	await expect.poll(positions).toEqual(before);
 	await page.keyboard.press("Control+k");
@@ -221,4 +229,153 @@ test("package hues survive changed root order and focus", async ({ page }) => {
 	await page.getByText("Storefront demo", { exact: true }).click();
 	await expect(page.locator(".card")).toHaveCount(4);
 	expect(await tone("src")).toBe(original);
+});
+
+test("common keeps its header in place above a wide lower neighbor", async ({
+	page,
+}) => {
+	const files = [
+		"a.py",
+		...Array.from({ length: 50 }, (_, i) => `common/file${i}.py`),
+		...Array.from({ length: 10 }, (_, i) => `d${i}.py`),
+		...Array.from({ length: 50 }, (_, i) => `wide/file${i}.py`),
+	];
+	await page.setViewportSize({ width: 1600, height: 900 });
+	await page.route("**/api/index", (r) =>
+		r.fulfill({
+			json: { name: "wide", files, analysis: {}, issues: [], sites: [] },
+		}),
+	);
+	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	const fold = (name: string) =>
+		page.getByRole("button", { name, exact: true }).click();
+	await fold("Expand wide");
+	const viewport = page.locator(".react-flow__viewport");
+	const transform = await viewport.getAttribute("style");
+	const stationary = page.getByRole("button", { name: "a.py", exact: true });
+	const original = await stationary.boundingBox();
+	const header = page.getByRole("button", {
+		name: /^(Expand|Collapse) common$/,
+	});
+	const position = () =>
+		header.evaluate((button) => {
+			const { x, y } = button.getBoundingClientRect();
+			return [Math.round(x), Math.round(y)];
+		});
+	const before = await position();
+	await fold("Expand common");
+	await expect(header).toHaveAttribute("aria-expanded", "true");
+	await expect.poll(position).toEqual(before);
+	expect(await viewport.getAttribute("style")).toBe(transform);
+	expect(await stationary.boundingBox()).toEqual(original);
+	await fold("Collapse common");
+	await expect(header).toHaveAttribute("aria-expanded", "false");
+	await expect.poll(position).toEqual(before);
+	expect(await viewport.getAttribute("style")).toBe(transform);
+});
+
+test("app shifts the complete stack below it without changing the viewport", async ({
+	page,
+}) => {
+	const files = [
+		"app/CMakeLists.txt",
+		"app/download.cpp",
+		"app/llama.cpp",
+		...Array.from({ length: 29 }, (_, i) => `file${i}`),
+	];
+	await page.setViewportSize({ width: 1600, height: 900 });
+	await page.route("**/api/index", (route) =>
+		route.fulfill({
+			json: { name: "stack", files, analysis: {}, issues: [], sites: [] },
+		}),
+	);
+	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	const expand = page.getByRole("button", { name: "Expand app", exact: true });
+	await expect(expand).toBeVisible();
+	const positions = () =>
+		page.locator(".react-flow__node").evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const { x, y, height } = node.getBoundingClientRect();
+				return { x, y, height };
+			}),
+		);
+	const viewport = page.locator(".react-flow__viewport");
+	const transform = await viewport.getAttribute("style");
+	const before = await positions();
+	await expand.click();
+	await expect(
+		page.getByRole("button", { name: "app/download.cpp", exact: true }),
+	).toBeVisible();
+	const after = await positions();
+	const growth = after[0].height - before[0].height;
+	expect(growth).toBeGreaterThan(0);
+	let count = 0;
+	for (const [i, original] of before.entries()) {
+		const below = original.x === before[0].x && original.y > before[0].y;
+		if (below) count++;
+		expect(after[i].x).toBe(original.x);
+		expect(after[i].y).toBeCloseTo(original.y + (below ? growth : 0), 2);
+	}
+	expect(count).toBeGreaterThan(2);
+	expect(await viewport.getAttribute("style")).toBe(transform);
+	await page.getByRole("button", { name: "Collapse app", exact: true }).click();
+	await expect.poll(positions).toEqual(before);
+});
+
+test("closing packages out of order restores every node and the camera", async ({
+	page,
+}) => {
+	const files = [
+		...Array.from({ length: 50 }, (_, i) => `src/file${i}`),
+		"app/a",
+		"app/b",
+		"app/c",
+		"one",
+		"two",
+		"three",
+		...Array.from({ length: 50 }, (_, i) => `common/file${i}`),
+		...Array.from({ length: 14 }, (_, i) => `other${i}`),
+	];
+	await page.setViewportSize({ width: 1600, height: 900 });
+	await page.route("**/api/index", (route) =>
+		route.fulfill({
+			json: { name: "order", files, analysis: {}, issues: [], sites: [] },
+		}),
+	);
+	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	const nodes = page.locator(".react-flow__node");
+	await expect(nodes).toHaveCount(20);
+	const positions = () =>
+		nodes.evaluateAll((items) =>
+			items.map((item) => [
+				item.getAttribute("data-id"),
+				(item as HTMLElement).style.transform,
+			]),
+		);
+	const viewport = page.locator(".react-flow__viewport");
+	const toggle = async (name: string) => {
+		const button = page.getByRole("button", { name, exact: true });
+		await button.click();
+		await expect(button).toHaveCount(0);
+	};
+	await expect(
+		page.getByRole("button", { name: "Expand src", exact: true }),
+	).toBeVisible();
+	const start = await positions();
+	const camera = await viewport.getAttribute("style");
+	await toggle("Expand common");
+	const commonOnly = await positions();
+	await toggle("Collapse common");
+	await toggle("Expand src");
+	await toggle("Expand common");
+	await toggle("Expand app");
+	await toggle("Collapse src");
+	await toggle("Collapse app");
+	await expect.poll(positions).toEqual(commonOnly);
+	await toggle("Collapse common");
+	await expect.poll(positions).toEqual(start);
+	expect(await viewport.getAttribute("style")).toBe(camera);
 });

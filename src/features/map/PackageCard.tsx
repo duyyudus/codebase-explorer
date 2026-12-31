@@ -53,7 +53,7 @@ function OverviewName({ card }: { card: Card }) {
 function PackageCard({
 	data,
 }: {
-	data: { card: Card; links: ReturnType<typeof project> };
+	data: { cards: Card[]; card: Card; links: ReturnType<typeof project> };
 }) {
 	const { colors, matches, repo, rows, sample } = useRepository();
 	const open = useView((s) => s.open),
@@ -179,7 +179,7 @@ function PackageCard({
 								className="fold"
 								aria-expanded={open.has(p)}
 								aria-label={(open.has(p) ? "Collapse " : "Expand ") + p}
-								onClick={() => toggle(p)}
+								onClick={() => toggle(p, data.cards)}
 							>
 								<ChevronRight size={15} />
 							</button>

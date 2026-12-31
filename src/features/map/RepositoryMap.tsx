@@ -9,6 +9,7 @@ import { useRepository } from "../../state/repository";
 import { fitOptions, useView } from "../../state/view";
 import { Drawer } from "../source/SourceDrawer";
 import { DependencyEdges } from "./DependencyEdges";
+import { placeFold } from "./fold";
 import { anchors, assignments, layout, width } from "./layout";
 import { types } from "./PackageCard";
 export function RepositoryMap({
@@ -19,10 +20,11 @@ export function RepositoryMap({
 	mode: "dark" | "light";
 }) {
 	const { expanded, presets, repo, rows } = useRepository();
-	const { open, basis, sel, source, focus } = useView();
+	const { open, basis, fold, sel, source, focus } = useView();
 	const flow = useReactFlow();
 	const nearby = useMemo(() => neighborhood(allLinks, sel), [allLinks, sel]);
 	const scoped = focus ? nearby : null;
+	const focusPath = scoped ? sel : "";
 	const links = scoped?.links ?? allLinks;
 	const viewport =
 		useStore((s) => s.width) || Math.max(320, window.innerWidth - 288);
@@ -31,16 +33,16 @@ export function RepositoryMap({
 		[rows, basis, viewport],
 	);
 	const cards = useMemo(() => {
-		if (scoped)
-			return layout(
-				rows.filter((r) => scoped.paths.has(r.path)),
-				open,
-				viewport,
-			);
+		const visibleRows = scoped
+			? rows.filter((r) => scoped.paths.has(r.path))
+			: rows;
+		if (fold && fold.focusPath === focusPath)
+			return placeFold(visibleRows, open, fold);
+		if (scoped) return layout(visibleRows, open, viewport);
 		return open === basis
 			? base
 			: layout(rows, open, viewport, assignments(base));
-	}, [rows, base, basis, open, scoped, viewport]);
+	}, [rows, base, basis, open, scoped, viewport, fold, focusPath]);
 	const points = useMemo(() => anchors(cards), [cards]);
 	useLayoutEffect(() => {
 		const pendingReveal = takeReveal();
@@ -57,7 +59,7 @@ export function RepositoryMap({
 				position: { x: card.x, y: card.y },
 				width: card.w,
 				height: card.h,
-				data: { card, links },
+				data: { card, cards, links },
 			})),
 		[cards, links],
 	);

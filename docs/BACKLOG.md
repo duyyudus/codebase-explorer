@@ -9,6 +9,10 @@ MVP progress · 4 phases implemented · human editor comparison pending
 - [x] Index the Python Storefront fixture for the demo and regression tests. Preserve 36 files and 80 import edges, including 51 across packages.
 - [x] Test visible endpoints and counts independently from rendering. Cover no selection, independent expansion, grouped targets, reciprocal imports and clearing selection.
 - [x] Render package cards in stable columns. Test connectors between rows of the same card and across cards after expansion and zoom.
+- [x] Anchor the active package and camera. Preserve column order through expansion and collapse, including the full stack below app.
+- [x] Avoid large gaps when opening cmake after src in a nine-column grid.
+- [x] Shift entire rows to the right when common widens. Preserve spacing and restore the rows on collapse.
+- [x] Restore every card after out-of-order collapses. Compare intermediate layouts with opening only the remaining packages.
 - [x] Toggle folders independently, show lines only on selection and promote hidden selections to their collapsed ancestor.
 - [x] Start at top-level directories and loose files. Label groups by their actual paths.
 - [x] Aggregate imports by visible source and target. Count distinct import sites. Hide internal edges on folder selection.

@@ -3,11 +3,13 @@ export const width = 260;
 export const stride = width + 56;
 export const rowHeight = 40;
 export const headerHeight = 49;
-const gap = 56;
-export type Card = {
-	rows: Row[];
+export const gap = 56;
+export type Position = {
 	x: number;
 	y: number;
+};
+export type Card = Position & {
+	rows: Row[];
 	h: number;
 	w: number;
 	columns: number;
@@ -34,12 +36,7 @@ function dimensions(rows: Row[]) {
 	};
 }
 
-export function layout(
-	rows: Row[],
-	open: Set<string>,
-	viewport = 1024,
-	pinned?: Columns,
-) {
+export function measure(rows: Row[], open: Set<string>) {
 	const groups = new Map<string, Row[]>();
 	for (const row of rows) {
 		if (visible(row.path, open) !== row.path) continue;
@@ -48,7 +45,15 @@ export function layout(
 		group.push(row);
 		groups.set(key, group);
 	}
-	const blocks = Array.from(groups.values(), dimensions);
+	return Array.from(groups.values(), dimensions);
+}
+export function layout(
+	rows: Row[],
+	open: Set<string>,
+	viewport = 1024,
+	pinned?: Columns,
+) {
+	const blocks = measure(rows, open);
 	// Estimate the total footprint, including the gaps around collapsed cards.
 	const area = blocks.reduce(
 		(sum, b) => sum + b.columns * stride * (b.h + gap),
@@ -91,10 +96,11 @@ export function layout(
 
 // Sweep in original column order. Index occupied vertical intervals in bands
 // so a tall map does not require comparing every pair of cards.
-function pushRight(cards: Card[]) {
+export function pushRight(cards: Card[], shift?: (card: Card) => number) {
 	const bands = new Map<number, Card[]>();
 	const step = headerHeight + gap;
 	for (const card of [...cards].sort((a, b) => a.x - b.x)) {
+		card.x += shift?.(card) ?? 0;
 		const bottom = card.y + card.h + gap;
 		for (let i = Math.floor(card.y / step); i < Math.ceil(bottom / step); i++) {
 			const band = bands.get(i) ?? [];

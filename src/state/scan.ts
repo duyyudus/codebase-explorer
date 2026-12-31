@@ -29,6 +29,7 @@ export function install(snapshot: Snapshot) {
 			const sel = paths.has(view.sel) ? view.sel : "";
 			return {
 				...view,
+				fold: null,
 				sel,
 				open,
 				basis: prune(view.basis),

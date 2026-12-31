@@ -288,3 +288,23 @@ The fork revealed a C header recovery mismatch. Matching indexer grammar selecti
 Profiling isolated metadata extraction as the largest cost. Focused traversal reduced a trial to 755 ms. Overlapping reads and streaming the snapshot fingerprint reduced the three-run median to 585 ms. Verified the pre-change SQLite result still loads, compared five queries to full traversal and checked the fork's known call sites. See BENCHMARK.md.
 
 The cache regression now exercises a native file with two functions and verifies that a focused read cannot hide the other function from a later full read. Cancelled searches stop scheduling file reads.
+
+## Package header stability
+
+Reproduced a sideways jump in Edge by expanding a wide package below and to the left of common, then opening common. The old sweep shifted the taller card right. Camera compensation moved unrelated cards on screen, so we removed it. Manual folds now reserve the active package and every unaffected card before finding free positions to the right or below. Edge checks the header, an unrelated card and the viewport transform. Unit tests cover collision clearance, restoration and expanding a previously displaced package.
+
+## Empty space after expanding cmake
+
+A 51-card regression reproduced src moving to y = 2238 after opening src then cmake. Searching only along one axis left tests below the tall src card, which then had to jump past tests. Checking the first free slot in each nearby column and minimizing total travel keeps tests just below the last row and places src at y = 1130 after the three shorter displaced cards.
+
+## Preserve column order below app
+
+Reserving every card outside the new bounds left Makefile and vendor in place while common and example.run moved to the bottom. Manual folds now walk the original stack from top to bottom. Each card follows the preceding card with the normal gap, and wide cards respect every column they span. Only lateral collisions use the nearby opening search. Unit and browser regressions check the full column and its return on collapse.
+
+## Preserve row order beside common
+
+Replaced the individual free-slot search with a shared horizontal shift. Each affected row moves by the difference between the previous and current extra width. The vertical pass uses the active header column so added width cannot send right-hand neighbors down. The common regression covers a two-column shift, an existing gap and collapse. The browser test checks the entire right side during nested expansion and verifies the camera transform.
+
+## Out-of-order package collapse
+
+Opening src, common and app, then closing src left a card one column too far right. Later folds had changed which rows intersected, so subtracting the last displacement could miss a card. Manual folds now share the starting bounds and replay the remaining size changes in their original order. The regression compares every intermediate layout across six opening orders and six closing orders. The browser test compares all node transforms with one package left and again after the final collapse.

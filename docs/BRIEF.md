@@ -165,3 +165,7 @@ File metadata survives restarts and unchanged-file refreshes. Reference results 
 ### Cold reference lookup
 
 Native reference searches skip unrelated syntax branches and preserve full receiver lookup. On yllama.cpp the measured cold search median fell from 1,763 to 585 ms and peak RSS growth from 90 to 34 MiB.
+
+## Package expansion
+
+Manual expansion keeps the package and camera fixed. The stack beneath it moves down in order and moves back up on collapse. When a package grows wider, cards to its right across the affected rows shift together by the added width, preserving their order and spacing. They shift back when it narrows. Packages can close in any order. Returning all packages to their starting sizes restores every original position.

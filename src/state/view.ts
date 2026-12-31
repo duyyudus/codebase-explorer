@@ -1,11 +1,13 @@
 import type { Viewport } from "@xyflow/react";
 import { create } from "zustand";
+import type { Fold } from "../features/map/fold";
 import type { Target } from "../features/search/search-index";
 
 const initialOpen = new Set<string>();
 export const useView = create(() => ({
 	open: initialOpen,
 	basis: initialOpen,
+	fold: null as Fold | null,
 	focus: null as Viewport | null,
 	source: null as Target | null,
 	sel: "",

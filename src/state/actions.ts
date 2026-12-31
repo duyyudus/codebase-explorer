@@ -1,3 +1,5 @@
+import { captureFold } from "../features/map/fold";
+import type { Card } from "../features/map/layout";
 import { ancestors, visible } from "../graph/tree";
 import { set, travel, useHistory } from "./history";
 import { repository } from "./repository";
@@ -34,6 +36,7 @@ export function reveal(file: string, line = 0) {
 	pendingReveal = file;
 	set({
 		open,
+		fold: null,
 		sel: file,
 		highlight: "",
 		panel: true,
@@ -44,15 +47,19 @@ export function reveal(file: string, line = 0) {
 export function change(open: Set<string>, repack = false) {
 	set((s) => ({
 		open,
+		fold: null,
 		basis: repack ? open : s.basis,
 		sel: visible(s.sel, open),
 	}));
 }
-export function toggle(p: string) {
+export function toggle(p: string, cards: Card[]) {
 	const next = new Set(useView.getState().open);
 	if (next.has(p)) next.delete(p);
 	else next.add(p);
-	change(next);
+	const { focus, sel, fold: previous } = useView.getState();
+	const fold = captureFold(cards, p, focus ? sel : "", previous);
+	if (focus) set({ open: next, fold });
+	else set({ open: next, fold, sel: visible(sel, next) });
 }
 export function select(p: string) {
 	if (useView.getState().focus) {
