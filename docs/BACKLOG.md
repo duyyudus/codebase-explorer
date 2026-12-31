@@ -140,6 +140,10 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 - [x] 9.5 Suggest logical components from dependency relationships across folder boundaries.
 - [x] 9.6 Persist semantic results and refresh affected entries incrementally.
 - [x] 9.7 Validate accuracy, latency and memory on real repositories including yllama.cpp.
+- [x] Follow transitive native headers and simple inherited methods. Report unresolved call categories.
+- [x] Infer receiver types, classify calls and compare destinations on yllama.cpp.
+- [x] Profile unknown calls and check new callable, library and macro matches against yllama.cpp.
+- [ ] Evaluate remaining chained receivers, library wrappers and dynamic dispatch on a separate repository with independent labels.
 
 ### 10. Intelligence infrastructure
 

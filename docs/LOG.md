@@ -368,3 +368,23 @@ Single-run timings in milliseconds. Cold index 12,474, semantic extraction and p
 20 selected C++ call sites matched the exact destination and four external calls stayed unlinked. This is a focused regression set used during tuning, not an independent accuracy estimate. Initial 16/20 improved with defaults, parameter and field types and two-hop header visibility. Across the repository 73,084 of 389,181 calls linked. External calls contribute to the denominator. 12,401 crossings, 13,306 interface candidates, 418 candidate groups and 100 manifest targets. Component boundaries have no ground truth yet.
 
 Self-scan reused 179 of 181 files after two edits and identified two literal script targets. Lint, build, 90 unit and 30 Edge tests passed.
+
+### Phase 9 follow-up · Call coverage
+
+On yllama.cpp 5a76ebf81 the same 389,181 call sites produced 102,870 links, up from 73,084. Comparing source file, line and column against destination file and line found zero changed or lost links. New probable links comprise 18,773 transitive header matches and 11,013 inherited methods. The remainder includes 181,982 calls without a same-name body in that language family, 85,631 qualified calls, 14,376 plain calls and 4,322 ambiguous matches. No same-name body does not establish external origin.
+
+The revision-specific validation script checked 32 internal destinations including 12 new examples plus four external calls. This targeted sample does not establish precision across all additional links. Semantic cache version 4 tracks local declarations to guard the fallback against callback shadowing. Cold extraction in a diagnostic run took 26.03 s versus 22.41 s previously. Warm validation took 1.06 s to load units and 0.88 s for graph work, with 438 MiB peak parent RSS. Graph digest 25d67791863b8bebef79016e06290faba096fa730a21f0c17bec7f848f5d6788. Lint, build, 97 unit tests and 30 browser tests passed.
+
+### Phase 9 follow-up · Receiver inference
+
+Compared yllama.cpp 5a76ebf81 before and after on 389,181 calls. All 102,870 baseline links kept their target files, lines, columns and confidence. Added 7,058 probable links across native code (4,164), Python (2,529) and JS/TS (365). Cross-package calls increased from 20,562 to 20,917. The 44 selected positive cases include 12 new receiver cases. Four external negatives stayed unlinked. Also checked individual category assignments. These checks do not establish the precision of all new links.
+
+Internal 117,203 (109,928 linked), external 42,062, macro 39,086 and unknown 190,830. Earlier versions did not report these categories. Cold semantic extraction rose from 26.03 to 30.92 s. Warm validation with 2,846 cache hits took 1.29 s loading and 1.28 s linking and grouping versus 1.06 and 0.88 s previously. Warm peak parent RSS rose from 438 to 449 MiB. Cold peak was 780 MiB. These are individual runs. Cold and warm graph digests matched 031e2064d92f4e14eb1b14bdb9d23ad5dcea978ed8e975d3f37db6fd96a10ff0 using scripts/semantic-validation.ts. Lint, build, 105 unit tests and 30 Edge tests passed.
+
+### Phase 9 follow-up · Unknown call audit
+
+Compared all 389,181 calls on yllama.cpp 5a76ebf81 against the receiver-inference baseline. Of 190,830 unknowns, 129,380 were native, 30,800 Python and 30,650 JS/TS. The largest repeated native patterns included callable tensor-name builders, local tensor lookup lambdas, include-time macros and CPU intrinsics. Other groups included Python built-ins and imported web test functions.
+
+Compared rows by path, line, column and call name. The only transitions were from unknown to external (44,510), macro (5,793), linked internal (10,778) and unlinked internal (141). All 109,928 prior destinations and confidence labels stayed intact. All new links are probable. Remaining unknowns include 90,264 native, 19,263 Python and 20,081 web calls. Dynamic receiver chains, casts parsed as calls, conditional compilation and overloaded methods remain sources of uncertainty.
+
+The expanded scripts/semantic-validation.ts suite passed 51 positive checks, four external negatives and 12 classification checks. Cold and warm graph digest e156156f391d202263a770497c68b11db2d18641a43f3fe235eca574a63f9437. Single-run timings from the previous receiver baseline versus this revision, excluding initial repository indexing, were 32.22 versus 34.24 seconds cold and 2.57 versus 2.60 seconds warm. Cold peak parent RSS 780 versus 797 MiB and warm 449 versus 453 MiB. Lint, build, 109 unit and 30 Edge tests passed. These targeted checks cannot estimate whole-repository precision.

@@ -1,16 +1,16 @@
 import type { Site } from "../../graph/dependencies";
+import type { Snapshot } from "../../index-model";
 import { family } from "../../symbols";
+import { callable } from "./callable";
+import { classify } from "./coverage";
+import type { Edge, Match, Resolution } from "./edges";
+import { evidence } from "./evidence";
 import type { Call, SymbolInfo, Unit } from "./extract";
+import { nativeScopes } from "./native-links";
+import { receivers } from "./receivers";
 
-export type Ref = { path: string; index: number };
-type Match = Ref & { symbol: SymbolInfo };
-export type Edge = {
-	path: string;
-	call: number;
-	confidence: "Resolved" | "Probable" | "Ambiguous" | "Unresolved";
-	reason: string;
-	target?: Ref;
-};
+export type { Edge, Ref } from "./edges";
+
 function key(path: string, name: string) {
 	return `${family(path)}:${name}`;
 }
@@ -37,7 +37,7 @@ function resolve(
 	headers: Set<string>,
 	fields: Map<string, Set<string>>,
 	partial: Set<string>,
-): Omit<Edge, "path" | "call"> {
+): Resolution {
 	const defaults =
 		c.arity === undefined
 			? []
@@ -146,6 +146,7 @@ export function link(
 	units: Unit[],
 	sites: Site[],
 	partial = new Set<string>(),
+	analysis: Snapshot["analysis"] = {},
 ) {
 	const pool = new Map<string, Match[]>(),
 		imports = new Map<string, Set<string>>();
@@ -155,7 +156,7 @@ export function link(
 	}
 	for (const { path, symbols } of units)
 		symbols.forEach((symbol, index) => {
-			if (symbol.kind === "type") return;
+			if (symbol.lambda || symbol.kind === "type") return;
 			const k = key(path, symbol.name);
 			const group = pool.get(k) ?? [];
 			group.push({ path, index, symbol });
@@ -168,10 +169,17 @@ export function link(
 		paths.add(to);
 		locations.set(k, paths);
 	}
+	const native = nativeScopes(units, imports);
 	const edges: Edge[] = [];
 	const byPath = new Map(units.map((u) => [u.path, u]));
-	for (const { path, symbols, calls, bindings } of units) {
+	const context = evidence(byPath, sites, analysis);
+	const operators = pool.get("native:operator()") ?? [];
+	for (const unit of units) {
+		const { path, symbols, calls, bindings } = unit;
+		const scope = family(path) === "native" ? native(path) : undefined;
 		const deps = imports.get(path) ?? new Set<string>();
+		const types = receivers(path, byPath, deps, scope);
+		const identify = context(unit, types);
 		const headers = new Set(deps);
 		if (family(path) === "native")
 			for (const file of deps)
@@ -201,22 +209,48 @@ export function link(
 				}
 			}
 
-			edges.push({
+			const caller = c.caller === null ? undefined : symbols[c.caller];
+			const candidates = pool.get(key(path, callInfo.name)) ?? [];
+			const matches =
+				callInfo === c ? candidates : candidates.filter((m) => m.path !== path);
+			// A typed local overrides a field or parameter with the same spelling.
+			const explicit = c.receiverType;
+			const primary = resolve(
 				path,
-				call,
-				...resolve(
-					path,
-					callInfo,
-					c.caller === null ? undefined : symbols[c.caller],
-					(pool.get(key(path, callInfo.name)) ?? []).filter(
-						(m) => callInfo === c || m.path !== path,
-					),
-					visible,
-					headers,
-					fields,
-					partial,
-				),
-			});
+				callInfo,
+				caller,
+				explicit ? matches.filter((m) => m.symbol.owner === explicit) : matches,
+				visible,
+				headers,
+				fields,
+				partial,
+			);
+			const extra =
+				primary.confidence === "Unresolved"
+					? scope?.fallback(c, caller, matches)
+					: undefined;
+			const owner = c.receiver ? types.infer(c, caller) : undefined;
+			const inferred =
+				owner && !extra && primary.confidence === "Unresolved"
+					? types.lookup(c, owner, matches)
+					: undefined;
+			const original = inferred ?? extra ?? primary;
+			const existing = classify(path, c, original, owner, types, matches);
+			const hint =
+				existing === "unknown" &&
+				!matches.some((m) => types.visible.has(m.path))
+					? identify(c)
+					: undefined;
+			const added =
+				scope &&
+				!hint &&
+				existing === "unknown" &&
+				original.confidence === "Unresolved"
+					? callable(path, c, caller, symbols, types, operators)
+					: undefined;
+			const result = added ?? original;
+			const category = added ? "internal" : (hint ?? existing);
+			edges.push({ path, call, ...result, category });
 		}
 	}
 	return edges;

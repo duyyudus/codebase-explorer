@@ -8,7 +8,113 @@ const simple = "examples/simple/simple.cpp",
 	server = "tools/server/server-context.cpp",
 	context = "src/llama-context.cpp",
 	backend = "ggml/src/ggml-backend.cpp";
-const cases: [string, number, string, string, number][] = [
+const model = "src/models/llama.cpp",
+	graph = "src/llama-graph.cpp",
+	ggml = "ggml/src/ggml.c";
+const cases: [string, number, string, string, number, string?][] = [
+	[model, 37, "tn", "src/llama-arch.h", 1033, "operator()"],
+	["src/models/dflash.cpp", 104, "tn", "src/llama-arch.h", 1037, "operator()"],
+	[
+		"tools/mtmd/mtmd-model.cpp",
+		1586,
+		"get_tensor",
+		"tools/mtmd/mtmd-model.cpp",
+		1557,
+	],
+	["common/arg.cpp", 1027, "print_options", "common/arg.cpp", 998],
+	[
+		"ggml/src/ggml-openvino/utils.cpp",
+		277,
+		"append",
+		"ggml/src/ggml-openvino/utils.cpp",
+		257,
+	],
+	[
+		"tests/test-backend-sampler.cpp",
+		1999,
+		"make_batch",
+		"tests/test-backend-sampler.cpp",
+		1891,
+	],
+	[
+		"common/chat-auto-parser-generator.cpp",
+		136,
+		"literal",
+		"common/peg-parser.h",
+		442,
+	],
+	[
+		"ui/lib/voice/src/session.ts",
+		113,
+		"connect",
+		"ui/lib/voice/src/realtime.ts",
+		185,
+	],
+	[
+		"ui/apps/chat/tests/unit/conversation-import.test.ts",
+		72,
+		"parseImportFile",
+		"ui/apps/chat/src/lib/services/conversation-transfer.service.ts",
+		170,
+	],
+	[
+		"ui/apps/chat/demo/fixtures/traces.ts",
+		269,
+		"user",
+		"ui/apps/chat/demo/fixtures/traces.ts",
+		91,
+	],
+	["conversion/llama.py", 17, "register", "conversion/base.py", 1881],
+	["conversion/llama.py", 32, "example", "conversion/base.py", 1892],
+	["conversion/llama.py", 38, "__init__", "conversion/base.py", 1918],
+	[
+		"conversion/llama.py",
+		166,
+		"set_gguf_parameters",
+		"conversion/base.py",
+		2012,
+	],
+	["conversion/llama.py", 252, "format_tensor_name", "conversion/base.py", 898],
+	["conversion/llama.py", 304, "modify_tensors", "conversion/base.py", 1173],
+	[model, 10, "n_layer", "src/llama-hparams.cpp", 362],
+	["tests/test-batch-alloc.cpp", 178, "assert_equal", "tests/testing.h", 241],
+	[
+		"ggml/src/ggml-opencl/ops/rms_norm.cpp",
+		303,
+		"enqueue_ndrange_kernel",
+		"ggml/src/ggml-opencl/cl-common.h",
+		1000,
+	],
+	[model, 37, "create_tensor", "src/llama-model.cpp", 4305],
+	[model, 132, "build_norm", graph, 2026],
+	[model, 135, "cb", graph, 1814],
+	[model, 166, "ggml_add", ggml, 2121],
+	[model, 224, "build_lora_mm", graph, 1908],
+	["src/models/qwen2.cpp", 98, "ggml_get_rows", ggml, 4075],
+	[
+		"ggml/src/ggml-cuda/mmq-vec-dot.cuh",
+		535,
+		"ggml_cuda_mmq_get_sram_stride",
+		"ggml/src/ggml-cuda/mmq.cuh",
+		376,
+	],
+	[
+		"ggml/src/ggml-hexagon/htp/flash-attn-ops.c",
+		1072,
+		"dma_queue_pop",
+		"ggml/src/ggml-hexagon/htp/dma-queue.h",
+		365,
+	],
+	["ggml/src/ggml-sycl/softmax.cpp", 414, "ggml_nrows", ggml, 1313],
+	[
+		"ggml/src/ggml-webgpu/ggml-webgpu.cpp",
+		2324,
+		"ggml_get_op_params_f32",
+		"ggml/src/ggml-impl.h",
+		191,
+	],
+	["tools/mtmd/models/lfm3vl.cpp", 100, "ggml_reshape_3d", ggml, 3868],
+	["common/chat-peg-parser.cpp", 514, "literal", "common/peg-parser.h", 442],
 	[simple, 98, "llama_model_load_from_file", "src/llama.cpp", 460],
 	[simple, 105, "llama_model_get_vocab", "src/llama-model.cpp", 3809],
 	[simple, 113, "llama_tokenize", "src/llama-vocab.cpp", 4834],
@@ -40,7 +146,7 @@ const peakMiB = Math.round(process.resourceUsage().maxRSS / 1024);
 const byPath = new Map(g.units.map((u) => [u.path, u]));
 let correct = 0,
 	wrong = 0;
-for (const [path, line, name, to, at] of cases) {
+for (const [path, line, name, to, at, expectedName = name] of cases) {
 	const calls = byPath.get(path)?.calls;
 	const edge = g.edges.find(
 		(e) =>
@@ -50,7 +156,8 @@ for (const [path, line, name, to, at] of cases) {
 	);
 	const t = edge?.target;
 	const dest = t && byPath.get(t.path)?.symbols[t.index];
-	if (t?.path === to && dest?.line === at && dest.name === name) correct++;
+	if (t?.path === to && dest?.line === at && dest.name === expectedName)
+		correct++;
 	else {
 		if (t) wrong++;
 		console.log({
@@ -77,6 +184,36 @@ for (const [line, name] of external) {
 	);
 	if (!edge || edge.target) throw Error(`External call regression ${name}`);
 }
+const classifications = [
+	["ggml/src/ggml-cuda/mmq-config-ampere.cuh", 2, "CASE", "macro"],
+	["ggml/src/ggml-cpu/arch/arm/quants.c", 148, "UNUSED", "macro"],
+	["ggml/src/ggml-cpu/arch/x86/quants.c", 452, "_mm256_add_epi32", "external"],
+	["ggml/src/ggml-hexagon/htp/argsort-ops.c", 976, "Q6_V_lo_W", "external"],
+	["ggml/src/ggml-opencl/ops/abs.cpp", 18, "clCreateKernel", "external"],
+	["conversion/__init__.py", 489, "len", "external"],
+	[
+		"ui/apps/chat/src/lib/services/parameter-sync.service.spec.ts",
+		64,
+		"expect",
+		"external",
+	],
+	["src/models/qwen2.cpp", 56, "GGML_ASSERT", "macro"],
+	["ggml/src/ggml-opencl/ops/rms_norm.cpp", 19, "CL_CHECK", "macro"],
+	[simple, 209, "printf", "external"],
+	[model, 5, "get_key", "internal"],
+	["tools/server/tests/unit/test_completion.py", 27, "make_request", "unknown"],
+] as const;
+for (const [path, line, name, category] of classifications) {
+	const calls = byPath.get(path)?.calls;
+	const edge = g.edges.find(
+		(e) =>
+			e.path === path &&
+			calls?.[e.call].line === line &&
+			calls[e.call].name === name,
+	);
+	if (edge?.category !== category || edge.target)
+		throw Error(`Unexpected classification for ${name}: ${edge?.category}`);
+}
 const hash = createHash("sha256");
 for (const group of Object.values(g))
 	for (const x of Array.isArray(group) ? group : [group])
@@ -91,11 +228,15 @@ console.log({
 	wrong,
 	expected: cases.length,
 	external: external.length,
+	classifications: classifications.length,
+	callCoverage: g.callCoverage,
 	counts: Object.fromEntries(
-		Object.entries(g).map(([key, v]) => [
-			key,
-			Array.isArray(v) ? v.length : g.build.targets.length,
-		]),
+		Object.entries(g)
+			.filter(([k]) => k !== "callCoverage")
+			.map(([key, v]) => [
+				key,
+				Array.isArray(v) ? v.length : g.build.targets.length,
+			]),
 	),
 	linked: g.edges.filter((e) => e.target).length,
 });

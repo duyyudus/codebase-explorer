@@ -194,4 +194,4 @@ Continuation headers show the column number and the first row’s parent folder.
 
 Run `pnpm semantics <root>` for an on-demand summary or `pnpm --silent semantics <root> --json` for the full graph. The CLI identifies launch points, build targets, scoped signatures, possible calls, interface evidence, package crossings and candidate components. It reuses unchanged file analysis on later runs. The map is unchanged. Architecture and Flow remain future views.
 
-On yllama.cpp 5a76ebf81, 20 selected calls reached the expected definitions and four external calls stayed unlinked. Repository-wide linking covered 18.8% of detected calls. Unresolved calls and inferred component boundaries need review.
+On yllama.cpp 5a76ebf81, 51 selected calls reached the expected definitions and four external calls stayed unlinked. Local lambdas, callable fields and nested receiver inference raised overall linking from 28.25% to 31.02%. Unknowns fell from 190,830 to 129,608. Both the CLI and JSON report internal, external, macro and unknown calls. The 94.21% internal link rate excludes unknowns and cannot estimate repository-wide accuracy.

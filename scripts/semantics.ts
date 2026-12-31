@@ -21,6 +21,7 @@ else
 		entries: units.filter((u) => u.entries.length).length,
 		symbols: units.reduce((s, u) => s + u.symbols.length, 0),
 		calls: edges.length,
+		callCoverage: graph.callCoverage,
 		linked: edges.filter((e) => e.target).length,
 		interfaces: api.length,
 		crossings: crossings.length,

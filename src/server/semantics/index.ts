@@ -3,6 +3,7 @@ import type { Snapshot } from "../../index-model";
 import { sourceAt } from "../indexing/source";
 import { cache } from "./cache";
 import { components } from "./components";
+import { callCoverage } from "./coverage";
 import { extract, type Unit } from "./extract";
 import { interfaces } from "./interfaces";
 import { link } from "./link";
@@ -29,7 +30,7 @@ export async function semantics(
 				continue;
 			}
 			if (errors.length) partial.add(path);
-			const version = JSON.stringify([3, sourceHash, recovery]);
+			const version = JSON.stringify([9, sourceHash, recovery]);
 			const hit = db?.get(path, version);
 			if (hit) {
 				units.push(hit);
@@ -54,13 +55,14 @@ export async function semantics(
 	}
 	const build = await manifests(root, repo.files);
 	const ready = performance.now();
-	const edges = link(units, repo.sites, partial);
+	const edges = link(units, repo.sites, partial, repo.analysis);
 	const result = {
 		units,
 		skipped,
 		partial: [...partial],
 		build,
 		edges,
+		callCoverage: callCoverage(units, edges),
 		...interfaces(units, edges),
 		components: components(repo.sites, edges),
 	};
