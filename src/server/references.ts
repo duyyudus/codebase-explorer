@@ -31,6 +31,7 @@ export async function references(
 				(p) => family(p) === family(path) && repo.analysis[p].sourceHash,
 			);
 	const limit = 500;
+	let remaining = 48;
 	for (let i = 0; i < files.length; i += 8) {
 		if (stop()) break;
 		const batch = await Promise.all(
@@ -52,7 +53,12 @@ export async function references(
 				continue;
 			}
 			if (!source.includes(canonical)) continue;
-			const f = file === path ? origin : await read(file, source);
+			const f =
+				file === path
+					? origin
+					: targets.size && remaining-- > 0
+						? await read(file, source)
+						: undefined;
 			if (f && targets.size) {
 				const aliases = new Set(
 					f.aliases.filter((a) => a.original === canonical).map((a) => a.name),

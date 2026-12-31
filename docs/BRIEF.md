@@ -157,3 +157,7 @@ Declared types, constructor assignments and argument counts refine method candid
 ### 6.5.5 Navigate exact source positions with confidence labels
 
 Click an identifier to inspect binding evidence. Find references compares identities and sorts matching lines by confidence.
+
+### 6.5.6 Persist navigation facts and validate resolution on yllama.cpp
+
+File metadata survives restarts and unchanged-file refreshes. Reference results are cached by source position and repository state.

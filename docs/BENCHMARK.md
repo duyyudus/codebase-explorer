@@ -307,3 +307,27 @@ The header always opened first. Its first visible times ranged from 60–83 ms b
 Growth is relative to each run immediately before the first header open. Final measurements keep the last drawer open. Node hosts Fastify and the Playwright driver. Its RSS includes native parser allocations and allocator reserves, sampled every 10 ms during opens and closes. Brief peaks can be missed. Browser heap excludes renderer native allocations and other Edge processes.
 
 Run with BROWSER_CHANNEL set to msedge after pnpm build. Use `node --expose-gc --import tsx scripts/source-open.ts ../yllama.cpp --tree`. For the earlier build copy the benchmark script into that checkout and omit --tree. Each timing pair reports first visible and completed highlighting. The full and refreshed index digests matched the Phase 6 baseline with 2,846 cache hits each.
+
+## Phase 6.5 symbol resolution
+
+Windows, yllama.cpp 5a76ebf81, baseline 644f62c. The scripts use the local fork without editing it. The cached full index and refresh matched the previous snapshot digest with 2,846 cache hits each. Single before/after observations were 1,504 / 1,580 ms for startup and 946 / 954 ms for refresh. These small differences do not establish an indexing trend.
+
+### Accuracy checks
+
+The resolution script checks eight calls in examples/simple/simple.cpp against hand-selected implementation files and lines for seven distinct functions. The old name lookup included the correct implementation and a header declaration in all eight cases. The resolver returned the expected implementation alone in 8/8 cases, all labeled Probable. The first run left three ambiguous. Reusing the indexer's C header grammar and normalization fixed those cases. This is a regression set used during development, not a held-out accuracy estimate.
+
+Four local uses of model_params, model, n_prompt and ctx resolved to their declarations at lines 95, 98, 109 and 128. The previous definition list did not index these locals. For llama_model_load_from_file, the manifest checks the 26 reviewed native call lines, excluding the declaration and implementation. Both versions returned all 26 with zero extra lines. Of the new hits, 23 were Probable and three Textual. This sample does not establish better reference recall across the whole repository.
+
+### Lookup cost
+
+Run `node --expose-gc --import tsx scripts/resolution.ts ../yllama.cpp .benchmarks/phase65-final` with an empty navigation cache directory, then repeat with the same directory for a restart. The script also checks expected locations and requires the indicated fork revision. Timings exclude repository indexing. The original server lookup ran in 527, 523 and 544 ms. The final empty-cache lookup took 1,895 ms, followed by two in-memory hits at about 0.01 ms. A new process read the cached answer in 26 ms including snapshot fingerprinting. The navigation database occupied 5.6 MiB after the accuracy suite.
+
+| Node process RSS in MiB | Initial | Sampled peak | After forced GC |
+| --- | ---: | ---: | ---: |
+| Previous lookup | 249 | 271 | 264 |
+| New lookup with empty cache | 249 | 339 | 327 |
+| New process with disk cache | 250 | 250 | 249 |
+
+RSS covers the server-side benchmark process including the original candidate lookup. The 10 ms sampler can miss transient allocations. Native allocator reserves can remain after GC. Measurements cover the three searches before the additional accuracy cases.
+
+Production Edge check using scripts/navigation.ts with three fresh pages against one running server. Definition choices took 215, 45 and 45 ms. Reference searches took 1,861, 92 and 92 ms. Opening examples/simple/simple.cpp line 98 took 32, 33 and 29 ms. Each run returned to src/llama.cpp line 460. These include browser interaction and rendering and should be compared separately from server-only times.

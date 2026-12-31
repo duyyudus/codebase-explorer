@@ -103,7 +103,7 @@ Exit when the user test works using either keyboard or pointer.
 - [x] 6.5.3 Follow imports, aliases and qualified names.
 - [x] 6.5.4 Filter receivers and overloads.
 - [x] 6.5.5 Show confidence in definition and reference navigation.
-- [ ] 6.5.6 Cache metadata, invalidate stale results and validate against yllama.cpp.
+- [x] 6.5.6 Cache metadata, invalidate stale results and validate against yllama.cpp.
 
 ### 7. Architecture exploration
 

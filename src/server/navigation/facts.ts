@@ -1,6 +1,7 @@
 import { setImmediate } from "node:timers/promises";
 import { parseAsync, type SgNode } from "@ast-grep/napi";
 import { family } from "../../symbols";
+import { normalize } from "../analyzers/recovery";
 import { grammar } from "../analyzers/syntax";
 import { arity, typeHint } from "./hints";
 
@@ -43,10 +44,16 @@ function declarator(node: SgNode) {
 export async function extractFacts(
 	path: string,
 	text: string,
+	recovery: string[] = [],
 ): Promise<Facts | undefined> {
-	const lang = grammar(path);
+	const lang = recovery.some((r) => r.startsWith("C header grammar"))
+		? "c"
+		: grammar(path);
 	if (!lang || text.length > 1024 * 1024) return;
-	const root = (await parseAsync(lang, text)).root();
+	const input = recovery.some((r) => r.includes("normalization"))
+		? normalize(text, /\.cuh?$/i.test(path), new Set())
+		: text;
+	const root = (await parseAsync(lang, input)).root();
 	const aliases: Alias[] = [];
 	const parents = [-1],
 		items: Occurrence[] = [];

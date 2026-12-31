@@ -18,7 +18,7 @@ export function reader(root: string, repo: Snapshot, max?: number): ReadFacts {
 				.source;
 		if (source === undefined) return;
 		try {
-			return await extractFacts(path, source);
+			return await extractFacts(path, source, repo.analysis[path]?.recovery);
 		} catch {
 			return;
 		}
@@ -64,7 +64,8 @@ export async function query(
 	const pool: Candidate[] = [];
 	const own = origin && o && !o.qualifier ? local(origin, o) : undefined;
 	const scoped =
-		!!own?.matches.length && own.matches.every((d) => d.kind === "local");
+		!!own?.matches.length &&
+		own.matches.every((d) => d.kind === "local" && d.owner);
 	if (alias)
 		for (const s of repo.sites)
 			if (

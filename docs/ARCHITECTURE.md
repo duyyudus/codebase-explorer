@@ -65,3 +65,11 @@ The browser caches token coordinates by path and content hash, evicting least re
 The server navigation modules extract file-local facts from Tree-sitter on demand. Occurrences carry one-based UTF-16 locations, role and a lexical scope linked to its parent. Declaration identities combine path, owner, name, role and exact location. Facts stay outside the browser snapshot and dependency index.
 
 The drawer sends an exact name, path, content hash, line and column through the workspace API. Candidate lookup uses the snapshot to shortlist declaration files, then combines lexical bindings, indexed imports, owners, receiver types and argument counts. The reference query compares declaration identities for uses, groups by line and reports confidence. Textual candidates remain visible when parsing is unavailable. Structural resolution is heuristic and does not perform compiler type checking.
+
+### Navigation cache and limits
+
+Navigation reuses the indexer's C header recovery mode and built-in normalization. It parses candidate files lazily to keep the index snapshot and startup path stable. The navigation SQLite file shares the index cache directory and repository key. Entries are checksummed, subject to a size limit and capped at 256 on disk and 24 in memory. Demo sessions use memory only. Failures fall back to computation. The source drawer always checks the current content hash before displaying a file.
+
+Facts depend on the file hash, recovery mode and schema version. Reference results depend on the exact clicked location and a digest of indexed paths, hashes, recovery choices, definitions and dependency sites. Any such change invalidates resolved lists conservatively across the repository. Unchanged files retain their individual facts. Cancelled or incomplete searches with skipped files are excluded from result caching.
+
+Files above 1,048,576 UTF-16 units or 300,000 visited nodes skip detailed extraction. Queries spanning over 24 candidate files can use the existing declaration index. Reference searches inspect up to 48 other matching files structurally, then use labeled textual matches. The existing limit of 500 distinct reference lines remains. Macros, re-exports, complex templates, destructuring, dynamically dispatched methods and equal-arity overloads can yield uncertain or missing targets.

@@ -77,3 +77,18 @@ test.each([
 	expect(r.matches.map((d) => d.owner)).toEqual(["Model"]);
 	expect(r.confidence).toBe("Probable");
 });
+test("do not guess between equal-arity overloads or invent a missing binding", async () => {
+	const f = await extractFacts(
+		"api.cpp",
+		"void send(int x){} void send(float x){} void test(){send(1); unknown();}",
+	);
+	if (!f) throw Error();
+	const pool = f.items
+		.filter((d) => d.role === "function")
+		.map((d) => candidate(f.path, d));
+	const calls = f.items.filter((d) => d.role === "call");
+	expect(calls.map((o) => link(f, o, pool, []).confidence)).toEqual([
+		"Ambiguous",
+		"Unresolved",
+	]);
+});

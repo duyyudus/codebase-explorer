@@ -140,8 +140,7 @@ export function sqliteCache(directory: string): OpenCache {
 	};
 }
 
-export function localCache() {
-	if (process.env.EXPLORER_CACHE === "off") return memoryCache;
+export function cacheDirectory() {
 	const base =
 		process.platform === "win32"
 			? process.env.LOCALAPPDATA
@@ -149,5 +148,10 @@ export function localCache() {
 	const directory =
 		process.env.EXPLORER_CACHE_DIR ||
 		join(base || join(homedir(), ".cache"), "codebase-explorer");
-	return sqliteCache(resolve(directory));
+	return resolve(directory);
+}
+export function localCache() {
+	return process.env.EXPLORER_CACHE === "off"
+		? memoryCache
+		: sqliteCache(cacheDirectory());
 }

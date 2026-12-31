@@ -278,3 +278,7 @@ Three language fixtures select Model.load over Config.load. Type hints and arity
 ## 6.5.5 Navigate exact source positions with confidence labels
 
 Storefront jump and fallback browser tests passed. First uncached syntax-based reference measurement found the same 26 fork lines, with a 1933 ms median versus 527 ms lexical. This motivates caching in 6.5.6.
+
+## 6.5.6 Persist navigation facts and validate resolution on yllama.cpp
+
+The fork revealed a C header recovery mismatch. Matching indexer grammar selection gave eight unique probable implementation targets and four resolved local bindings. All 26 expected reference lines matched. Cold lookup time and memory increased, with repeat browser lookup down to 92 ms. See BENCHMARK.md. Lint, build, 63 unit tests and 21 browser tests passed.

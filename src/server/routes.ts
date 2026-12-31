@@ -9,6 +9,7 @@ import { localCache } from "./cache/sqlite";
 import { directory, folders } from "./folders";
 import { indexRepository, sourceAt } from "./indexer";
 import type { IndexOptions } from "./indexing/context";
+import { navigationCache } from "./navigation/cache";
 import { query, reader } from "./navigation/query";
 import { references as findReferences } from "./references";
 import { watchProject } from "./watch";
@@ -127,6 +128,7 @@ function workspace(
 	demo: boolean,
 ) {
 	const openCache = demo ? undefined : (options.openCache ?? localCache());
+	const navigation = navigationCache(root, !demo && !options.openCache);
 	const monitor = demo ? undefined : watchProject(root, options);
 	let published: number | null = null;
 	let scanning: number | null = null;
@@ -215,22 +217,25 @@ function workspace(
 		if (!Object.values(point).every((n) => Number.isSafeInteger(n) && n > 0))
 			return res.code(400).send();
 		const stop = () => res.raw.destroyed || repo !== cached;
-		const read = reader(root, repo, options.maxMiB);
+		const fresh = () => !monitor || published === monitor.current();
+		const raw = reader(root, repo, options.maxMiB);
+		const read = fresh() ? navigation.wrap(repo, raw) : raw;
 		if (definition) {
 			const { resolution } = await query(repo, path, name, point, read, stop);
 			if (stop()) return res.code(409).send();
 			return resolution;
 		}
-		const result = await findReferences(
-			root,
-			repo,
-			path,
-			name,
-			options.maxMiB,
-			stop,
-			point,
-			read,
-		);
+		const run = () =>
+			findReferences(root, repo, path, name, options.maxMiB, stop, point, read);
+
+		const result = fresh()
+			? await navigation.lookup(
+					repo,
+					[path, name, point],
+					run,
+					() => stop() || !fresh(),
+				)
+			: await run();
 		if (repo !== cached) return res.code(409).send();
 		return result;
 	}
@@ -304,7 +309,10 @@ function workspace(
 			references(req, res, true),
 		references,
 		changes,
-		close: () => monitor?.close(),
+		close: () => {
+			navigation.close();
+			monitor?.close();
+		},
 		busy: () => !!pending,
 	};
 }
