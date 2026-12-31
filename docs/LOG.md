@@ -392,3 +392,7 @@ The expanded scripts/semantic-validation.ts suite passed 51 positive checks, fou
 ### 10.1 Add opt-in OpenAI-compatible model client
 
 Server-owned EXPLORER_LLM_URL, EXPLORER_LLM_MODEL and EXPLORER_LLM_KEY. Reject redirects and require the displayed endpoint and explicit consent. Local discovery returned Qwen4-35B-A3B.
+
+### 10.2 Assemble bounded source context from indexed selections
+
+Source reads verify snapshot hashes. Budget serialized UTF-8 bytes and retain source line anchors, symbol declarations, resolved imports and sampling status. This avoids a mandatory whole-repository semantic pass.
