@@ -1,6 +1,7 @@
 import { useReactFlow } from "@xyflow/react";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Toolbar } from "./components/Toolbar";
+import { GuideView } from "./features/architecture/GuideView";
 import {
 	AnalysisContext,
 	useAnalysisJob,
@@ -15,6 +16,7 @@ import { useRepository } from "./state/repository";
 import { useView } from "./state/view";
 export function App() {
 	const job = useAnalysisJob();
+	const [architecture, switchView] = useState(false);
 	const { find, sites } = useRepository();
 	const [dark, setDark] = useState(
 		() => localStorage.getItem("theme") !== "light",
@@ -40,6 +42,10 @@ export function App() {
 				return;
 			}
 			if (searching) return;
+			if (architecture) {
+				if (e.key === "Escape") switchView(false);
+				return;
+			}
 			if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
 				e.preventDefault();
 				travel(e.key === "ArrowLeft" ? "back" : "forward");
@@ -51,26 +57,34 @@ export function App() {
 		}
 		window.addEventListener("keydown", key);
 		return () => window.removeEventListener("keydown", key);
-	}, [searching, source]);
+	}, [searching, source, architecture]);
 	return (
 		<>
-			<Toolbar dark={dark} setDark={setDark} search={search} />{" "}
+			<Toolbar
+				architecture={architecture}
+				switchView={switchView}
+				dark={dark}
+				setDark={setDark}
+				search={search}
+			/>{" "}
 			{searching && (
 				<Finder
 					find={find}
 					close={() => search(false)}
 					choose={(path, line) => {
 						search(false);
+						switchView(false);
 						reveal(path, line);
 					}}
 				/>
 			)}
-			<main>
-				<RepositoryMap allLinks={allLinks} mode={mode} />{" "}
-				<AnalysisContext.Provider value={job}>
+			<AnalysisContext.Provider value={job}>
+				{architecture && <GuideView code={() => switchView(false)} />}
+				<main className={architecture ? "underGuide" : ""}>
+					<RepositoryMap allLinks={allLinks} mode={mode} />{" "}
 					{panel && <Inspector key={sel} links={allLinks} />}
-				</AnalysisContext.Provider>
-			</main>
+				</main>
+			</AnalysisContext.Provider>
 		</>
 	);
 }

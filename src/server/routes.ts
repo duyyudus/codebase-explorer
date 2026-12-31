@@ -7,6 +7,7 @@ import type { ScanProgress } from "../index-model";
 import { syntax } from "./analyzers/syntax";
 import { localCache } from "./cache/sqlite";
 import { directory, folders } from "./folders";
+import { guideLoader } from "./guide";
 import { indexRepository, sourceAt } from "./indexer";
 import type { IndexOptions } from "./indexing/context";
 import { intelligence } from "./intelligence/handler";
@@ -114,6 +115,7 @@ export function registerRoutes(
 	});
 	for (const method of [
 		"index",
+		"guide",
 		"source",
 		"syntax",
 		"definition",
@@ -307,12 +309,20 @@ function workspace(
 		);
 		return res.type("application/x-ndjson").send(stream);
 	}
-	const ai = intelligence(root, () =>
+	const currentSnapshot = () =>
 		pending || (monitor && published !== monitor.current())
 			? undefined
-			: cached,
-	);
+			: cached;
+	const ai = intelligence(root, currentSnapshot);
+	const loadGuide = guideLoader(root, currentSnapshot);
 	return {
+		guide: async (_req: FastifyRequest, res: FastifyReply) => {
+			try {
+				return await loadGuide();
+			} catch {
+				return res.code(409).send();
+			}
+		},
 		explain: ai.request,
 		index,
 		source,

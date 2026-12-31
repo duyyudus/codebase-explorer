@@ -17,10 +17,14 @@ import { useRepository } from "../state/repository";
 import { fitOptions, useView } from "../state/view";
 import { RefreshIndex } from "./RefreshIndex";
 export function Toolbar({
+	architecture,
+	switchView,
 	dark,
 	setDark,
 	search,
 }: {
+	architecture: boolean;
+	switchView: (v: boolean) => void;
 	dark: boolean;
 	setDark: (v: boolean) => void;
 	search: (v: boolean) => void;
@@ -52,7 +56,10 @@ export function Toolbar({
 				<button
 					type="button"
 					title="Toggle inspector"
-					onClick={() => set({ panel: !panel })}
+					onClick={() => {
+						switchView(false);
+						set({ panel: architecture || !panel });
+					}}
 				>
 					<PanelRight size={18} />
 				</button>
@@ -67,51 +74,71 @@ export function Toolbar({
 				</button>
 			</header>
 			<div className="trail">
-				<button
-					type="button"
-					title="Back"
-					disabled={!history.back.length}
-					onClick={() => travel("back")}
-				>
-					<ArrowLeft size={16} />
-				</button>
-				<button
-					type="button"
-					title="Forward"
-					disabled={!history.forward.length}
-					onClick={() => travel("forward")}
-				>
-					<ArrowRight size={16} />
-				</button>
-				<div
-					className="crumbs"
-					key={sel}
-					ref={(el) => {
-						if (el) el.scrollLeft = el.scrollWidth;
-					}}
-				>
+				<div className="viewTabs">
 					<button
 						type="button"
-						onClick={() => {
-							set({ sel: "", highlight: "" });
-							flow.fitView(fitOptions);
-						}}
+						aria-pressed={!architecture}
+						onClick={() => switchView(false)}
 					>
-						{repo.name}
+						Code
 					</button>
-					{sel &&
-						[...ancestors(sel), sel].map((path) => (
+					<button
+						type="button"
+						aria-pressed={architecture}
+						onClick={() => switchView(true)}
+					>
+						Architecture
+					</button>
+				</div>
+				{!architecture && (
+					<>
+						<button
+							type="button"
+							title="Back"
+							disabled={!history.back.length}
+							onClick={() => travel("back")}
+						>
+							<ArrowLeft size={16} />
+						</button>
+						<button
+							type="button"
+							title="Forward"
+							disabled={!history.forward.length}
+							onClick={() => travel("forward")}
+						>
+							<ArrowRight size={16} />
+						</button>
+						<div
+							className="crumbs"
+							key={sel}
+							ref={(el) => {
+								if (el) el.scrollLeft = el.scrollWidth;
+							}}
+						>
 							<button
 								type="button"
-								aria-label={`Go to ${path}`}
-								key={path}
-								onClick={() => reveal(path)}
+								onClick={() => {
+									set({ sel: "", highlight: "" });
+									flow.fitView(fitOptions);
+								}}
 							>
-								<ChevronRight size={13} />
-								{path.split("/").at(-1)}
+								{repo.name}
 							</button>
-						))}
-				</div>
+							{sel &&
+								[...ancestors(sel), sel].map((path) => (
+									<button
+										type="button"
+										aria-label={`Go to ${path}`}
+										key={path}
+										onClick={() => reveal(path)}
+									>
+										<ChevronRight size={13} />
+										{path.split("/").at(-1)}
+									</button>
+								))}
+						</div>
+					</>
+				)}
 				<button
 					className="lookup"
 					type="button"

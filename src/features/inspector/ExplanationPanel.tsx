@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
 import { budgets, type Depth, type Explanation } from "../../intelligence";
 import { useRepository } from "../../state/repository";
+import { overview } from "../architecture/overview";
 import { Answer } from "./AnalysisStatus";
 import { useJob } from "./analysisJob";
 
 export function ExplanationPanel({ path }: { path: string }) {
 	const { repo } = useRepository();
 	const file = repo.analysis[path];
-	const { start, running, job } = useJob();
+	const { start, running, job, remember } = useJob();
 	const [url, setUrl] = useState("");
 	const [models, setModels] = useState<string[]>([]);
 	const [model, choose] = useState("");
@@ -64,25 +65,27 @@ export function ExplanationPanel({ path }: { path: string }) {
 				choose(data.models[0]);
 			} else {
 				show(undefined);
-				show(
-					await intelligence<Explanation>(
-						{
-							action,
-							endpoint: url,
-							consent: true,
-							refresh,
-							model,
-							selection: {
-								mode: symbol ? "direct" : mode,
-								path,
-								symbol: symbol === "" ? undefined : Number(symbol),
-							},
-							hash: file?.sourceHash,
+				const answer = await intelligence<Explanation>(
+					{
+						action,
+						endpoint: url,
+						consent: true,
+						refresh,
+						model,
+						selection: {
+							mode: symbol ? "direct" : mode,
+							path,
+							symbol: symbol === "" ? undefined : Number(symbol),
 						},
-						signal,
-						status,
-					),
+						hash: file?.sourceHash,
+					},
+					signal,
+					status,
 				);
+				if (!signal.aborted) {
+					show(answer);
+					if (!path) remember(overview(answer, model));
+				}
 			}
 		} catch (e) {
 			if (!signal.aborted)

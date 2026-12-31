@@ -464,3 +464,7 @@ Compared a14949e and the revised sampler against yllama.cpp 5a76ebf81 with Qwen4
 The first trace originally chose batch_set_tokens at line 161. The decoder and sampler were probable links. File sampling retained line 186 without the header, sampling and feedback lines. The revised sampler preserved lines 184, 186, 191, 195, 198, 199, 203, 213 and 214 together and shifted the same resolved edge to 213. The repository summary now describes decode, sample, EOG and one-token feedback. Clickable citations point to 184, 186, 198 and 213. The model mixed evidence IDs and source lines in prose and did not cover the error branch. Use the linked evidence for navigation.
 
 Standard retained 9 groups and 12 anchor files. Deep and Comprehensive validated locally at 144 and 329 steps. The semantic digest and all 67 checks matched. Lint, production build, 122 unit tests and 31 browser tests passed.
+
+### 11.1 Repository guide
+
+Added a local Architecture view with README purpose, source-linked reading order and searchable executable, library and language entry locations. On yllama.cpp 5a76ebf81, README line 25 and llama-simple line 25 led the guide. Refined reading order to favor repeated calls from the entry function and the matching API declaration. Warm semantic cache, first guide 2.61 s, 189 entry files. Two focused tests and TypeScript passed.

@@ -1,0 +1,129 @@
+import type { Guide, Location } from "../guide";
+import type { Snapshot } from "../index-model";
+import { overviewText } from "./intelligence/architecture";
+import { filesFor } from "./intelligence/context";
+import { type SemanticGraph, semantics } from "./semantics";
+
+export function description(text: string, path = "README.md") {
+	const lines = text.split(/\r?\n/);
+	const start = lines.findIndex((l) =>
+		/^#+\s+(overview|description|introduction|about)\s*$/i.test(l),
+	);
+	let code = false;
+	for (let i = start + 1; i < lines.length; i++) {
+		const s = lines[i].trim();
+		if (/^(```|~~~)/.test(s)) code = !code;
+		if (code || s.length < 12 || /^[#!<>|[\-*]/.test(s)) continue;
+		return {
+			text: s
+				.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+				.replaceAll("`", "")
+				.slice(0, 460),
+			line: i + 1,
+			path,
+		};
+	}
+}
+export function orient(repo: Snapshot, g: SemanticGraph): Guide {
+	const targets = new Map(
+		g.build.targets.flatMap((t) => (t.entry ? [[t.entry, t] as const] : [])),
+	);
+	const files = Object.values(repo.analysis).some((a) => a.sourceHash)
+		? filesFor(repo, { path: "" })
+		: [];
+	const units = new Map(g.units.map((u) => [u.path, u]));
+	const entries: Location[] = [];
+	for (const path of files) {
+		const u = units.get(path),
+			target = targets.get(path);
+		if (!u) continue;
+		const line = u.entries[0];
+		if (line || target)
+			entries.push({
+				path,
+				line: line ?? 1,
+				label: target ? `${target.name} · ${target.kind}` : "Entry point",
+			});
+	}
+	const reading: Location[] = [];
+	const add = (p: string, line: number, label: string) => {
+		if (repo.analysis[p]?.sourceHash && !reading.some((s) => s.path === p))
+			reading.push({ path: p, line, label });
+	};
+	const first =
+		entries.find((e) => !/(^|\/)(tests?|vendor|third.party)\//.test(e.path)) ??
+		entries[0];
+	if (first) {
+		add(first.path, first.line, `Start at ${first.label}`);
+		const api = new Set(g.api.map((a) => a.path));
+		const dep = repo.sites.find((s) => s.from === first.path && api.has(s.to));
+		const unit = units.get(first.path);
+		const edges = g.edges.filter(
+			(e) => e.path === first.path && e.target && e.target.path !== first.path,
+		);
+		const counts = new Map<string, number>();
+		for (const e of edges) {
+			const name = unit?.calls[e.call].name;
+			if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+		}
+		const score = (edge: (typeof edges)[number]) => {
+			const call = unit?.calls[edge.call];
+			return (
+				(edge.confidence === "Resolved" ? 100 : 0) +
+				(call?.caller != null && unit?.symbols[call.caller].line === first.line
+					? 20
+					: 0) +
+				(counts.get(call?.name ?? "") ?? 0)
+			);
+		};
+		const edge = edges.sort((a, b) => score(b) - score(a))[0];
+		if (dep) {
+			const symbols = units.get(dep.to)?.symbols;
+			const match =
+				edge && symbols?.find((s) => s.name === unit?.calls[edge.call].name);
+			add(
+				dep.to,
+				match?.line ?? symbols?.[0]?.line ?? 1,
+				match ? `Inspect ${match.name}` : "Inspect the imported interface",
+			);
+		}
+		if (edge?.target) {
+			const fn = units.get(edge.target.path)?.symbols[edge.target.index];
+			if (fn)
+				add(edge.target.path, fn.line, `${edge.confidence} call · ${fn.name}`);
+		}
+	}
+	for (const p of files) {
+		if (reading.length >= 4) break;
+		const d = repo.analysis[p].definitions.find(
+			(s) => s.kind === "function" && s.endLine > s.line,
+		);
+		if (d) add(p, d.line, `Explore ${d.name}`);
+	}
+	return { entries, reading };
+}
+export async function buildGuide(root: string, repo: Snapshot) {
+	const graph = await semantics(root, repo);
+	const path = repo.files.find((p) => p.toLowerCase() === "readme.md");
+	return {
+		...orient(repo, graph),
+		purpose: description(await overviewText(root, repo, ""), path),
+	};
+}
+export function guideLoader(root: string, current: () => Snapshot | undefined) {
+	let last: Snapshot | undefined, pending: Promise<Guide> | undefined;
+	return async () => {
+		const repo = current();
+		if (!repo) throw Error();
+		if (last !== repo || !pending) {
+			last = repo;
+			pending = buildGuide(root, repo).catch((e) => {
+				if (last === repo) pending = undefined;
+				throw e;
+			});
+		}
+		const data = await pending;
+		if (repo !== current()) throw Error();
+		return data;
+	};
+}

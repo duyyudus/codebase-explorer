@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
+import type { Overview } from "../../guide";
 import type { Depth, Explanation } from "../../intelligence";
 import { useRepository } from "../../state/repository";
 import { useView } from "../../state/view";
+import { overview } from "../architecture/overview";
 
 type Request = { path: string; mode: Depth; model: string; endpoint: string };
 type Job = Request & {
@@ -16,11 +18,13 @@ type Job = Request & {
 export function useAnalysisJob() {
 	const { repo } = useRepository();
 	const sel = useView((s) => s.sel);
+	const [summary, remember] = useState<Overview>();
 	const [job, setJob] = useState<Job>();
 	const active = useRef<AbortController | null>(null);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the snapshot identity defines the lifetime of this job.
 	useEffect(() => {
 		setJob(undefined);
+		remember(undefined);
 		return () => {
 			active.current?.abort();
 			active.current = null;
@@ -76,6 +80,8 @@ export function useAnalysisJob() {
 					);
 				},
 			);
+			if (!path && !controller.signal.aborted)
+				remember(overview(result, model));
 			setJob((j) => (j?.id === id ? { ...j, result } : j));
 		} catch (e) {
 			if (!controller.signal.aborted)
@@ -113,7 +119,7 @@ export function useAnalysisJob() {
 		active.current = null;
 		setJob(undefined);
 	}
-	return { job, start, pause, dismiss, running };
+	return { summary, remember, job, start, pause, dismiss, running };
 }
 export const AnalysisContext = createContext<ReturnType<
 	typeof useAnalysisJob
