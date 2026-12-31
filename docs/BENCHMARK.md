@@ -257,3 +257,31 @@ Each run used one push stream. Each scenario triggered 11 scans including its wa
 Single-edit samples in ms were 653, 698, 642, 630, 682, 796, 645, 619, 624, 688 before and 409, 463, 416, 396, 426, 403, 525, 442, 387, 399 after. Burst samples from the first write were 1645, 1612, 1605, 1649, 1657, 2094, 1626, 1646, 1681, 1643 before and 1503, 1424, 1448, 1424, 1448, 1437, 1441, 1445, 1446, 1410 after.
 
 Run `pnpm build` and `pnpm exec tsx scripts/live-edit.ts ../yllama.cpp src/llama.cpp --browser --bursts` with BROWSER_CHANNEL set to msedge. To reproduce the baseline, run the same harness with the Phase 5.5 server.
+
+## Phase 6 code navigation
+
+Windows, yllama.cpp at 5a76ebf81, Edge at 1440 × 900, production builds. One before/after observation with the same cached index and interaction scenario. Timings include normal run-to-run variation and different server warmup states.
+
+| Operation | Before (ms) | Phase 6 (ms) |
+| --- | ---: | ---: |
+| Persistent startup | 1494 | 1560 |
+| Unchanged refresh | 884 | 929 |
+| Map ready | 2579 | 1474 |
+| Select include | 57 | 84 |
+| All files | 66 | 83 |
+| Search | 220 | 223 |
+| Reveal | 47 | 42 |
+| Open include/llama.h | 81 | 98 |
+| Back | 33 | 33 |
+
+Both runs reused 2,846 entries, parsed zero files and matched snapshot 3096773fe580996bfa2870b130184355334319e557389f51257920ab3d9abcd8 on startup and refresh. All files rendered 178 rows and 118 edges in both runs. The initial source view added 38 DOM nodes and took 17 ms longer in this sample.
+
+With the fork suggested by the CLI, run `pnpm exec tsx scripts/navigation.ts <local-url>` with BROWSER_CHANNEL set to msedge. Three fresh browser runs with the completed UI gave these click-to-result timings for llama_model_load_from_file.
+
+| Operation | Runs (ms) | Median (ms) |
+| --- | --- | ---: |
+| Show matching definitions | 21, 18, 18 | 18 |
+| Find 26 possible reference lines | 840, 835, 825 | 835 |
+| Open examples/simple/simple.cpp line 98 | 33, 40, 39 | 39 |
+
+Each run navigated back to src/llama.cpp line 460 through the definition list. Timings start on an already open symbol and exclude loading the workspace. The regression checks one known call and definition, without establishing compiler-level accuracy for all matches.

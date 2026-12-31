@@ -95,7 +95,7 @@ Exit when the user test works using either keyboard or pointer.
 
 - [x] 6.1 Jump from a symbol to its definition.
 - [x] 6.2 Find references and open their source locations.
-- [ ] 6.3 Add syntax highlighting to the source drawer.
+- [x] 6.3 Add syntax highlighting to the source drawer.
 
 ### 7. Architecture exploration
 

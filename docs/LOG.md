@@ -250,3 +250,7 @@ Compared the fixed timer and adaptive policy on disposable copies of yllama.cpp 
 ## 6.2 Find possible references and open matching lines
 
 The Storefront jump test passed. On yllama.cpp, the header declaration was indexed as a definition, so the regression uses a real call site in examples/simple/simple.cpp at line 98. Found 26 possible reference lines in 837 ms and opened that call in 41 ms before jumping back to src/llama.cpp at line 460.
+
+## 6.3 Highlight syntax in the virtual source drawer
+
+Lint, build, 47 unit tests and 20 browser tests passed. The fork snapshot and viewport counts matched the baseline. Median definition list, reference lookup and open-reference times were 18, 835 and 39 ms. See BENCHMARK.md for the comparison. Lexical handling can miss interpolations and complex raw strings.

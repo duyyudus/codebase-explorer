@@ -13,7 +13,7 @@ export function family(path: string) {
 export const identifier = /[$_\p{ID_Start}][$\p{ID_Continue}]*/gu;
 
 // Keep line breaks and UTF-16 offsets intact for the virtual source viewer.
-export function codeOnly(text: string, path: string) {
+export function codeOnly(text: string, path: string, styled = false) {
 	const quoted = /"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'/;
 	const python = /#[^\n]*|"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)/;
 	const cStyle = /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/;
@@ -27,7 +27,13 @@ export function codeOnly(text: string, path: string) {
 				: [cStyle, quoted];
 	return text.replace(
 		new RegExp(parts.map((p) => p.source).join("|"), "g"),
-		(s) => s.replace(/[^\r\n]/g, " "),
+		(s) => {
+			const comment = mode === "python" ? s.startsWith("#") : s.startsWith("/");
+			return s.replace(
+				/[^\r\n]/g,
+				styled ? (comment ? "\uE000" : "\uE001") : " ",
+			);
+		},
 	);
 }
 

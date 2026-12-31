@@ -51,3 +51,5 @@ Use full discovery and hash validation for startup, manual requests, interrupted
 The drawer uses the snapshot's definitions and dependency sites to rank exact identifier matches within Python, JS/TS or native code. The shared lexical helper preserves offsets while masking ordinary comments and strings. Navigation uses the same reveal and history actions as search. This is a name lookup without compiler or runtime scope information.
 
 The workspace references endpoint searches on demand with up to eight snapshot-verified reads in flight per query. It skips the first same-name token on indexed definition lines and returns up to 500 distinct matching lines. The client cancels obsolete queries and repeats an active lookup when a refreshed snapshot arrives.
+
+Highlighting uses a masked copy of the current source to preserve multiline lexical context. React renders the original text with token colors only in the virtual window. Lines over 16,000 characters remain plain to bound element counts.

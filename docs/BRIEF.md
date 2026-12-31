@@ -129,3 +129,7 @@ Select a recognized name and choose a definition to reveal it in the map and dra
 ### 6.2 Find possible references and open matching lines
 
 Find references searches indexed files in the same language family for matching names. Results report skipped files and cap at 500 lines.
+
+### 6.3 Highlight syntax in the virtual source drawer
+
+Keywords, numbers, comments, strings and navigable identifiers have theme-aware colors. Very long lines remain plain.

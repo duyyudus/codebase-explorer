@@ -9,7 +9,7 @@ const height = 22;
 function Lines({ text, target }: { text: string; target: Target }) {
 	const lines = useMemo(() => text.split(/\r?\n/), [text]);
 	const code = useMemo(
-		() => codeOnly(text, target.path).split(/\r?\n/),
+		() => codeOnly(text, target.path, true).split(/\r?\n/),
 		[text, target.path],
 	);
 	const { render, panel } = useSymbols(target.path);

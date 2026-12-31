@@ -92,3 +92,24 @@
 .symbols div button {
 	margin-left: auto;
 }
+.lines .keyword {
+	color: light-dark(#7d3595, #d2a6ff);
+}
+.lines .string {
+	color: light-dark(#42650b, #aad478);
+}
+.lines .comment {
+	color: light-dark(#596779, #909cac);
+}
+.lines .number {
+	color: var(--in);
+}
+.lines .symbol {
+	color: light-dark(#125d99, #83c9ff);
+}
+.lines .symbol:hover {
+	color: var(--out);
+}
+.lines i {
+	font-style: normal;
+}

@@ -173,6 +173,8 @@ test("jump from a call to its definition and back", async ({ page }) => {
 		.filter({ hasText: "charge.py:" })
 		.click();
 	await expect(page.locator(".marked")).toContainText("def charge");
+	await expect(page.locator(".marked .keyword")).toHaveText("def");
+	await expect(page.locator(".lines .string").first()).toHaveText('"charge"');
 	await page.locator(".marked .symbol").filter({ hasText: "charge" }).click();
 	await page.getByRole("button", { name: "Find references" }).click();
 	await page
