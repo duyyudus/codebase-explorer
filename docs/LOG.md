@@ -350,3 +350,7 @@ Recorded caller and call-site coordinates. Lookups use language, owner, argument
 ### 9.4 Expose interface candidates and cross-package calls
 
 Each interface carries its evidence, including weak conventions. Crossings reference linked calls and use the map’s top-level package boundaries.
+
+### 9.5 Suggest components from weighted imports and calls
+
+Group related files using degree-normalized weights, with a 32-file cap and 0.2 minimum affinity. Candidates include an anchor and internal weight. Isolated files remain unassigned.
