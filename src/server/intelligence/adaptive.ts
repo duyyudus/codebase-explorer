@@ -14,6 +14,7 @@ import { traces } from "./paths";
 
 function merge(label: string, children: Plan[], path: string): Plan {
 	return {
+		rollup: true,
 		label,
 		children,
 		selection: { path },
@@ -73,7 +74,7 @@ export async function adaptive(
 		remaining--;
 	}
 	const functions = new Set<string>();
-	let layer = selected.map((group) => {
+	let layer: Plan[] = selected.map((group) => {
 		const name =
 			[path, group.name === "." ? "" : group.name].filter(Boolean).join("/") ||
 			".";
@@ -124,6 +125,7 @@ export async function adaptive(
 		});
 		return {
 			...merge(`Package · ${name}`, children, path),
+			rollup: false,
 			files: group.files.slice(0, 3),
 		};
 	});

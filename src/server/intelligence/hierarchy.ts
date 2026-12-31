@@ -4,7 +4,9 @@ import { components } from "../semantics/components";
 import { ModelError } from "./client";
 import { context, filesFor } from "./context";
 import { traceContext } from "./paths";
+import type { Schedule } from "./schedule";
 export type Plan = {
+	rollup?: boolean;
 	steps?: Parameters<typeof traceContext>[2];
 	label: string;
 	selection: Selection;
@@ -104,35 +106,78 @@ export async function summarize(
 	repo: Snapshot,
 	node: Plan,
 	generate: (data: Context, node: Plan) => Promise<Explanation>,
+	queue?: Schedule,
 ): Promise<Explanation> {
 	const children: Explanation[] = [];
-	for (const child of node.children)
-		children.push(await summarize(root, repo, child, generate));
-	const data = node.steps
-		? await traceContext(root, repo, node.steps)
-		: await context(
-				root,
-				repo,
-				node.selection,
-				children.length ? 5200 : 9000,
-				node.files,
-			);
+	const pending = node.children.slice();
+	while (pending.length) {
+		await queue?.wait();
+		const child = queue?.choose(pending) ?? pending[0];
+		pending.splice(pending.indexOf(child), 1);
+		children[node.children.indexOf(child)] = await summarize(
+			root,
+			repo,
+			child,
+			generate,
+			queue,
+		);
+	}
+	await queue?.wait();
+	const data: Context = node.rollup
+		? { subject: node.label, sampled: true, evidence: [], synthesis: true }
+		: node.steps
+			? await traceContext(root, repo, node.steps)
+			: await context(
+					root,
+					repo,
+					node.selection,
+					children.length ? 5200 : 9000,
+					node.files,
+				);
 	if (children.length) {
 		data.subject = node.label;
 		data.sampled = true;
-		data.priorInterpretations = children.map((s) => s.summary.slice(0, 400));
-		for (const child of children)
-			for (const citation of child.citations.slice(
-				0,
-				children.length > 2 ? 1 : 2,
-			)) {
-				if (
-					!data.evidence.some(
-						(e) => e.path === citation.path && e.line === citation.line,
-					)
-				)
-					data.evidence.push(citation);
+		data.priorInterpretations = children.map(
+			(s) => (node.rollup ? `${s.subject} · ` : "") + s.summary.slice(0, 400),
+		);
+		if (node.rollup) {
+			const packages = (e: Explanation): Explanation[] =>
+				e.subject?.startsWith("Package · ")
+					? [e]
+					: (e.children?.flatMap(packages) ?? []);
+			const groups = children.flatMap(packages);
+			const add = (e: Context["evidence"][number]) => {
+				if (data.evidence.some((c) => c.path === e.path && c.line === e.line))
+					return;
+				data.evidence.push(e);
+				if (Buffer.byteLength(JSON.stringify(data)) > 9700) data.evidence.pop();
+			};
+			for (const child of children)
+				if (child.citations[0]) add(child.citations[0]);
+			for (const g of groups) {
+				const call = g.children
+					?.flatMap((file) => file.children?.flatMap((c) => c.citations) ?? [])
+					.find((c) => c.kind === "resolved call");
+				if (call) add(call);
+				else if (g.citations[0]) add(g.citations[0]);
 			}
+			if (!data.evidence.length)
+				throw new ModelError(
+					"No supporting evidence fits the synthesis budget.",
+				);
+		} else
+			for (const child of children)
+				for (const citation of child.citations.slice(
+					0,
+					children.length > 2 ? 1 : 2,
+				)) {
+					if (
+						!data.evidence.some(
+							(e) => e.path === citation.path && e.line === citation.line,
+						)
+					)
+						data.evidence.push(citation);
+				}
 		while (
 			Buffer.byteLength(JSON.stringify(data)) > 10600 &&
 			data.priorInterpretations.some((x) => x.length > 100)

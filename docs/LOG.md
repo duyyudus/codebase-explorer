@@ -428,3 +428,24 @@ Standard, Deep and Comprehensive cap requests at 48, 192 and 480. Package synthe
 ### 10.6d Expose analysis depths and measured evidence coverage
 
 Keep Quick as the opt-in default. Mark Standard as recommended and show maximum request counts before sharing. Separate directly summarized files from unique paths in evidence, static calls and eligible package groups.
+
+#### Adaptive plan validation on yllama.cpp 5a76ebf81
+
+Run `pnpm exec tsx scripts/intelligence.ts ../yllama.cpp --depth=standard --validate` to assemble every prompt locally with synthetic child responses. Replace --validate with --share to benchmark fresh generation and compare the full cached response. Add --resume to reuse previous steps on the first pass. The bare script only previews the plan.
+
+| Depth | Steps | Package groups | File summaries | Evidence files | Static paths | Hops | Largest synthetic prompt (bytes) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Overview (hierarchy) | 7 | 2 dependency groups | 2 | 5 | 0 | 0 | 9637 |
+| Standard | 36 | 9 / 67 | 12 | 25 | 12 | 22 | 6446 |
+| Deep | 144 | 36 / 67 | 48 | 76 | 47 | 76 | 9303 |
+| Comprehensive | 329 | 67 / 67 | 120 | 128 | 85 | 127 | 10016 |
+
+The 2,846-file Phase 9 graph digest matched. Verified 51 positive links, 4 external negatives and 12 classifications. Warm index 1,385 ms, semantic load 1,110 ms and linking 1,490 ms. The scoped resolved path sample excludes probable edges. Package coverage does not measure how much code has been explained.
+
+An initial Qwen4-35B-A3B Standard run took 228,967 ms fresh and 3,505 ms cached. Its top-level model response focused on declarations from three files. Synthesis now uses descendant package citations and resolved calls when cited, with an explicit architecture prompt. Deep and Comprehensive were validated locally without sending those workloads to the model.
+
+### 10.6e Continue adaptive analysis across navigation with pause and resume
+
+Workspace jobs support pause between requests, cancellation, retry, explicit continuation and priority within the approved plan. Preserve synthesis order when navigation changes execution order. The final synthesis uses package citations instead of unrelated first declarations.
+
+Final live Standard on Qwen4-35B-A3B at http://127.0.0.1:8001/v1 took 216,315 ms fresh and 2,742 ms with all 36 steps reused. Benchmark parent peak was 627 MiB including planning and excluding model serving. Times include semantic planning with a warm index and exclude initial repository indexing and discovery. Single runs with other validation active are indicative. The summary identified graph scheduling and chat-template conditions and explicitly flagged missing decode evidence. Edge passed pause, resume, 36 cache hits, coverage and citation navigation on the fork. Lint, build, 118 unit tests and 31 browser tests passed.

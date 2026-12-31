@@ -109,3 +109,11 @@ The inspector explicitly initiates discovery and sharing through POST /api/expla
 The planner uses indexed imports for component sampling and verifies source hashes. Evidence is bounded to 9,000 serialized UTF-8 bytes and the user message to 12,000. Hierarchical requests use child summaries as hypotheses. The server validates citation IDs and supplies the original excerpts and locations. A repository explanation samples two branches at most.
 
 Per-project SQLite storage keeps up to 512 validated summaries with citation indices and checksums. Keys cover endpoint, model, instructions, schema, prompt, included source hashes and child fingerprints. Changed inputs invalidate dependent ancestors while independent branches remain reusable. Regenerate bypasses reuse.
+
+## Adaptive analysis (10.6)
+
+Only adaptive modes request the semantic graph. The planner in src/server/intelligence/adaptive.ts uses package buckets up to two directory levels relative to the selection. Local README path mentions, entry points, build metadata, public interfaces, import degree, semantic clusters and resolved crossings contribute to ranking. Tests and vendored paths are deprioritized as anchors. Directory groups differ from Phase 9 semantic clusters. The eligible denominator counts candidate buckets after filtering. Files with evidence counts distinct source paths across prompts, including cache hits.
+
+The path walker follows up to four in-scope resolved links, avoids cycles and uses the verified call site and terminal definition. Missing links fall back to a representative function when possible. Each package has at most four anchors. Synthesis combines at most four child summaries at a time with validated descendant citations within a bounded context. Only validated summary payloads persist. Static planning runs again on a cache hit.
+
+The React workspace owns the active adaptive request. The inspector can remount without ending it. Control messages use the workspace and active job ID. The scheduler checks pause between steps, prioritizes matching pending subtrees and restores canonical child order for prompts and cache keys. Focus never adds files. Disconnect and snapshot changes cancel work. No autonomous model requests are scheduled after the session.

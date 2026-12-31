@@ -201,3 +201,11 @@ On yllama.cpp 5a76ebf81, 51 selected calls reached the expected definitions and 
 Open **Explain with AI** in the inspector, select **Connect to model**, choose scope and depth, then **Share and explain**. Quick mode makes one request on a cache miss. Hierarchical mode builds up to seven sampled summaries with progress, cancellation and regeneration. Check interpretations against clickable source evidence. Valid citation IDs cannot guarantee factual accuracy.
 
 The server defaults to `http://127.0.0.1:8001/v1`. Set `EXPLORER_LLM_URL` to change it, `EXPLORER_LLM_MODEL` to skip model discovery and `EXPLORER_LLM_KEY` for optional bearer authentication. For servers without JSON schema support set `EXPLORER_LLM_FORMAT=prompt`. Output validation still applies. Sharing sends selected excerpts, paths, relationships and intermediate summaries to the configured endpoint. Set `EXPLORER_CACHE=off` to disable disk caching.
+
+## Phase 10.6 — Adaptive explanations
+
+Choose **Explain with AI** in the repository or folder inspector. Quick uses one request, Overview keeps the earlier two-branch approach, and Standard is recommended for exploring architecture. Standard, Deep and Comprehensive use up to 48, 192 and 480 requests. The actual count depends on the selection. Even Comprehensive samples code.
+
+With explicit sharing, adaptive runs continue while you browse the open workspace. Selecting a node prioritizes matching pending siblings within the approved plan. Pause takes effect between requests. Resume, cancel, retry or explicitly continue to the next depth. Closing the workspace or refreshing the snapshot stops the run. Starting the same depth again reuses completed matching steps when disk caching is enabled.
+
+The inspector reports sampled groups, unique files supplying evidence, direct file summaries, sampled functions and static call paths. A path follows resolved calls and does not prove runtime ordering or exhaustiveness. Review model interpretations against the source citations.

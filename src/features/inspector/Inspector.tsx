@@ -6,6 +6,7 @@ import { set } from "../../state/history";
 import { useRepository } from "../../state/repository";
 import { useView } from "../../state/view";
 import { AnalysisPanel } from "./AnalysisPanel";
+import { AnalysisStatus } from "./AnalysisStatus";
 import { Architecture } from "./Architecture";
 import { Coverage } from "./Coverage";
 import { ExplanationPanel } from "./ExplanationPanel";
@@ -38,6 +39,7 @@ export function Inspector({ links }: { links: ReturnType<typeof project> }) {
 					<X size={16} />
 				</button>
 			</h3>
+			<AnalysisStatus />
 			{sel ? (
 				<>
 					<h2>{sel.split("/").at(-1)}</h2>

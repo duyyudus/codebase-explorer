@@ -4,6 +4,7 @@ import type { Snapshot } from "../../index-model";
 import type { Selection } from "../../intelligence";
 import { authorize, client, endpoint, ModelError } from "./client";
 import { generate } from "./generate";
+import { type Schedule, schedule } from "./schedule";
 
 function message(e: unknown) {
 	return e instanceof ModelError
@@ -15,6 +16,7 @@ export function intelligence(
 	current: () => Snapshot | undefined,
 ) {
 	let active: AbortController | undefined;
+	let job: { id: string; queue: Schedule } | undefined;
 	return {
 		busy: () => !!active,
 		close: () => active?.abort(),
@@ -22,6 +24,8 @@ export function intelligence(
 			if (req.headers["x-explorer"] !== "explain") return res.code(403).send();
 			const body = req.body as {
 				action?: string;
+				id?: string;
+				path?: string;
 				selection?: Selection;
 				hash?: string;
 				refresh?: boolean;
@@ -36,6 +40,15 @@ export function intelligence(
 					return { url: config.url, model: config.model };
 				if (body?.action === "models")
 					return { models: await api.models(signal) };
+				if (
+					body?.action &&
+					["pause", "resume", "focus"].includes(body.action)
+				) {
+					if (!job || body.id !== job.id)
+						throw new ModelError("Analysis is no longer running.");
+					job.queue.control(body.action, body.path);
+					return { ok: true };
+				}
 				if (body?.action !== "generate")
 					throw new ModelError("Invalid generation action.");
 				const model = authorize(config, body);
@@ -54,12 +67,15 @@ export function intelligence(
 					if (!stream.destroyed) stream.write(`${JSON.stringify(data)}\n`);
 				};
 				active = controller;
+				if (typeof body.id === "string" && body.id)
+					job = { id: body.id, queue: schedule(signal) };
 				emit({ progress: "Preparing source…" });
 				void generate(root, repo, selection, {
 					api,
 					signal,
 					model,
 					url: config.url,
+					queue: job?.queue,
 					fresh: () => repo === current(),
 					progress: (progress) => emit({ progress }),
 					refresh: body.refresh === true,
@@ -69,6 +85,7 @@ export function intelligence(
 						(e) => emit({ message: message(e) }),
 					)
 					.finally(() => {
+						job = undefined;
 						active = undefined;
 						stream.end();
 					});

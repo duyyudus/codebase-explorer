@@ -446,16 +446,27 @@ test("AI explanations require explicit sharing and open source citations", async
 	page,
 }) => {
 	let sent = 0;
-	await page.route("**/api/explain", (route) => {
+	let release = () => {};
+	const gate = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	const actions: string[] = [];
+	await page.route("**/api/explain", async (route) => {
 		const b = route.request().postDataJSON();
 		if (b.action === "settings")
 			return route.fulfill({ json: { url: "http://localhost:8001/v1" } });
 		if (b.action === "models")
 			return route.fulfill({ json: { models: ["test-model"] } });
+		if (["pause", "resume", "focus"].includes(b.action)) {
+			actions.push(b.action);
+			if (b.action === "resume") release();
+			return route.fulfill({ json: { ok: true } });
+		}
 		expect(b.consent).toBe(true);
 		expect(b.model).toBe("test-model");
 		expect(b.selection.mode).toBe("standard");
 		sent++;
+		await gate;
 		return route.fulfill({
 			json: {
 				coverage: {
@@ -489,6 +500,15 @@ test("AI explanations require explicit sharing and open source citations", async
 	expect(sent).toBe(0);
 	await page.locator(".explain").getByLabel("Depth").selectOption("standard");
 	await page.getByRole("button", { name: "Share and explain" }).click();
+	await page.getByRole("button", { name: "Pause", exact: true }).click();
+	await page
+		.getByRole("button", { name: "checkout", exact: true })
+		.first()
+		.click();
+	await expect.poll(() => actions.includes("focus")).toBe(true);
+	await page.getByRole("button", { name: "Resume", exact: true }).click();
+	await expect.poll(() => actions.includes("resume")).toBe(true);
+	expect(actions).toContain("pause");
 	await expect(
 		page.getByText("The checkout coordinates orders."),
 	).toBeVisible();

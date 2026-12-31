@@ -22,6 +22,7 @@ export type Evidence = {
 	kind: "source" | "definition" | "import" | "inferred link" | "resolved call";
 };
 export type Context = {
+	synthesis?: boolean;
 	subject: string;
 	priorInterpretations?: string[];
 	evidence: Evidence[];

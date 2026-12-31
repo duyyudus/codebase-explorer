@@ -4,8 +4,9 @@ import { digest } from "../indexing/source";
 import { adaptive, adaptiveMode } from "./adaptive";
 import { summaryCache } from "./cache";
 import { type Client, ModelError } from "./client";
-import { explain, format, instructions, prompt, validate } from "./explain";
+import { explain, format, prompt, system, validate } from "./explain";
 import { type Plan, plan, summarize } from "./hierarchy";
+import type { Schedule } from "./schedule";
 
 function size(n: Plan): number {
 	return 1 + n.children.reduce((s, c) => s + size(c), 0);
@@ -23,6 +24,7 @@ export async function generate(
 		fresh?: () => boolean;
 		progress?: (message: string) => void;
 		refresh?: boolean;
+		queue?: Schedule;
 	},
 ) {
 	const { api, url, model, signal, progress } = options;
@@ -44,47 +46,55 @@ export async function generate(
 	const cache = await summaryCache(root, options.directory);
 	const ids = new Map<Plan, string>();
 	try {
-		const result = await summarize(root, repo, tree, async (data, node) => {
-			check();
-			for (const e of data.evidence) sampled.add(e.path);
-			const key = digest(
-				JSON.stringify([
-					url,
-					model,
-					instructions,
-					format(data.evidence.length),
-					prompt(data),
-					node.files
-						.slice(0, node.steps ? 5 : 3)
-						.map((p) => repo.analysis[p].sourceHash),
-					node.children.map((n) => ids.get(n)),
-				]),
-			);
-			ids.set(node, key);
-			const current = `${++completed}/${total} · ${node.label}`;
-			const stored = !options.refresh && cache?.get(key);
-			if (stored) {
-				try {
-					const value = validate(data, stored);
-					hits++;
-					progress?.(`Reused ${current}`);
-					return value;
-				} catch {
-					/* Ignore invalid cached citations. */
+		const result = await summarize(
+			root,
+			repo,
+			tree,
+			async (data, node) => {
+				check();
+				for (const e of data.evidence) sampled.add(e.path);
+				const key = digest(
+					JSON.stringify([
+						url,
+						model,
+						system(data),
+						format(data.evidence.length),
+						prompt(data),
+						node.files
+							.slice(0, node.steps ? 5 : 3)
+							.map((p) => repo.analysis[p].sourceHash),
+						node.children.map((n) => ids.get(n)),
+					]),
+				);
+				ids.set(node, key);
+				const current = `${++completed}/${total} · ${node.label}`;
+				const stored = !options.refresh && cache?.get(key);
+				if (stored) {
+					try {
+						const value = validate(data, stored);
+						hits++;
+						progress?.(`Reused ${current}`);
+						return value;
+					} catch {
+						/* Ignore invalid cached citations. */
+					}
 				}
-			}
-			progress?.(`Generating ${current}`);
-			const answer = await explain(api, model, data, signal);
-			check();
-			cache?.put(
-				key,
-				JSON.stringify({
-					summary: answer.summary,
-					citations: answer.citations.map((e) => data.evidence.indexOf(e) + 1),
-				}),
-			);
-			return answer;
-		});
+				progress?.(`Generating ${current}`);
+				const answer = await explain(api, model, data, signal);
+				check();
+				cache?.put(
+					key,
+					JSON.stringify({
+						summary: answer.summary,
+						citations: answer.citations.map(
+							(e) => data.evidence.indexOf(e) + 1,
+						),
+					}),
+				);
+				return answer;
+			},
+			options.queue,
+		);
 		check();
 		return {
 			...result,

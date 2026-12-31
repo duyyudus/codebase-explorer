@@ -1,6 +1,10 @@
 import { useReactFlow } from "@xyflow/react";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Toolbar } from "./components/Toolbar";
+import {
+	AnalysisContext,
+	useAnalysisJob,
+} from "./features/inspector/analysisJob";
 import { Inspector } from "./features/inspector/Inspector";
 import { RepositoryMap } from "./features/map/RepositoryMap";
 import { Finder } from "./features/search/SearchDialog";
@@ -10,6 +14,7 @@ import { bindCamera, set, travel } from "./state/history";
 import { useRepository } from "./state/repository";
 import { useView } from "./state/view";
 export function App() {
+	const job = useAnalysisJob();
 	const { find, sites } = useRepository();
 	const [dark, setDark] = useState(
 		() => localStorage.getItem("theme") !== "light",
@@ -62,7 +67,9 @@ export function App() {
 			)}
 			<main>
 				<RepositoryMap allLinks={allLinks} mode={mode} />{" "}
-				{panel && <Inspector key={sel} links={allLinks} />}
+				<AnalysisContext.Provider value={job}>
+					{panel && <Inspector key={sel} links={allLinks} />}
+				</AnalysisContext.Provider>
 			</main>
 		</>
 	);

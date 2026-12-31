@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
-import {
-	budgets,
-	type Explanation,
-	type Understanding,
-} from "../../intelligence";
-import { openSource } from "../../state/actions";
+import { budgets, type Depth, type Explanation } from "../../intelligence";
 import { useRepository } from "../../state/repository";
+import { Answer } from "./AnalysisStatus";
+import { useJob } from "./analysisJob";
 
 export function ExplanationPanel({ path }: { path: string }) {
 	const { repo } = useRepository();
 	const file = repo.analysis[path];
+	const { start, running, job } = useJob();
 	const [url, setUrl] = useState("");
 	const [models, setModels] = useState<string[]>([]);
 	const [model, choose] = useState("");
@@ -34,6 +32,11 @@ export function ExplanationPanel({ path }: { path: string }) {
 		action: "settings" | "models" | "generate",
 		refresh = false,
 	) {
+		if (action === "generate" && Object.hasOwn(budgets, mode)) {
+			show(undefined);
+			void start({ endpoint: url, model, path, mode: mode as Depth });
+			return;
+		}
 		const controller = new AbortController();
 		request.current = controller;
 		fail("");
@@ -192,7 +195,7 @@ export function ExplanationPanel({ path }: { path: string }) {
 								Generating shares sampled source, paths and dependency details
 								with this endpoint. Check for secrets first.
 							</p>
-							{!progress && (
+							{!progress && !running && (
 								<button
 									type="button"
 									className="viewSource"
@@ -215,74 +218,16 @@ export function ExplanationPanel({ path }: { path: string }) {
 			)}
 			{error && <p role="alert">{error}</p>}
 			{result && <Answer result={result} />}
-		</details>
-	);
-}
-function UnderstandingCoverage({ data: c }: { data: Understanding }) {
-	return (
-		<section className="understanding">
-			<strong>Understanding coverage</strong>
-			<dl>
-				<dt>Package groups</dt>
-				<dd>
-					{c.packages.length} / {c.eligible}
-				</dd>
-				<dt>Files with evidence</dt>
-				<dd>
-					{c.files} / {c.indexed}
-				</dd>
-				<dt>Files summarized</dt>
-				<dd>{c.anchors}</dd>
-				<dt>Functions sampled</dt>
-				<dd>{c.functions}</dd>
-				<dt>Static paths</dt>
-				<dd>
-					{c.paths} · {c.hops} calls
-				</dd>
-			</dl>
-			<details>
-				<summary>Sampled groups</summary>
-				{c.packages.map((p) => (
-					<code key={p}>{p === "." ? "Root files" : p}</code>
-				))}
-			</details>
-		</section>
-	);
-}
-function Answer({ result }: { result: Explanation }) {
-	return (
-		<>
-			<h3>Model interpretation</h3>
-			{result.coverage && <UnderstandingCoverage data={result.coverage} />}
-			{result.total !== undefined && (
-				<small>
-					{result.total} {result.total === 1 ? "summary" : "summaries"} ·{" "}
-					{result.hits} reused
-				</small>
-			)}
-			<p>{result.summary}</p>
-			{result.sampled && <small>Based on selected excerpts</small>}
-			<h3>Source evidence</h3>
-			{result.citations.map((c) => (
+			{result && !file && !running && !job && (
 				<button
-					key={`${c.path}:${c.line}`}
 					type="button"
-					onClick={() => openSource(c.path, c.line)}
+					onClick={() =>
+						start({ endpoint: url, model, path, mode: "standard" })
+					}
 				>
-					<b>
-						{c.path} · L{c.line}
-					</b>
-					<code>
-						{c.kind} · {c.text}
-					</code>
+					Continue with Standard · up to 48 requests
 				</button>
-			))}
-			{result.children?.map((child) => (
-				<details key={child.subject}>
-					<summary>{child.subject}</summary>
-					<Answer result={child} />
-				</details>
-			))}
-		</>
+			)}
+		</details>
 	);
 }
