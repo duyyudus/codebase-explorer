@@ -10,6 +10,7 @@ export function ExplanationPanel({ path }: { path: string }) {
 	const [url, setUrl] = useState("");
 	const [models, setModels] = useState<string[]>([]);
 	const [model, choose] = useState("");
+	const [mode, setMode] = useState("direct");
 	const [symbol, select] = useState("");
 	const [result, show] = useState<Explanation>();
 	const [error, fail] = useState("");
@@ -54,6 +55,7 @@ export function ExplanationPanel({ path }: { path: string }) {
 							consent: true,
 							model,
 							selection: {
+								mode: symbol ? "direct" : mode,
 								path,
 								symbol: symbol === "" ? undefined : Number(symbol),
 							},
@@ -127,6 +129,34 @@ export function ExplanationPanel({ path }: { path: string }) {
 									</select>
 								</label>
 							)}
+							{!symbol && (
+								<label>
+									Depth
+									<select
+										value={mode}
+										disabled={!!progress}
+										onChange={(e) => {
+											setMode(e.target.value);
+											show(undefined);
+										}}
+									>
+										<option value="direct">
+											Quick explanation · 1 request
+										</option>
+										<option value="hierarchy">
+											Hierarchical summary · up to {file ? 2 : 7} requests
+										</option>
+										{file && (
+											<option value="component">
+												Dependency component · up to 3 requests
+											</option>
+										)}
+									</select>
+								</label>
+							)}
+							{!symbol && mode === "component" && (
+								<p>Includes related files across folders.</p>
+							)}
 							<p>
 								Generating shares sampled source, paths and dependency details
 								with this endpoint. Check for secrets first.
@@ -153,28 +183,37 @@ export function ExplanationPanel({ path }: { path: string }) {
 				</div>
 			)}
 			{error && <p role="alert">{error}</p>}
-			{result && (
-				<>
-					<h3>Model interpretation</h3>
-					<p>{result.summary}</p>
-					{result.sampled && <small>Based on selected excerpts</small>}
-					<h3>Source evidence</h3>
-					{result.citations.map((c) => (
-						<button
-							key={`${c.path}:${c.line}`}
-							type="button"
-							onClick={() => openSource(c.path, c.line)}
-						>
-							<b>
-								{c.path} · L{c.line}
-							</b>
-							<code>
-								{c.kind} · {c.text}
-							</code>
-						</button>
-					))}
-				</>
-			)}
+			{result && <Answer result={result} />}
 		</details>
+	);
+}
+function Answer({ result }: { result: Explanation }) {
+	return (
+		<>
+			<h3>Model interpretation</h3>
+			<p>{result.summary}</p>
+			{result.sampled && <small>Based on selected excerpts</small>}
+			<h3>Source evidence</h3>
+			{result.citations.map((c) => (
+				<button
+					key={`${c.path}:${c.line}`}
+					type="button"
+					onClick={() => openSource(c.path, c.line)}
+				>
+					<b>
+						{c.path} · L{c.line}
+					</b>
+					<code>
+						{c.kind} · {c.text}
+					</code>
+				</button>
+			))}
+			{result.children?.map((child) => (
+				<details key={child.subject}>
+					<summary>{child.subject}</summary>
+					<Answer result={child} />
+				</details>
+			))}
+		</>
 	);
 }

@@ -400,3 +400,7 @@ Source reads verify snapshot hashes. Budget serialized UTF-8 bytes and retain so
 ### 10.3 Explain selections with validated source citations in the Inspector
 
 The model receives numbered evidence after explicit consent. Only valid IDs open local source. Label model text separately from observed evidence. A first Qwen4-35B-A3B response for main at examples/simple/simple.cpp focused too much on argument setup, so long excerpts now sample calls across the body.
+
+### 10.4 Build bounded hierarchical summaries from functions and dependency groups
+
+Quick mode uses one request. Optional bottom-up mode combines representative functions, files and import graph groups with at most seven requests. Show child interpretations and original citations. Folder evidence stays inside the selection. Component mode can cross folders.

@@ -25,10 +25,37 @@ export function filesFor(repo: Snapshot, selection: Selection) {
 		rank.set(from, (rank.get(from) ?? 0) + 2);
 		rank.set(to, (rank.get(to) ?? 0) + 1);
 	}
-	const score = (p: string) =>
-		(rank.get(p) ?? 0) +
-		(repo.analysis[p].definitions.some((d) => d.name === "main") ? 100 : 0);
-	return files.sort((a, b) => score(b) - score(a) || a.localeCompare(b));
+	const implementation = (p: string) =>
+		repo.analysis[p].definitions.some(
+			(d) => d.kind === "function" && d.endLine > d.line,
+		);
+	const core = files.filter(
+		(p) => /^(src|lib|core)\//.test(p) && implementation(p),
+	);
+	const entries = files.filter(
+		(p) =>
+			repo.analysis[p].definitions.some((d) => d.name === "main") &&
+			!/(^|\/)(vendor|tests?)\//.test(p),
+	);
+	const top = (paths: string[]) =>
+		paths.sort(
+			(a, b) => (rank.get(b) ?? 0) - (rank.get(a) ?? 0) || a.localeCompare(b),
+		)[0];
+	const start =
+		top(entries.filter((p) => /(^|\/)(simple|minimal|basic)\./.test(p))) ??
+		top(entries);
+	const priority = [
+		start,
+		top(core.filter((p) => !/[.]h(pp|h)?$/.test(p))) ?? top(core),
+	];
+	return [
+		...new Set([
+			...priority.filter(Boolean),
+			...files.sort(
+				(a, b) => (rank.get(b) ?? 0) - (rank.get(a) ?? 0) || a.localeCompare(b),
+			),
+		]),
+	];
 }
 export async function context(
 	root: string,

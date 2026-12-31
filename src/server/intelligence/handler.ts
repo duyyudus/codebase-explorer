@@ -2,8 +2,8 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Snapshot } from "../../index-model";
 import type { Selection } from "../../intelligence";
 import { authorize, client, endpoint, ModelError } from "./client";
-import { context } from "./context";
 import { explain } from "./explain";
+import { plan, summarize } from "./hierarchy";
 
 export function intelligence(
 	root: string,
@@ -42,10 +42,16 @@ export function intelligence(
 				)
 					throw new ModelError("Refresh the selection before generating.");
 				active = controller;
-				const data = await context(root, repo, selection);
-				if (repo !== current())
-					throw new ModelError("Repository changed. Try again.");
-				const result = await explain(api, model, data, signal);
+				const result = await summarize(
+					root,
+					repo,
+					plan(repo, selection),
+					async (data) => {
+						if (repo !== current())
+							throw new ModelError("Repository changed. Try again.");
+						return explain(api, model, data, signal);
+					},
+				);
 				if (repo !== current())
 					throw new ModelError("Repository changed. Try again.");
 				return result;
