@@ -137,3 +137,7 @@ Keywords, numbers, comments, strings and navigable identifiers have theme-aware 
 ### 6.4 Highlight source on demand with Tree-sitter
 
 The source drawer progressively upgrades lexical colors to Tree-sitter spans. A bounded browser cache reuses verified highlights on repeat opens.
+
+### 6.5.1 Extract scoped symbol identities and occurrences
+
+Tree-sitter extracts declarations, prototypes, calls, uses and parent scopes on demand.

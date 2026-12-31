@@ -59,3 +59,7 @@ Highlighting uses a masked copy of the current source to preserve multiline lexi
 After a verified source read the drawer uses lexical colors until the workspace syntax endpoint returns. The endpoint validates the path and hash again, runs ast-grep's asynchronous Tree-sitter parser and walks syntax nodes in batches. It sends per-line UTF-16 spans without retaining trees or modifying the index. C/C++ headers and CUDA use the C++ grammar. JS, TS, TSX, Python and C use their respective grammars.
 
 The browser caches token coordinates by path and content hash, evicting least recently used entries beyond eight files or 100,000 combined lines and tokens. Cached tokens never replace the source check. Failed requests, missing grammars, files above 524,288 UTF-16 units and trees above 200,000 visited nodes retain lexical colors. Individual lines above 16,000 units still render as plain text. Parser recovery, macros and embedded languages can affect token classes. Symbol lookup and reference searches still match names.
+
+### Binding metadata
+
+The server navigation modules extract file-local facts from Tree-sitter on demand. Occurrences carry one-based UTF-16 locations, role and a lexical scope linked to its parent. Declaration identities combine path, owner, name, role and exact location. Facts stay outside the browser snapshot and dependency index.

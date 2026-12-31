@@ -4,7 +4,7 @@ import { Lang, parseAsync, type SgNode } from "@ast-grep/napi";
 import { language } from "../../coverage";
 import { type Style, type SyntaxLines, syntaxLimit } from "../../syntax";
 
-function grammar(path: string) {
+export function grammar(path: string) {
 	switch (language(path)) {
 		case "Python":
 			return "python";

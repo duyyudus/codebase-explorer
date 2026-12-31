@@ -258,3 +258,7 @@ Lint, build, 47 unit tests and 20 browser tests passed. The fork snapshot and vi
 ## 6.4 Highlight source on demand with Tree-sitter
 
 The same production browser scenario ran three times per build on yllama.cpp. First Tree-sitter colors appeared in 79–206 ms across file medians. Repeat opens took 55–57 ms. Peak Node RSS growth rose by 26.2 MiB. See BENCHMARK.md. Lint, build, 50 unit tests, 21 browser tests and snapshot equivalence passed.
+
+## 6.5.1 Extract scoped symbol identities and occurrences
+
+Kept detailed metadata out of startup and the browser snapshot. Same-line native declaration test passed. Baseline server lookup median was 527 ms for 26 lines.
