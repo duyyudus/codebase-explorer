@@ -2,10 +2,17 @@ import { Maximize, Minimize, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { workspaceHeaders } from "../../api/repository";
 import type { Target } from "../../features/search/search-index";
+import { codeOnly } from "../../symbols";
+import { useSymbols } from "./Symbols";
 
 const height = 22;
 function Lines({ text, target }: { text: string; target: Target }) {
 	const lines = useMemo(() => text.split(/\r?\n/), [text]);
+	const code = useMemo(
+		() => codeOnly(text, target.path).split(/\r?\n/),
+		[text, target.path],
+	);
+	const { render, panel } = useSymbols(target.path);
 	const ref = useRef<HTMLDivElement>(null);
 	const [start, setStart] = useState(0);
 	useLayoutEffect(() => {
@@ -19,42 +26,45 @@ function Lines({ text, target }: { text: string; target: Target }) {
 		box.focus({ preventScroll: true });
 	}, [target]);
 	return (
-		<section
-			className="lines"
-			ref={ref}
-			tabIndex={-1}
-			aria-label="Source lines"
-			onScroll={(e) =>
-				setStart(
-					Math.max(0, Math.floor(e.currentTarget.scrollTop / height) - 8),
-				)
-			}
-		>
-			<div
-				style={{
-					height: lines.length * height,
-					paddingTop: start * height,
-					minWidth: "max-content",
-				}}
+		<>
+			{panel}
+			<section
+				className="lines"
+				ref={ref}
+				tabIndex={-1}
+				aria-label="Source lines"
+				onScroll={(e) =>
+					setStart(
+						Math.max(0, Math.floor(e.currentTarget.scrollTop / height) - 8),
+					)
+				}
 			>
-				{lines
-					.slice(start, start + Math.ceil(window.innerHeight / height) + 20)
-					.map((value, index) => {
-						const n = start + index + 1;
-						return (
-							<div
-								key={n}
-								className={
-									n >= target.line && n <= target.endLine ? "marked" : ""
-								}
-							>
-								<span>{n}</span>
-								{value}
-							</div>
-						);
-					})}
-			</div>
-		</section>
+				<div
+					style={{
+						height: lines.length * height,
+						paddingTop: start * height,
+						minWidth: "max-content",
+					}}
+				>
+					{lines
+						.slice(start, start + Math.ceil(window.innerHeight / height) + 20)
+						.map((value, index) => {
+							const n = start + index + 1;
+							return (
+								<div
+									key={n}
+									className={
+										n >= target.line && n <= target.endLine ? "marked" : ""
+									}
+								>
+									<span>{n}</span>
+									{render(value, code[n - 1])}
+								</div>
+							);
+						})}
+				</div>
+			</section>
+		</>
 	);
 }
 export function Drawer({

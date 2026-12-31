@@ -242,3 +242,7 @@ On temporary copies of yllama.cpp 5a76ebf81, median save-to-visible latency fell
 ## 5.6 Adapt live debounce to single saves and filesystem bursts
 
 Compared the fixed timer and adaptive policy on disposable copies of yllama.cpp in headless Edge. Median single-save latency fell from 649 to 412.5 ms. Median first-write-to-render latency for 12-file bursts fell from 1,645.5 to 1,443 ms. Each burst produced one scan. Final snapshots matched full validation. Lint, build, 45 unit tests and 19 browser tests passed. See BENCHMARK.md for raw timings.
+
+## 6.1 Navigate from source identifiers to definitions
+
+46 unit tests and the Storefront browser jump passed. The yllama.cpp baseline matched the saved digest at 1494 ms startup and 884 ms refresh. Name matching keeps overloads visible.

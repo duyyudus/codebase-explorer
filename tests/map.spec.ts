@@ -157,3 +157,22 @@ test("filter groups and focus direct neighbors without losing context", async ({
 	await page.keyboard.press("Alt+ArrowLeft");
 	await expect(page.getByRole("button", { name: "Exit focus" })).toBeVisible();
 });
+test("jump from a call to its definition and back", async ({ page }) => {
+	await page.goto("/");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	await page.locator(".row").first().waitFor();
+	await page.keyboard.press("Control+k");
+	await page.getByRole("combobox").fill("submit");
+	await page.keyboard.press("Enter");
+	await page
+		.getByTitle("Go to definition of charge", { exact: true })
+		.last()
+		.click();
+	await page
+		.locator(".symbols button")
+		.filter({ hasText: "charge.py:" })
+		.click();
+	await expect(page.locator(".marked")).toContainText("def charge");
+	await page.keyboard.press("Alt+ArrowLeft");
+	await expect(page.locator(".marked")).toContainText("def submit");
+});

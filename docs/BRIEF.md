@@ -121,3 +121,7 @@ Live clients receive change notifications over one streaming request per tab. Re
 ### 5.6 Adapt live debounce to single saves and filesystem bursts
 
 Isolated saves wait 65 ms. Additional writes extend the quiet period according to event spacing. Structural changes and batches above 16 paths retain the 300 ms delay. Continuous changes still have a two-second notification deadline.
+
+### 6.1 Navigate from source identifiers to definitions
+
+Select a recognized name and choose a definition to reveal it in the map and drawer. Back restores the previous source.

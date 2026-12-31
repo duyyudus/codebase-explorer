@@ -56,3 +56,39 @@
 .marked span {
 	color: var(--out);
 }
+.symbol {
+	display: inline;
+	padding: 0;
+	border-radius: 0;
+	line-height: inherit;
+}
+.symbol:hover,
+.symbol:focus-visible {
+	color: var(--out);
+	text-decoration: underline;
+}
+.symbols {
+	overflow: auto;
+	max-height: 40%;
+	border-bottom: 1px solid var(--line);
+	font-size: 13px;
+	padding-inline: 12px;
+}
+.symbols > div {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	position: sticky;
+	top: 0;
+	background: var(--paper);
+}
+.symbols strong {
+	color: var(--out);
+}
+.symbols > button {
+	text-align: left;
+	overflow-wrap: anywhere;
+}
+.symbols div button {
+	margin-left: auto;
+}
