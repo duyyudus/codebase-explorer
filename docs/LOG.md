@@ -266,3 +266,7 @@ Kept detailed metadata out of startup and the browser snapshot. Same-line native
 ## 6.5.2 Resolve lexical bindings and shadowing
 
 Python, TypeScript and C++ shadowing tests passed. Later local declarations in Python and JS block an unsafe outer-scope guess.
+
+## 6.5.3 Follow import aliases and namespace qualifiers
+
+Tests cover same-name exports, renamed imports and two C++ namespaces. Indirect exports and dynamic imports can remain uncertain.

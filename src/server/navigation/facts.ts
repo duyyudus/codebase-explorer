@@ -9,8 +9,20 @@ export type Occurrence = Point & {
 	scope: number;
 	role: "use" | "call" | "function" | "prototype" | "type" | "local";
 	owner?: string;
+	qualifier?: string;
 };
-export type Facts = { path: string; parents: number[]; items: Occurrence[] };
+export type Alias = {
+	name: string;
+	original: string;
+	line: number;
+	scope: number;
+};
+export type Facts = {
+	aliases: Alias[];
+	path: string;
+	parents: number[];
+	items: Occurrence[];
+};
 export function identity(path: string, o: Occurrence) {
 	return JSON.stringify([path, o.owner, o.name, o.role, o.line, o.column]);
 }
@@ -32,6 +44,7 @@ export async function extractFacts(
 	const lang = grammar(path);
 	if (!lang || text.length > 1024 * 1024) return;
 	const root = (await parseAsync(lang, text)).root();
+	const aliases: Alias[] = [];
 	const parents = [-1],
 		items: Occurrence[] = [];
 	const native = family(path) === "native";
@@ -48,6 +61,45 @@ export async function extractFacts(
 		if (!entry) break;
 		const [node, scope, owner, parent] = entry;
 		const k = String(node.kind());
+		if (
+			k === "aliased_import" ||
+			k === "import_specifier" ||
+			k === "namespace_import" ||
+			k === "import_clause" ||
+			k === "dotted_name"
+		) {
+			const original = node.field("name")?.text() ?? node.text();
+			const id = node.children().find((n) => n.kind() === "identifier");
+			const alias =
+				node.field("alias")?.text() ??
+				(k === "import_clause" || k === "namespace_import"
+					? id?.text()
+					: undefined);
+			if (
+				alias ||
+				k === "import_specifier" ||
+				(k === "dotted_name" &&
+					parent === "import_from_statement" &&
+					node.parent()?.field("module_name")?.id() !== node.id())
+			) {
+				const stmt = [node, ...node.ancestors()].find((n) =>
+					/^(import_statement|import_from_statement)$/.test(String(n.kind())),
+				);
+				if (stmt)
+					aliases.push({
+						name: alias ?? original,
+						original:
+							k === "namespace_import" ||
+							(stmt.kind() === "import_statement" && family(path) === "python")
+								? "*"
+								: k === "import_clause"
+									? "default"
+									: original,
+						line: stmt.range().start.line + 1,
+						scope,
+					});
+			}
+		}
 		let next = scope,
 			inner = owner;
 		const bind = (id: SgNode | null | undefined, role: Occurrence["role"]) => {
@@ -102,11 +154,22 @@ export async function extractFacts(
 		) {
 			const start = node.range().start;
 			const binding = bindings.get(node.id());
+			const group =
+				/^(qualified_identifier|member_expression|field_expression|attribute)$/.test(
+					parent,
+				)
+					? node.parent()
+					: null;
+			const qualifier =
+				group?.children().at(-1)?.id() === node.id()
+					? group.children()[0]?.text()
+					: undefined;
 			const param =
 				!native &&
 				/^(parameters|formal_parameters|lambda_parameters)$/.test(parent);
 			items.push({
 				name: node.text(),
+				qualifier,
 				line: start.line + 1,
 				column: start.column + 1,
 				scope,
@@ -124,5 +187,5 @@ export async function extractFacts(
 		for (let i = children.length - 1; i >= 0; i--)
 			if (children[i].isNamed()) stack.push([children[i], next, inner, k]);
 	}
-	return { path, parents, items };
+	return { path, parents, items, aliases };
 }

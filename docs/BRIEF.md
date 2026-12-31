@@ -145,3 +145,7 @@ Tree-sitter extracts declarations, prototypes, calls, uses and parent scopes on 
 ### 6.5.2 Resolve lexical bindings and shadowing
 
 Parameter and block declarations take precedence over names in outer scopes.
+
+### 6.5.3 Follow import aliases and namespace qualifiers
+
+The resolver follows indexed dependency sites for Python and JS/TS named imports and compares qualified C++ owners.
