@@ -1,19 +1,20 @@
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
+import { budgets, type Depth } from "../../intelligence";
 import { indexRepository } from "../indexer";
 import { semantics } from "../semantics";
 import { architecture } from "./architecture";
+import { generate } from "./generate";
 import { traceContext, traces } from "./paths";
 
 const root = resolve("tests/fixtures/storefront");
-test("rank only scoped files and diversify packages before repeating siblings", async () => {
+test("rank only scoped files and order package priorities deterministically", async () => {
 	const repo = await indexRepository(root, [], { workers: 1 });
 	const graph = await semantics(root, repo);
 	const files = Object.keys(repo.analysis);
 	const groups = architecture(repo, graph, files, "", "");
-	const packages = groups.map((g) => g.name.split("/")[0]);
-	expect(new Set(packages.slice(0, new Set(packages).size))).toEqual(
-		new Set(packages),
+	expect(groups.map((g) => g.weight)).toEqual(
+		groups.map((g) => g.weight).sort((a, b) => b - a),
 	);
 	expect(architecture(repo, graph, [files[0]], "", "")[0].files).toEqual([
 		files[0],
@@ -27,4 +28,39 @@ test("rank only scoped files and diversify packages before repeating siblings", 
 	expect(data.evidence[0].kind).toBe("resolved call");
 	expect(data.evidence.at(-1)?.kind).toBe("definition");
 	expect(traces(graph, new Set())(steps[0].path)).toEqual([]);
+});
+test("all depth presets bound requests, count evidence and stay inside the selection", async () => {
+	const repo = await indexRepository(root, [], { workers: 1 });
+	for (const mode of Object.keys(budgets) as Depth[]) {
+		const path = mode === "deep" ? "checkout" : "";
+		const sampled = new Set<string>();
+		const answer = await generate(
+			root,
+			repo,
+			{ path, mode },
+			{
+				refresh: true,
+				url: "fixture",
+				model: "test",
+				signal: new AbortController().signal,
+				api: {
+					models: async () => [],
+					complete: async (_m, _s, input) => {
+						expect(Buffer.byteLength(input)).toBeLessThanOrEqual(12000);
+						for (const e of JSON.parse(input).evidence) {
+							if (path) expect(e.path.startsWith(`${path}/`)).toBe(true);
+							sampled.add(e.path);
+						}
+						return JSON.stringify({
+							summary: "Verified fixture",
+							citations: [1],
+						});
+					},
+				},
+			},
+		);
+		expect(answer.total).toBeLessThanOrEqual(budgets[mode]);
+		expect(answer.coverage?.files).toBe(sampled.size);
+		expect(answer.coverage?.packages.length).toBeGreaterThan(1);
+	}
 });

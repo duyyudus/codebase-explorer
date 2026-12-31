@@ -1,6 +1,7 @@
 import type { Snapshot } from "../../index-model";
 import type { Selection } from "../../intelligence";
 import { digest } from "../indexing/source";
+import { adaptive, adaptiveMode } from "./adaptive";
 import { summaryCache } from "./cache";
 import { type Client, ModelError } from "./client";
 import { explain, format, instructions, prompt, validate } from "./explain";
@@ -31,7 +32,12 @@ export async function generate(
 			throw new ModelError("Repository changed. Try again.");
 	}
 	check();
-	const tree = plan(repo, selection);
+	const detailed = adaptiveMode(selection.mode)
+		? await adaptive(root, repo, selection, options.directory)
+		: undefined;
+	check();
+	const tree = detailed?.tree ?? plan(repo, selection);
+	const sampled = new Set<string>();
 	const total = size(tree);
 	let completed = 0,
 		hits = 0;
@@ -40,6 +46,7 @@ export async function generate(
 	try {
 		const result = await summarize(root, repo, tree, async (data, node) => {
 			check();
+			for (const e of data.evidence) sampled.add(e.path);
 			const key = digest(
 				JSON.stringify([
 					url,
@@ -47,7 +54,9 @@ export async function generate(
 					instructions,
 					format(data.evidence.length),
 					prompt(data),
-					node.files.slice(0, 3).map((p) => repo.analysis[p].sourceHash),
+					node.files
+						.slice(0, node.steps ? 5 : 3)
+						.map((p) => repo.analysis[p].sourceHash),
 					node.children.map((n) => ids.get(n)),
 				]),
 			);
@@ -77,7 +86,14 @@ export async function generate(
 			return answer;
 		});
 		check();
-		return { ...result, hits, total };
+		return {
+			...result,
+			hits,
+			total,
+			coverage: detailed
+				? { ...detailed.coverage, files: sampled.size }
+				: undefined,
+		};
 	} finally {
 		cache?.close();
 	}

@@ -1,5 +1,7 @@
+import type { Selection } from "../src/intelligence";
 import { localCache } from "../src/server/cache/sqlite";
 import { indexRepository } from "../src/server/indexer";
+import { adaptive, adaptiveMode } from "../src/server/intelligence/adaptive";
 import { client, endpoint } from "../src/server/intelligence/client";
 import { generate } from "../src/server/intelligence/generate";
 import { plan } from "../src/server/intelligence/hierarchy";
@@ -11,14 +13,18 @@ if (!root)
 	);
 const config = endpoint();
 const repo = await indexRepository(root, [], { openCache: localCache() });
-const selection = {
+const selection: Selection = {
 	path: process.argv[3]?.startsWith("--") ? "" : (process.argv[3] ?? ""),
-	mode: "hierarchy" as const,
+	mode: (process.argv.find((a) => a.startsWith("--depth="))?.split("=")[1] ??
+		"hierarchy") as Selection["mode"],
 };
 console.log(
 	config.url,
-	JSON.stringify(plan(repo, selection), (key, value) =>
-		key === "files" ? value.slice(0, 3) : value,
+	JSON.stringify(
+		adaptiveMode(selection.mode)
+			? (await adaptive(root, repo, selection)).tree
+			: plan(repo, selection),
+		(key, value) => (key === "files" ? value.slice(0, 3) : value),
 	),
 );
 if (process.argv.includes("--share")) {
@@ -34,7 +40,7 @@ if (process.argv.includes("--share")) {
 			url: config.url,
 			model,
 			signal,
-			refresh: i === 0,
+			refresh: i === 0 && !process.argv.includes("--resume"),
 			progress: console.log,
 		});
 		console.log({
@@ -42,6 +48,7 @@ if (process.argv.includes("--share")) {
 			peakMiB: Math.round(process.resourceUsage().maxRSS / 1024),
 			hits,
 			total,
+			coverage: answer.coverage,
 			summary: answer.summary,
 			citations: answer.citations.map((c) => [c.path, c.line]),
 		});

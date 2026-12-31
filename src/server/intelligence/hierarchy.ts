@@ -3,7 +3,9 @@ import type { Context, Explanation, Selection } from "../../intelligence";
 import { components } from "../semantics/components";
 import { ModelError } from "./client";
 import { context, filesFor } from "./context";
+import { traceContext } from "./paths";
 export type Plan = {
+	steps?: Parameters<typeof traceContext>[2];
 	label: string;
 	selection: Selection;
 	files: string[];
@@ -106,19 +108,24 @@ export async function summarize(
 	const children: Explanation[] = [];
 	for (const child of node.children)
 		children.push(await summarize(root, repo, child, generate));
-	const data = await context(
-		root,
-		repo,
-		node.selection,
-		children.length ? 5200 : 9000,
-		node.files,
-	);
+	const data = node.steps
+		? await traceContext(root, repo, node.steps)
+		: await context(
+				root,
+				repo,
+				node.selection,
+				children.length ? 5200 : 9000,
+				node.files,
+			);
 	if (children.length) {
 		data.subject = node.label;
 		data.sampled = true;
 		data.priorInterpretations = children.map((s) => s.summary.slice(0, 400));
 		for (const child of children)
-			for (const citation of child.citations.slice(0, 2)) {
+			for (const citation of child.citations.slice(
+				0,
+				children.length > 2 ? 1 : 2,
+			)) {
 				if (
 					!data.evidence.some(
 						(e) => e.path === citation.path && e.line === citation.line,
@@ -126,6 +133,14 @@ export async function summarize(
 				)
 					data.evidence.push(citation);
 			}
+		while (
+			Buffer.byteLength(JSON.stringify(data)) > 10600 &&
+			data.priorInterpretations.some((x) => x.length > 100)
+		) {
+			data.priorInterpretations = data.priorInterpretations.map((x) =>
+				x.slice(0, Math.floor(x.length * 0.8)),
+			);
+		}
 	}
 	return { ...(await generate(data, node)), subject: node.label, children };
 }

@@ -27,6 +27,11 @@ export function architecture(
 	readme: string,
 	scope: string,
 ) {
+	const callers = new Set(
+		graph.edges
+			.filter((e) => e.confidence === "Resolved" && e.target)
+			.map((e) => e.path),
+	);
 	const scores = new Map<string, number>();
 	const boost = (p: string, n: number) =>
 		scores.set(p, (scores.get(p) ?? 0) + n);
@@ -36,8 +41,9 @@ export function architecture(
 	}
 	for (const { path, target, confidence } of graph.edges) {
 		if (!target || confidence !== "Resolved" || target.path === path) continue;
-		boost(path, 2);
-		boost(target.path, 3);
+		const cross = path.split("/")[0] !== target.path.split("/")[0];
+		boost(path, cross ? 6 : 2);
+		boost(target.path, cross ? 12 : 3);
 	}
 	for (const item of graph.api) boost(item.path, 2);
 	for (const group of graph.components)
@@ -57,8 +63,14 @@ export function architecture(
 		const name = parts.slice(0, 2).join("/") || ".";
 		const score =
 			Math.log2(1 + (scores.get(path) ?? 0)) +
-			(defs.some((d) => d.name === "main") ? 4 : 0) +
+			(defs.some((d) => d.name === "main") ? 1 : 0) +
 			(entry.has(path) ? 2 : 0) +
+			(callers.has(path) ? 4 : 0) -
+			(/\.(?:h|hh|hpp|hxx|cuh)$/i.test(path) ? 5 : 0) +
+			(/\/(simple|minimal|basic)\./.test(path) && entry.has(path) ? 12 : 0) -
+			(/^(scripts|skills)\//.test(path) ? 4 : 0) +
+			(/^(src|lib|core)\//.test(path) ? 3 : 0) -
+			Math.max(0, parts.length - 2) * 1.5 +
 			(defs.some(
 				(d) => ["function", "method"].includes(d.kind) && d.endLine > d.line,
 			)
@@ -88,5 +100,7 @@ export function architecture(
 		(seen.has(key) ? rest : first).push(g);
 		seen.add(key);
 	}
-	return [...first, ...rest];
+	return [...first, ...rest.map((g) => ({ ...g, weight: g.weight - 3 }))].sort(
+		(a, b) => b.weight - a.weight,
+	);
 }

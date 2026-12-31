@@ -420,3 +420,7 @@ Rank eligible files by imports, resolved cross-file calls, API exposure, entry p
 ### 10.6b Follow scoped resolved calls with source evidence
 
 Rank callers by entry point, connectivity and cross-file reach. Follow at most four resolved links, excluding cycles, declarations and out-of-scope files. Verify source hashes for each cited hop.
+
+### 10.6c Budget adaptive depth and synthesize package summaries
+
+Standard, Deep and Comprehensive cap requests at 48, 192 and 480. Package synthesis uses at most four children. Early yllama.cpp inspection found too many auxiliary scripts, so the ranking now balances diversity against cross-package links, implementation files and resolved callers. Standard selects 12 anchor files across nine groups, including the example, context, model and backend.

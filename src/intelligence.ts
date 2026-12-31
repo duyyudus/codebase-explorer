@@ -1,7 +1,19 @@
+export const budgets = { standard: 48, deep: 192, comprehensive: 480 };
+export type Depth = keyof typeof budgets;
+export type Understanding = {
+	packages: string[];
+	eligible: number;
+	files: number;
+	indexed: number;
+	paths: number;
+	hops: number;
+	functions: number;
+	anchors: number;
+};
 export type Selection = {
 	path: string;
 	symbol?: number;
-	mode?: "direct" | "hierarchy" | "component";
+	mode?: "direct" | "hierarchy" | "component" | Depth;
 };
 export type Evidence = {
 	path: string;
@@ -17,6 +29,7 @@ export type Context = {
 };
 export type Explanation = {
 	summary: string;
+	coverage?: Understanding;
 	hits?: number;
 	total?: number;
 	subject?: string;
