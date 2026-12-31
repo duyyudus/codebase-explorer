@@ -8,6 +8,7 @@ import { set } from "../../state/history";
 import { useRepository } from "../../state/repository";
 import { fitOptions, useView } from "../../state/view";
 import { Drawer } from "../source/SourceDrawer";
+import { ColumnNavigator } from "./ColumnNavigator";
 import { DependencyEdges } from "./DependencyEdges";
 import { placeFold } from "./fold";
 import { anchors, assignments, layout, width } from "./layout";
@@ -142,6 +143,7 @@ export function RepositoryMap({
 				/>{" "}
 			</ReactFlow>
 			<Zoom />
+			{!source && <ColumnNavigator cards={cards} />}
 			{source && (
 				<Drawer
 					key={source.path + repo.analysis[source.path].sourceHash}

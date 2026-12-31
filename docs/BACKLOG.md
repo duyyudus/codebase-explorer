@@ -119,11 +119,9 @@ Exit when the user test works using either keyboard or pointer.
 ### 8. UI and UX refinement
 
 - [x] Widen the inspector, explain dependency tools and separate source, coverage and link details.
-
-- [ ] Restore workspace state across sessions.
 - [x] Combine adaptive masonry with multi-column packages, stable starting columns, and a zoomable overview.
 - [x] Keep expanding packages anchored and move overlapping neighbors down or right.
-- [ ] Evaluate navigation in deep packages that flow across several columns.
+- [x] Evaluate deep multi-column packages and add folder labels, adjacent-column navigation and parent jumps.
 - [x] Use repository-relative package paths for stable default colors on the map and in the inspector.
 - [x] Avoid package color collisions and vary inherited folder colors by depth in both themes.
 

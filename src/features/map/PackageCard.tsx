@@ -17,6 +17,7 @@ import { select, toggle } from "../../state/actions";
 import { camera } from "../../state/history";
 import { useRepository } from "../../state/repository";
 import { useView } from "../../state/view";
+import { detailZoom } from "./columns";
 import {
 	type Card,
 	headerHeight,
@@ -72,7 +73,7 @@ function PackageCard({
 			top + h / z / rowHeight < -2
 		)
 			return "none";
-		if (z < 0.22 && card.rows.length > 1) return "overview";
+		if (z < detailZoom && card.rows.length > 1) return "overview";
 		const first = Math.max(0, Math.floor(left)),
 			last = Math.min(card.columns, Math.ceil(left + w / z / stride));
 		const start = Math.max(0, Math.floor(top / 5) * 5 - 3),
@@ -188,7 +189,7 @@ function PackageCard({
 							type="button"
 							aria-label={p}
 							aria-pressed={sel === p}
-							className="label"
+							className={!i && card.columns > 1 ? "label wideHeader" : "label"}
 							onClick={() => select(p)}
 						>
 							{!count ? (
@@ -220,6 +221,26 @@ function PackageCard({
 								</strong>
 							)}
 							{count > 0 && <small>{count}</small>}
+							{!i &&
+								card.columns > 1 &&
+								range !== "overview" &&
+								Array.from({ length: card.columns - 1 }, (_, n) => {
+									const first = card.rows[1 + (n + 1) * card.perColumn].path;
+									const folder = first.slice(0, first.lastIndexOf("/"));
+									return (
+										<span
+											key={first}
+											className="continuation"
+											aria-hidden="true"
+											style={{ left: (n + 1) * stride }}
+										>
+											<span>
+												{n + 2}/{card.columns}
+											</span>
+											<bdi>{folder}</bdi>
+										</span>
+									);
+								})}
 							{!count && status(repo, p) !== "Analyzed" && (
 								<small className="state" data-state={status(repo, p)}>
 									{status(repo, p)}

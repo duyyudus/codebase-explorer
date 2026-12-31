@@ -185,3 +185,7 @@ Cycles shows mutually reachable groups repository-wide or for a selection. Choos
 ### Inspector readability
 
 The responsive inspector identifies the selection type, explains each exploration tool, and separates source statements from incoming and outgoing links. Parser details and index notes are collapsed by default.
+
+### Phase 8 · Deep package navigation
+
+Continuation headers show the column number and the first row’s parent folder. Above the zoom controls, the navigator follows the map center. Use the arrows to move across columns, the column number to jump to its first row, or the folder name to center the parent. These actions preserve zoom and selection.

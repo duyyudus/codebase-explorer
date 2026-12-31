@@ -379,3 +379,65 @@ test("closing packages out of order restores every node and the camera", async (
 	await expect.poll(positions).toEqual(start);
 	expect(await viewport.getAttribute("style")).toBe(camera);
 });
+test("navigate deep column continuations without changing selection or zoom", async ({
+	page,
+}) => {
+	const parent = "ui/apps/chat/components/widgets";
+	const files = Array.from({ length: 1000 }, (_, i) => `${parent}/item${i}.ts`);
+	const repo = { name: "deep", files, analysis: {}, issues: [], sites: [] };
+	await page.route("**/api/index", (r) => r.fulfill({ json: repo }));
+	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	await page.locator(".row").first().waitFor();
+	await page.keyboard.press("Control+k");
+	await page.getByRole("combobox").fill("item999.ts");
+	await page.keyboard.press("Enter");
+	const bar = page.getByLabel("Package column navigation");
+	await expect(bar).toContainText(parent);
+	await expect(page.locator(".continuation").last()).toContainText(parent);
+	const next = page.getByTitle("Next column"),
+		previous = page.getByTitle("Previous column");
+	await expect(next).toBeDisabled();
+	await previous.click();
+	await expect(next).toBeEnabled();
+	await next.click();
+	await expect(page.locator(".row.selected")).toBeInViewport();
+	await page.getByTitle("Go to top of column").click();
+	await expect(next).toBeDisabled();
+	await page
+		.getByRole("button", { name: `Center parent folder ${parent}` })
+		.click();
+	await expect(page.getByLabel(parent, { exact: true })).toBeInViewport();
+	await expect(previous).toBeDisabled();
+	await expect(page.locator(".zoom")).toContainText("100%");
+	await expect(page.locator("aside h2")).toHaveText("item999.ts");
+	await page
+		.getByRole("button", { name: `Collapse ${parent}`, exact: true })
+		.click();
+	await expect(bar).toHaveCount(0);
+});
+test("selected column headers follow the package text color in both themes", async ({
+	page,
+}) => {
+	const files = Array.from({ length: 54 }, (_, i) => `tests/file${i}.py`);
+	await page.route("**/api/index", (r) =>
+		r.fulfill({
+			json: { name: "wide", files, analysis: {}, issues: [], sites: [] },
+		}),
+	);
+	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	await page.getByLabel("Expand tests", { exact: true }).click();
+	await page.getByLabel("tests", { exact: true }).click();
+	const header = page.locator(".row.top.selected");
+	for (const theme of ["dark", "light"]) {
+		if (theme === "light")
+			await page.getByTitle("Switch to light mode").click();
+		const color = await header.evaluate((el) => getComputedStyle(el).color);
+		await expect(header.locator(".continuation span")).toHaveCSS(
+			"color",
+			color,
+		);
+		await expect(header.locator(".continuation bdi")).toHaveCSS("color", color);
+	}
+});

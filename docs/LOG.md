@@ -326,3 +326,11 @@ Verified all 56 cyclic file members and four top-level members on yllama.cpp. Th
 Expanded the desktop panel from 288 px to 352–460 px, with a 310 px sidebar on smaller screens and a full-width lower panel on mobile. Ranked top-level items by outgoing links and limited the initial relationship list to six groups per direction. Checked yllama.cpp in both themes and tested layout at 1440, 1280, 820 and 390 px. Lint, build, 78 unit tests and 28 browser tests passed.
 
 Centralized coverage placement in the inspector and reused the scoped dependency list for diagnostics. The responsive layout test also verifies that opening the notes exposes dependency resolution.
+
+## Phase 8 · Deep packages
+
+Removed session restoration from scope at the user’s request. With all files open on yllama.cpp 5a76ebf81, ggml spans 17 columns and ui spans 16. All 31 continuation columns across those two packages start inside nested folders. The existing header and camera controls now provide context without changing layout or dependency anchors.
+
+In Edge, entered ggml column 17 from the overview, jumped to sum_rows.comp, moved to column 16 and back, and centered the vulkan-shaders parent in column 15 at 100% zoom. A 1,000-file browser fixture also covers preserved selection and collapsing the package. Lint, build, 79 unit tests and 30 browser tests passed.
+
+Selected continuation headers now inherit the package text color. Verified the column number and folder path in Edge in both themes with a 54-file fixture.
