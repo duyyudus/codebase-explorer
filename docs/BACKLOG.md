@@ -99,7 +99,7 @@ Exit when the user test works using either keyboard or pointer.
 - [x] 6.4 Add on-demand Tree-sitter highlighting, bounded caching and lexical fallback. Benchmark source latency and memory on yllama.cpp.
 
 - [x] 6.5.1 Extract symbol identities, lexical scopes and occurrences.
-- [ ] 6.5.2 Resolve lexical bindings and shadowing.
+- [x] 6.5.2 Resolve lexical bindings and shadowing.
 - [ ] 6.5.3 Follow imports, aliases and qualified names.
 - [ ] 6.5.4 Filter receivers and overloads.
 - [ ] 6.5.5 Show confidence in definition and reference navigation.

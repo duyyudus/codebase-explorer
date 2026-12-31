@@ -141,3 +141,7 @@ The source drawer progressively upgrades lexical colors to Tree-sitter spans. A 
 ### 6.5.1 Extract scoped symbol identities and occurrences
 
 Tree-sitter extracts declarations, prototypes, calls, uses and parent scopes on demand.
+
+### 6.5.2 Resolve lexical bindings and shadowing
+
+Parameter and block declarations take precedence over names in outer scopes.

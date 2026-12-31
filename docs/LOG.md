@@ -262,3 +262,7 @@ The same production browser scenario ran three times per build on yllama.cpp. Fi
 ## 6.5.1 Extract scoped symbol identities and occurrences
 
 Kept detailed metadata out of startup and the browser snapshot. Same-line native declaration test passed. Baseline server lookup median was 527 ms for 26 lines.
+
+## 6.5.2 Resolve lexical bindings and shadowing
+
+Python, TypeScript and C++ shadowing tests passed. Later local declarations in Python and JS block an unsafe outer-scope guess.
