@@ -224,3 +224,18 @@ test("source and navigation remain usable when highlighting fails", async ({
 		.click();
 	await expect(page.locator(".symbols")).toContainText("charge.py");
 });
+test("trace a two-hop import and open source evidence", async ({ page }) => {
+	await page.goto("/");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	await page.getByLabel("checkout", { exact: true }).click();
+	await page.getByRole("button", { name: "Trace path" }).click();
+	const target = page.getByLabel("Dependency endpoint");
+	await target.fill("payments/gateways/client.py");
+	await target.press("Enter");
+	await expect(page.locator(".chain .endpoint")).toHaveCount(3);
+	await page.locator(".chain .evidence").last().click();
+	await expect(page.locator(".marked")).toContainText("import authorize");
+	await page.getByTitle("Close source").click();
+	await page.getByText("Reverse direction").click();
+	await expect(page.locator(".architecture")).toContainText("No directed path");
+});

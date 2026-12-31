@@ -77,3 +77,7 @@ Files above 1,048,576 UTF-16 units or 300,000 visited nodes skip detailed extrac
 ### Focused native reference reads
 
 The reference scanner keeps eight verified reads in flight and processes them in snapshot order. The SQLite revision digest streams file entries in the existing format. Native reference queries still parse complete files. For inputs under 250,000 UTF-16 units the traversal skips subtrees whose normalized text lacks the queried name. Same-name declarations and ancestor scopes remain visible. Qualified occurrences trigger a complete walk of the same tree to include receiver declarations. Larger files, Python and web languages retain the original traversal. Focused requests can reuse complete facts but never write partial facts into the complete-file cache. The final reference list remains cacheable. A different symbol in a previously visited file can therefore require a new parse.
+
+### Architecture exploration
+
+Inspector tools build adjacency maps on demand from the current snapshot's local dependency sites. A directed multi-source breadth-first search finds a shortest continuous file path between selected file or folder boundaries. Duplicate edges prefer explicit evidence. Each step retains its original source coordinates for the drawer. The analysis is independent of map folding and viewport culling.

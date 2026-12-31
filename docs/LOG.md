@@ -308,3 +308,7 @@ Replaced the individual free-slot search with a shared horizontal shift. Each af
 ## Out-of-order package collapse
 
 Opening src, common and app, then closing src left a card one column too far right. Later folds had changed which rows intersected, so subtracting the last displacement could miss a card. Manual folds now share the starting bounds and replay the remaining size changes in their original order. The regression compares every intermediate layout across six opening orders and six closing orders. The browser test compares all node transforms with one package left and again after the final collapse.
+
+## 7.1 Trace directed dependency paths between files and folders
+
+The Storefront browser test and two graph tests passed. On yllama.cpp the path from examples/simple/simple.cpp to ggml/include/ggml.h runs through include/llama.h. Median lookup was 0.079 ms after indexing the links. The standard test port was occupied so Playwright ran on 43617.

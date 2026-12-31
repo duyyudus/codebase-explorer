@@ -112,9 +112,9 @@ Exit when the user test works using either keyboard or pointer.
 
 ### 7. Architecture exploration
 
-- [ ] Trace dependency paths between files or packages.
-- [ ] Show which files and packages a change could affect.
-- [ ] Detect and visualize circular dependencies.
+- [x] 7.1 Trace dependency paths between files or packages.
+- [ ] 7.2 Show which files and packages a change could affect.
+- [ ] 7.3 Detect and visualize circular dependencies.
 
 ### 8. UI and UX refinement
 

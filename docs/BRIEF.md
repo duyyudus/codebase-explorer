@@ -169,3 +169,7 @@ Native reference searches skip unrelated syntax branches and preserve full recei
 ## Package expansion
 
 Manual expansion keeps the package and camera fixed. The stack beneath it moves down in order and moves back up on collapse. When a package grows wider, cards to its right across the affected rows shift together by the added width, preserving their order and spacing. They shift back when it narrows. Packages can close in any order. Returning all packages to their starting sizes restores every original position.
+
+### 7.1 Trace directed dependency paths between files and folders
+
+Trace path shows the shortest import chain in either direction and opens the source for each hop.

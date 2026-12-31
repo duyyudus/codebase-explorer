@@ -86,3 +86,47 @@ summary {
 	border: 1px solid var(--line);
 	width: 100%;
 }
+
+.architecture {
+	font-size: 12px;
+	padding: 10px 0;
+}
+.architecture .tools {
+	display: flex;
+	gap: 4px;
+}
+.architecture .tools button {
+	border: 1px solid var(--line);
+	gap: 4px;
+	flex: 1;
+	white-space: nowrap;
+	padding: 7px 4px;
+}
+.architecture .tools button[aria-pressed="true"],
+.architecture .endpoint {
+	background: color-mix(in srgb, var(--out) 10%, var(--paper));
+	color: var(--out);
+}
+.architecture .pick,
+.architecture .endpoint,
+.architecture .evidence {
+	width: 100%;
+	justify-content: flex-start;
+	text-align: left;
+	overflow-wrap: anywhere;
+}
+.architecture svg {
+	flex: none;
+}
+.architecture .direction,
+.architecture .evidence {
+	color: var(--mut);
+}
+.architecture .evidence {
+	padding-left: 12px;
+}
+.chain {
+	list-style: none;
+	padding: 0;
+	margin: 8px 0;
+}

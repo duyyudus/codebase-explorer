@@ -4,9 +4,9 @@ import type { project } from "../../graph/dependencies";
 import { reveal } from "../../state/actions";
 import { set } from "../../state/history";
 import { useRepository } from "../../state/repository";
-
 import { useView } from "../../state/view";
 import { AnalysisPanel } from "./AnalysisPanel";
+import { Architecture } from "./Architecture";
 import { Relations } from "./Relations";
 export function Inspector({ links }: { links: ReturnType<typeof project> }) {
 	const { colors, files, maxImports, repo, rootCounts, roots, sample, sites } =
@@ -34,6 +34,7 @@ export function Inspector({ links }: { links: ReturnType<typeof project> }) {
 				<>
 					<h2>{sel.split("/").at(-1)}</h2>
 					<code>{sel}</code>
+					<Architecture path={sel} />
 					<AnalysisPanel key={sel} path={sel} />
 					{(!files.includes(sel) || Object.hasOwn(repo.analysis, sel)) && (
 						<Relations group={links.outgoing} inward={false} />
