@@ -101,7 +101,7 @@ Exit when the user test works using either keyboard or pointer.
 - [x] 6.5.1 Extract symbol identities, lexical scopes and occurrences.
 - [x] 6.5.2 Resolve lexical bindings and shadowing.
 - [x] 6.5.3 Follow imports, aliases and qualified names.
-- [ ] 6.5.4 Filter receivers and overloads.
+- [x] 6.5.4 Filter receivers and overloads.
 - [ ] 6.5.5 Show confidence in definition and reference navigation.
 - [ ] 6.5.6 Cache metadata, invalidate stale results and validate against yllama.cpp.
 

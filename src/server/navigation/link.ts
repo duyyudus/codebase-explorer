@@ -1,7 +1,8 @@
 import type { Site } from "../../graph/dependencies";
 import type { Candidate, Resolution } from "../../navigation";
 import type { Facts, Occurrence } from "./facts";
-import { local, result } from "./resolve";
+import { narrow } from "./hints";
+import { local, result, visibleBindings } from "./resolve";
 
 export function imported(f: Facts, o: Occurrence) {
 	for (let scope = o.scope; scope >= 0; scope = f.parents[scope]) {
@@ -19,7 +20,12 @@ export function link(
 	sites: Site[],
 ): Resolution {
 	const binding = o.qualifier ? undefined : local(f, o);
-	if (binding?.matches.every((d) => d.kind !== "prototype")) return binding;
+	if (binding?.matches.every((d) => d.kind !== "prototype")) {
+		const filtered = narrow(binding.matches, o.arity);
+		return filtered.length === binding.matches.length
+			? binding
+			: result(filtered, "Lexical scope and argument count", false);
+	}
 	const alias = imported(f, o);
 	const deps = sites.filter((s) => s.from === f.path);
 	const name =
@@ -27,6 +33,24 @@ export function link(
 			? alias.original
 			: o.name;
 	let matches = pool.filter((d) => d.name === name);
+	matches = narrow(matches, o.arity);
+	if (o.qualifier) {
+		const vars = visibleBindings(f, o, o.qualifier);
+		const receiver = vars?.length === 1 ? vars[0].type : undefined;
+		if (receiver) {
+			const typed = narrow(
+				pool.filter((d) => d.name === o.name && d.owner === receiver),
+				o.arity,
+			);
+			const bodies = typed.filter((d) => d.kind === "function");
+			if (typed.length)
+				return result(
+					bodies.length ? bodies : typed,
+					`Receiver type ${receiver}`,
+					false,
+				);
+		}
+	}
 	if (alias) {
 		const paths = new Set(
 			deps.filter((s) => s.line === alias.line).map((s) => s.to),

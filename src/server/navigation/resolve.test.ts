@@ -53,3 +53,27 @@ test("qualified namespace beats another same-name function", async () => {
 		link(f, f.items[f.items.length - 1], pool, []).matches.map((d) => d.owner),
 	).toEqual(["B"]);
 });
+test.each([
+	[
+		"x.cpp",
+		"struct Model{void load(){} void load(int x){} }; struct Config{void load(){} }; void init(){Model m; m.load(1);}",
+	],
+	[
+		"x.ts",
+		"class Model{load(x:number){}} class Config{load(){}} const m: Model = new Model(); m.load(1);",
+	],
+	[
+		"x.py",
+		"class Model:\n def load(self,x): pass\nclass Config:\n def load(self): pass\nm=Model()\nm.load(1)",
+	],
+])("filter by receiver and argument count in %s", async (path, text) => {
+	const f = await extractFacts(path, text);
+	const call = f?.items.find((o) => o.name === "load" && o.qualifier === "m");
+	if (!f || !call) throw Error();
+	const pool = f.items
+		.filter((d) => d.role === "function")
+		.map((d) => candidate(path, d));
+	const r = link(f, call, pool, []);
+	expect(r.matches.map((d) => d.owner)).toEqual(["Model"]);
+	expect(r.confidence).toBe("Probable");
+});

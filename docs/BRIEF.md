@@ -149,3 +149,7 @@ Parameter and block declarations take precedence over names in outer scopes.
 ### 6.5.3 Follow import aliases and namespace qualifiers
 
 The resolver follows indexed dependency sites for Python and JS/TS named imports and compares qualified C++ owners.
+
+### 6.5.4 Filter receiver and overload candidates
+
+Declared types, constructor assignments and argument counts refine method candidates.

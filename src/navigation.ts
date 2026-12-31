@@ -6,6 +6,7 @@ export type Candidate = Location & {
 	kind: string;
 	name: string;
 	owner?: string;
+	arity?: number;
 };
 export type Resolution = {
 	confidence: Confidence;

@@ -2,6 +2,7 @@ import { setImmediate } from "node:timers/promises";
 import { parseAsync, type SgNode } from "@ast-grep/napi";
 import { family } from "../../symbols";
 import { grammar } from "../analyzers/syntax";
+import { arity, typeHint } from "./hints";
 
 export type Point = { line: number; column: number };
 export type Occurrence = Point & {
@@ -10,6 +11,8 @@ export type Occurrence = Point & {
 	role: "use" | "call" | "function" | "prototype" | "type" | "local";
 	owner?: string;
 	qualifier?: string;
+	type?: string;
+	arity?: number;
 };
 export type Alias = {
 	name: string;
@@ -50,7 +53,7 @@ export async function extractFacts(
 	const native = family(path) === "native";
 	const bindings = new Map<
 		number,
-		{ role: Occurrence["role"]; scope: number; owner?: string }
+		Omit<Occurrence, "line" | "column" | "name">
 	>();
 	const stack: [SgNode, number, string, string][] = [[root, 0, "", ""]];
 	let count = 0;
@@ -110,6 +113,14 @@ export async function extractFacts(
 				role,
 				scope,
 				owner: prefix || owner || undefined,
+				type: role === "local" ? typeHint(node) : undefined,
+				arity:
+					role === "function" || role === "prototype"
+						? arity(
+								node.field("parameters") ??
+									declarator(node)?.field("parameters"),
+							)
+						: undefined,
 			});
 		};
 		if (functions.test(k) || containers.test(k)) {
@@ -164,18 +175,25 @@ export async function extractFacts(
 				group?.children().at(-1)?.id() === node.id()
 					? group.children()[0]?.text()
 					: undefined;
+			const call = qualifier
+				? group?.parent()
+				: /^(call|call_expression)$/.test(parent)
+					? node.parent()
+					: null;
+			const argc = call ? arity(call.field("arguments")) : undefined;
 			const param =
 				!native &&
 				/^(parameters|formal_parameters|lambda_parameters)$/.test(parent);
 			items.push({
 				name: node.text(),
+				arity: argc,
 				qualifier,
 				line: start.line + 1,
 				column: start.column + 1,
 				scope,
 				role: param
 					? "local"
-					: /^(call|call_expression)$/.test(parent)
+					: argc !== undefined || /^(call|call_expression)$/.test(parent)
 						? "call"
 						: "use",
 				...binding,

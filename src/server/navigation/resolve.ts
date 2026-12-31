@@ -4,7 +4,16 @@ import { type Facts, identity, type Occurrence } from "./facts";
 
 export function candidate(path: string, o: Occurrence): Candidate {
 	const { line, column, name, role: kind, owner } = o;
-	return { path, line, column, name, kind, owner, id: identity(path, o) };
+	return {
+		path,
+		line,
+		column,
+		name,
+		kind,
+		owner,
+		arity: o.arity,
+		id: identity(path, o),
+	};
 }
 export function result(
 	matches: Candidate[],

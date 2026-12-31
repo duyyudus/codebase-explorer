@@ -270,3 +270,7 @@ Python, TypeScript and C++ shadowing tests passed. Later local declarations in P
 ## 6.5.3 Follow import aliases and namespace qualifiers
 
 Tests cover same-name exports, renamed imports and two C++ namespaces. Indirect exports and dynamic imports can remain uncertain.
+
+## 6.5.4 Filter receiver and overload candidates
+
+Three language fixtures select Model.load over Config.load. Type hints and arity give probable matches. Unknown arities stay eligible.
