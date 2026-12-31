@@ -346,3 +346,7 @@ Tree-sitter extracts bounded signatures, ownership, spans and arity separately f
 ### 9.3 Link source calls to compatible definitions with confidence
 
 Recorded caller and call-site coordinates. Lookups use language, owner, argument count, direct dependency and prototype evidence. Unknown receivers and ties do not get speculative edges.
+
+### 9.4 Expose interface candidates and cross-package calls
+
+Each interface carries its evidence, including weak conventions. Crossings reference linked calls and use the map’s top-level package boundaries.

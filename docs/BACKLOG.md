@@ -136,7 +136,7 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 - [x] 9.1 Identify entry points, executable targets and libraries.
 - [x] 9.2 Extend symbol extraction with function, method and class signatures.
 - [x] 9.3 Resolve calls between functions with confidence and source locations.
-- [ ] 9.4 Identify public interfaces and cross-package calls.
+- [x] 9.4 Identify public interfaces and cross-package calls.
 - [ ] 9.5 Suggest logical components from dependency relationships across folder boundaries.
 - [ ] 9.6 Persist semantic results and refresh affected entries incrementally.
 - [ ] 9.7 Validate accuracy, latency and memory on real repositories including yllama.cpp.
