@@ -1,5 +1,6 @@
 import type { Guide, Location } from "../guide";
 import type { Snapshot } from "../index-model";
+import { componentMap } from "./component-map";
 import { overviewText } from "./intelligence/architecture";
 import { filesFor } from "./intelligence/context";
 import { type SemanticGraph, semantics } from "./semantics";
@@ -100,7 +101,7 @@ export function orient(repo: Snapshot, g: SemanticGraph): Guide {
 		);
 		if (d) add(p, d.line, `Explore ${d.name}`);
 	}
-	return { entries, reading };
+	return { entries, reading, ...componentMap(repo, g) };
 }
 export async function buildGuide(root: string, repo: Snapshot) {
 	const graph = await semantics(root, repo);

@@ -1,0 +1,166 @@
+.componentMap {
+	margin: 24px 0;
+}
+.componentMap > p,
+.connection p,
+.lane p {
+	font-size: 13px;
+	color: var(--mut);
+}
+.mapGrid,
+.neighbors,
+.connectionRow {
+	display: grid;
+	gap: 16px;
+}
+.mapGrid {
+	grid-template-columns: minmax(165px, 21%) minmax(0, 1fr);
+	margin-top: 18px;
+}
+.groupList {
+	border-right: 1px solid var(--line);
+	padding-right: 12px;
+	min-width: 0;
+}
+.groupList > div {
+	max-height: 540px;
+	overflow: auto;
+	margin-top: 8px;
+}
+.groupList button,
+.lane button {
+	width: 100%;
+	justify-content: space-between;
+	font-size: 13px;
+}
+.groupList [aria-pressed="true"],
+.lane [aria-pressed="true"] {
+	background: color-mix(in srgb, var(--out) 10%, var(--paper));
+	color: var(--out);
+}
+.neighbors {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	align-items: center;
+	background: light-dark(#f7f9fc, #0d1118);
+	border-radius: 10px;
+	padding: 14px;
+}
+.lane > b {
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	color: var(--mut);
+}
+.lane > div {
+	overflow: auto;
+	max-height: 200px;
+	margin-top: 8px;
+}
+.lane button,
+.componentNode {
+	border: 1px solid var(--line);
+	background: var(--paper);
+	margin-bottom: 6px;
+}
+.lane button:where(:hover),
+.lane [aria-pressed="true"] {
+	border-color: var(--out);
+}
+.lane svg {
+	flex: none;
+}
+.componentNode {
+	position: relative;
+	padding: 18px 8px;
+	display: grid;
+	justify-items: center;
+	gap: 8px;
+	border-radius: 10px;
+	border-color: var(--out);
+	text-align: center;
+}
+.componentNode strong,
+.componentFocus h3 {
+	overflow-wrap: anywhere;
+	max-width: 100%;
+}
+.componentNode svg,
+.componentNode button,
+.connectionRow button {
+	color: var(--out);
+}
+.componentNode span {
+	font-size: 12px;
+	color: var(--mut);
+}
+.componentNode:before,
+.componentNode:after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	width: 16px;
+	height: 1px;
+	background: var(--out);
+}
+.componentNode:before {
+	right: 100%;
+}
+.componentNode:after {
+	left: 100%;
+}
+.apiList summary {
+	cursor: pointer;
+	color: var(--out);
+	padding: 8px 0;
+}
+.connection {
+	border-top: 1px solid var(--line);
+	margin-top: 10px;
+}
+.connectionRow {
+	grid-template-columns: 82px minmax(0, 1fr) 16px minmax(0, 1fr);
+	align-items: center;
+	gap: 6px;
+	border-bottom: 1px solid var(--line);
+}
+.connectionRow button {
+	justify-content: flex-start;
+}
+.connectionRow small {
+	justify-self: start;
+}
+.connectionRow span,
+.groupList span,
+.lane span {
+	min-width: 0;
+}
+@media (max-width: 850px) {
+	.mapGrid {
+		grid-template-columns: 1fr;
+	}
+	.groupList > div {
+		max-height: 120px;
+	}
+	.groupList {
+		border: 0;
+		padding: 0;
+	}
+}
+@media (max-width: 580px) {
+	.neighbors {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.componentNode {
+		grid-row: 1;
+	}
+	.componentNode:before,
+	.componentNode:after {
+		display: none;
+	}
+	.connectionRow {
+		grid-template-columns: 1fr;
+	}
+	.connectionRow svg {
+		display: none;
+	}
+}

@@ -6,6 +6,7 @@ import { reveal } from "../../state/actions";
 import { set } from "../../state/history";
 import { useRepository } from "../../state/repository";
 import { useJob } from "../inspector/analysisJob";
+import { ComponentMap } from "./ComponentMap";
 import "./guide.css";
 export function GuideView({ code }: { code: () => void }) {
 	const { repo } = useRepository();
@@ -102,49 +103,18 @@ export function GuideView({ code }: { code: () => void }) {
 				) : !guide ? (
 					<p role="status">Finding entry points and interfaces…</p>
 				) : (
-					<div className="guidePair">
-						<section>
-							<h2>Suggested reading order</h2>
-							{guide.reading.map((s, i) => (
-								<button
-									key={s.path}
-									type="button"
-									className="guideLink"
-									onClick={() => jump(s)}
-								>
-									<b>{i + 1}</b>
-									<span>
-										{s.label}
-										<code>
-											{s.path} · L{s.line}
-										</code>
-									</span>
-									<ArrowUpRight size={15} />
-								</button>
-							))}
-							{!guide.reading.length && (
-								<p>No matching definitions in the index.</p>
-							)}
-						</section>
-						<section>
-							<h2>
-								Entry points <small>{guide.entries.length}</small>
-							</h2>
-							<input
-								type="search"
-								aria-label="Filter entry points"
-								placeholder="Filter by target or file…"
-								value={filter}
-								onChange={(e) => search(e.target.value)}
-							/>
-							<div className="entryList">
-								{entries.map((s) => (
+					<>
+						<div className="guidePair">
+							<section>
+								<h2>Suggested reading order</h2>
+								{guide.reading.map((s, i) => (
 									<button
-										className="guideLink"
-										type="button"
 										key={s.path}
+										type="button"
+										className="guideLink"
 										onClick={() => jump(s)}
 									>
+										<b>{i + 1}</b>
 										<span>
 											{s.label}
 											<code>
@@ -154,16 +124,50 @@ export function GuideView({ code }: { code: () => void }) {
 										<ArrowUpRight size={15} />
 									</button>
 								))}
-								{!entries.length && (
-									<p>
-										{filter
-											? "No matching entry points."
-											: "No recognized entry or build target."}
-									</p>
+								{!guide.reading.length && (
+									<p>No matching definitions in the index.</p>
 								)}
-							</div>
-						</section>
-					</div>
+							</section>
+							<section>
+								<h2>
+									Entry points <small>{guide.entries.length}</small>
+								</h2>
+								<input
+									type="search"
+									aria-label="Filter entry points"
+									placeholder="Filter by target or file…"
+									value={filter}
+									onChange={(e) => search(e.target.value)}
+								/>
+								<div className="entryList">
+									{entries.map((s) => (
+										<button
+											className="guideLink"
+											type="button"
+											key={s.path}
+											onClick={() => jump(s)}
+										>
+											<span>
+												{s.label}
+												<code>
+													{s.path} · L{s.line}
+												</code>
+											</span>
+											<ArrowUpRight size={15} />
+										</button>
+									))}
+									{!entries.length && (
+										<p>
+											{filter
+												? "No matching entry points."
+												: "No recognized entry or build target."}
+										</p>
+									)}
+								</div>
+							</section>
+						</div>
+						<ComponentMap guide={guide} jump={jump} />
+					</>
 				)}
 			</div>
 		</article>

@@ -14,6 +14,24 @@ test("suggest indexed reading locations for a project without a native entry", a
 	const root = "tests/fixtures/storefront";
 	const repo = await indexRepository(root, [], { workers: 1 });
 	const guide = await buildGuide(root, repo);
+	const link = guide.links.find(
+		(l) => l.from === "api/routes" && l.to === "checkout/services",
+	);
+	expect(link?.imports).toBeGreaterThan(0);
+	expect(
+		link?.examples.some(
+			(e) =>
+				e.source.path === "api/routes/orders.py" &&
+				e.destination.label === "submit" &&
+				e.source.line === 8,
+		),
+	).toBe(true);
+	expect(
+		guide.components
+			.find((c) => c.name === "checkout/services")
+			?.api.some((a) => a.label === "submit"),
+	).toBe(true);
+	expect(guide.links.every((l) => l.from !== l.to)).toBe(true);
 	expect(guide.reading.length).toBeGreaterThan(0);
 	for (const item of guide.reading)
 		expect(

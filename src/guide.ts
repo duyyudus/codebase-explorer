@@ -1,5 +1,30 @@
 export type Location = { path: string; line: number; label: string };
+export const componentName = (path: string) =>
+	path.split("/").slice(0, -1).slice(0, 2).join("/") || ".";
+export type Interaction = {
+	from: string;
+	to: string;
+	resolved: number;
+	probable: number;
+	imports: number;
+	inferred: number;
+	examples: {
+		kind: "Resolved" | "Probable" | "Import" | "Inferred";
+		source: Location;
+		destination: Location;
+		count: number;
+	}[];
+};
+export type Component = {
+	name: string;
+	files: number;
+	api: (Location & { reason: string })[];
+	interfaces: number;
+	example: Location;
+};
 export type Guide = {
+	components: Component[];
+	links: Interaction[];
 	purpose?: { text: string; path: string; line: number };
 	entries: Location[];
 	reading: Location[];

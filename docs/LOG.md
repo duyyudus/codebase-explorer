@@ -468,3 +468,7 @@ Standard retained 9 groups and 12 anchor files. Deep and Comprehensive validated
 ### 11.1 Repository guide
 
 Added a local Architecture view with README purpose, source-linked reading order and searchable executable, library and language entry locations. On yllama.cpp 5a76ebf81, README line 25 and llama-simple line 25 led the guide. Refined reading order to favor repeated calls from the entry function and the matching API declaration. Warm semantic cache, first guide 2.61 s, 189 entry files. Two focused tests and TypeScript passed.
+
+### 11.2 Component map
+
+Group semantic units using the first two directory levels. Distinguish resolved calls, probable calls, imports and inferred links. Present up to three examples per kind and twelve public interface candidates per group. Show package interpretations where available. The yllama.cpp guide returned 77 groups and 189 directed connections in 2.77 s with a warm semantic cache. Edge opened the guide in 2.98 s and reopened it in 75 ms. Verified the examples/simple → src link preserves probable status for llama_process and checked source navigation and narrow layout.
