@@ -412,3 +412,7 @@ Verified selective reuse after editing one fixture file (2 of 5 steps reused). A
 yllama.cpp 5a76ebf81 on Qwen4-35B-A3B at http://127.0.0.1:8001/v1. Run `pnpm exec tsx scripts/intelligence.ts ../yllama.cpp` to preview the plan. Add `--share` to send samples and measure fresh and cached runs. Seven fresh steps took 40,077 ms, seven cache hits took 41 ms. Peak parent process memory was 261 MiB excluding model serving. Edge quick generation took 8.58 s and cached hierarchy and citation navigation passed. Single-run observations.
 
 Phase 9 semantic digest matched. All 2,846 indexed files reused, 120,706 of 389,181 calls linked. Passed 51 internal, 4 external negative and 12 classification checks. Warm indexing took 1.700 s, cache loading 1.197 s and graph construction 1.562 s with 437 MiB parent peak. Lint, build, 115 unit tests and 31 browser tests passed.
+
+### 10.6a Rank package candidates using semantic and project metadata
+
+Rank eligible files by imports, resolved cross-file calls, API exposure, entry points, README mentions, build targets and dependency clusters. Group by up to two directory levels and diversify across packages. The yllama.cpp baseline ran seven requests in 41,129 ms and reused all seven in 44 ms (263 MiB parent peak).
