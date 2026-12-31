@@ -109,11 +109,29 @@ try {
 	const file = join(root, target);
 	const source = await readFile(file, "utf8");
 	if (browser) {
-		await browserLatency(url, file, source, target, () => ({
+		const extras = process.argv.includes("--bursts")
+			? baseline.files
+					.filter(
+						(p) =>
+							p !== target &&
+							dirname(p) === dirname(target) &&
+							p.endsWith(".cpp"),
+					)
+					.sort()
+					.slice(0, 11)
+					.map((p) => join(root, p))
+			: [];
+		if (process.argv.includes("--bursts")) assert.equal(extras.length, 11);
+		await browserLatency(url, file, source, target, extras, () => ({
 			reads,
 			parsed,
 			elapsed,
 		}));
+		// Compare the last pushed snapshot with a forced full validation.
+		const live = await scan(false);
+		const checked = await scan(true);
+		assert.equal(live.hash, checked.hash);
+		console.log("Verified final snapshot", checked.hash);
 	} else {
 		const ctrl = new AbortController();
 		const stream = revisions(await request("changes", false, ctrl.signal));

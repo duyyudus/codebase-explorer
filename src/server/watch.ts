@@ -1,5 +1,6 @@
 import { type FSWatcher, watch } from "node:fs";
 import { sep } from "node:path";
+import { editDebounce } from "./debounce";
 import type { IndexOptions } from "./indexing/context";
 import { excludedName } from "./indexing/discovery";
 
@@ -51,13 +52,14 @@ export function watchProject(root: string, options: IndexOptions) {
 	}
 
 	let idle: NodeJS.Timeout | undefined;
-	let debounce: NodeJS.Timeout | undefined;
-	let first = 0;
+	const debounce = editDebounce(() => {
+		revision++;
+		for (const notify of listeners) notify(revision);
+	});
 	function close() {
 		invalidate();
 		clearTimeout(idle);
-		clearTimeout(debounce);
-		first = 0;
+		debounce.cancel();
 		watcher?.close();
 		watcher = undefined;
 		const active = [...listeners];
@@ -92,18 +94,7 @@ export function watchProject(root: string, options: IndexOptions) {
 			paths.add(path);
 			if (paths.size > 64) invalidate();
 		}
-		clearTimeout(debounce);
-		// Coalesce editor save bursts, but do not starve continuous writes.
-		first ||= Date.now();
-		debounce = setTimeout(
-			() => {
-				first = 0;
-				revision++;
-				for (const notify of listeners) notify(revision);
-			},
-			Math.min(300, Math.max(0, 2000 - Date.now() + first)),
-		);
-		debounce.unref();
+		debounce.schedule(paths?.size);
 	}
 	function current() {
 		if (!watcher) {

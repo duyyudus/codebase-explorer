@@ -235,3 +235,25 @@ The end-to-end timer starts before writing the file. It stops after the new defi
 Polling samples in ms were 1265, 771, 1070, 1500, 848, 1154, 1550, 961, 1344, 681. Push samples were 645, 668, 639, 668, 718, 655, 642, 699, 624, 657. These timings apply to this machine and workload.
 
 Run `pnpm build` and `pnpm exec tsx scripts/live-edit.ts ../yllama.cpp src/llama.cpp --browser` with BROWSER_CHANNEL set to msedge. For the historical comparison, use the same browser harness with the Phase 5.4 app and server. Omitting --browser runs the API comparison against full refreshes.
+
+## Phase 5.6 adaptive debounce
+
+Compared the fixed 300 ms timer at 185d0e1 with the adaptive timer using the same extended browser harness, production UI and yllama.cpp 5a76ebf81. Each version ran on a fresh temporary copy of the 4,998 indexed files. Headless Edge used a 1440 × 1000 viewport. One warm-up per scenario was excluded from each set of ten measurements.
+
+For single edits the harness prepended a distinct function to src/llama.cpp. For each burst it first modified the eleven alphabetically earliest other .cpp files in src, waiting 25 ms after each completed write, then updated src/llama.cpp. The writes spanned about 340 ms including timers and I/O. End-to-end timing starts just before the first write and ends when the new definition is visible and hit-testable in the inspector plus two animation frames. The last-write measurements start immediately before writing src/llama.cpp.
+
+| Median in milliseconds | Fixed | Adaptive |
+| --- | ---: | ---: |
+| Single edit to visible definition | 649 | 412.5 |
+| Single edit to index request | 310 | 78 |
+| Single edit indexing | 182.5 | 174 |
+| Burst from first write to visible definition | 1,645.5 | 1,443 |
+| Burst from last write to visible definition | 1,306 | 1,101 |
+| Burst from last write to index request | 310.5 | 125.5 |
+| Burst indexing | 851 | 818.5 |
+
+Each run used one push stream. Each scenario triggered 11 scans including its warm-up. Every measured single edit read and parsed one source and every burst read and parsed 12. Both final snapshots matched a forced full refresh and each other (SHA-256 `7b6b6b3a6124e41479c45a0a0a5fcfec9425f5f118f02fa592abf693de71e07b`). The measured indexing variation is independent of the timer. A gap longer than the current delay can split a slower burst. Rename-based saves and high-volume events retain the conservative delay.
+
+Single-edit samples in ms were 653, 698, 642, 630, 682, 796, 645, 619, 624, 688 before and 409, 463, 416, 396, 426, 403, 525, 442, 387, 399 after. Burst samples from the first write were 1645, 1612, 1605, 1649, 1657, 2094, 1626, 1646, 1681, 1643 before and 1503, 1424, 1448, 1424, 1448, 1437, 1441, 1445, 1446, 1410 after.
+
+Run `pnpm build` and `pnpm exec tsx scripts/live-edit.ts ../yllama.cpp src/llama.cpp --browser --bursts` with BROWSER_CHANNEL set to msedge. To reproduce the baseline, run the same harness with the Phase 5.5 server.

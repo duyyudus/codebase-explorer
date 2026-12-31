@@ -238,3 +238,7 @@ Measured five direct edits to src/llama.cpp in a temporary copy of yllama.cpp. M
 ## 5.5 Push live workspace revisions to connected browsers
 
 On temporary copies of yllama.cpp 5a76ebf81, median save-to-visible latency fell from 1,112 ms to 656 ms across ten edits per build. Indexing time was essentially unchanged. Every API regression snapshot matched full refresh. Lint, production build, 40 unit tests and 19 Edge tests passed. See BENCHMARK.md for the browser methodology.
+
+## 5.6 Adapt live debounce to single saves and filesystem bursts
+
+Compared the fixed timer and adaptive policy on disposable copies of yllama.cpp in headless Edge. Median single-save latency fell from 649 to 412.5 ms. Median first-write-to-render latency for 12-file bursts fell from 1,645.5 to 1,443 ms. Each burst produced one scan. Final snapshots matched full validation. Lint, build, 45 unit tests and 19 browser tests passed. See BENCHMARK.md for raw timings.

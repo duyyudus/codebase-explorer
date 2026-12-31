@@ -117,3 +117,7 @@ Direct edits reuse unaffected analyses and rebuild dependency links. Startup, ma
 ### 5.5 Push live workspace revisions to connected browsers
 
 Live clients receive change notifications over one streaming request per tab. Resume and reconnect compare the current revision against the displayed snapshot. Edits during a scan are coalesced into a follow-up.
+
+### 5.6 Adapt live debounce to single saves and filesystem bursts
+
+Isolated saves wait 65 ms. Additional writes extend the quiet period according to event spacing. Structural changes and batches above 16 paths retain the 300 ms delay. Continuous changes still have a two-second notification deadline.

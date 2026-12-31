@@ -89,6 +89,7 @@ Exit when the user test works using either keyboard or pointer.
 - [x] 5.3 Watch for filesystem changes and update the map automatically while preserving selection and camera position.
 - [x] 5.4 Retain live edit paths, validate uncertain changes with a full scan and benchmark single-file updates on yllama.cpp.
 - [x] 5.5 Push workspace changes to live clients and benchmark save-to-render latency.
+- [x] 5.6 Adapt notification timing to isolated saves and bursts and measure browser latency for both.
 
 ### 6. Code navigation
 
