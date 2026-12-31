@@ -101,7 +101,7 @@ export async function summarize(
 	root: string,
 	repo: Snapshot,
 	node: Plan,
-	generate: (data: Context) => Promise<Explanation>,
+	generate: (data: Context, node: Plan) => Promise<Explanation>,
 ): Promise<Explanation> {
 	const children: Explanation[] = [];
 	for (const child of node.children)
@@ -127,5 +127,5 @@ export async function summarize(
 					data.evidence.push(citation);
 			}
 	}
-	return { ...(await generate(data)), subject: node.label, children };
+	return { ...(await generate(data, node)), subject: node.label, children };
 }

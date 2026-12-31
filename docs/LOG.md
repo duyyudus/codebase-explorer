@@ -404,3 +404,11 @@ The model receives numbered evidence after explicit consent. Only valid IDs open
 ### 10.4 Build bounded hierarchical summaries from functions and dependency groups
 
 Quick mode uses one request. Optional bottom-up mode combines representative functions, files and import graph groups with at most seven requests. Show child interpretations and original citations. Folder evidence stays inside the selection. Component mode can cross folders.
+
+### 10.5 Cache grounded summaries and stream generation progress
+
+Verified selective reuse after editing one fixture file (2 of 5 steps reused). A live plain-text reply failed validation, so requests now specify a JSON schema by default.
+
+yllama.cpp 5a76ebf81 on Qwen4-35B-A3B at http://127.0.0.1:8001/v1. Run `pnpm exec tsx scripts/intelligence.ts ../yllama.cpp` to preview the plan. Add `--share` to send samples and measure fresh and cached runs. Seven fresh steps took 40,077 ms, seven cache hits took 41 ms. Peak parent process memory was 261 MiB excluding model serving. Edge quick generation took 8.58 s and cached hierarchy and citation navigation passed. Single-run observations.
+
+Phase 9 semantic digest matched. All 2,846 indexed files reused, 120,706 of 389,181 calls linked. Passed 51 internal, 4 external negative and 12 classification checks. Warm indexing took 1.700 s, cache loading 1.197 s and graph construction 1.562 s with 437 MiB parent peak. Lint, build, 115 unit tests and 31 browser tests passed.

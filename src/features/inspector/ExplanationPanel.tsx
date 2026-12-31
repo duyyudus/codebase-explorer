@@ -16,10 +16,20 @@ export function ExplanationPanel({ path }: { path: string }) {
 	const [error, fail] = useState("");
 	const [progress, status] = useState("");
 	const request = useRef<AbortController | null>(null);
+	const previous = useRef(repo);
 	useEffect(() => {
+		if (previous.current !== repo) {
+			previous.current = repo;
+			show(undefined);
+			select("");
+			fail("");
+		}
 		return () => request.current?.abort();
-	}, []);
-	async function run(action: "settings" | "models" | "generate") {
+	}, [repo]);
+	async function run(
+		action: "settings" | "models" | "generate",
+		refresh = false,
+	) {
 		const controller = new AbortController();
 		request.current = controller;
 		fail("");
@@ -53,6 +63,7 @@ export function ExplanationPanel({ path }: { path: string }) {
 							action,
 							endpoint: url,
 							consent: true,
+							refresh,
 							model,
 							selection: {
 								mode: symbol ? "direct" : mode,
@@ -62,6 +73,7 @@ export function ExplanationPanel({ path }: { path: string }) {
 							hash: file?.sourceHash,
 						},
 						signal,
+						status,
 					),
 				);
 			}
@@ -165,9 +177,9 @@ export function ExplanationPanel({ path }: { path: string }) {
 								<button
 									type="button"
 									className="viewSource"
-									onClick={() => run("generate")}
+									onClick={() => run("generate", !!result)}
 								>
-									Share and explain
+									{result ? "Regenerate" : "Share and explain"}
 								</button>
 							)}
 						</>
@@ -191,6 +203,12 @@ function Answer({ result }: { result: Explanation }) {
 	return (
 		<>
 			<h3>Model interpretation</h3>
+			{result.total !== undefined && (
+				<small>
+					{result.total} {result.total === 1 ? "summary" : "summaries"} ·{" "}
+					{result.hits} reused
+				</small>
+			)}
 			<p>{result.summary}</p>
 			{result.sampled && <small>Based on selected excerpts</small>}
 			<h3>Source evidence</h3>

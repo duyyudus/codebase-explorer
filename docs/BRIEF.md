@@ -195,3 +195,9 @@ Continuation headers show the column number and the first row’s parent folder.
 Run `pnpm semantics <root>` for an on-demand summary or `pnpm --silent semantics <root> --json` for the full graph. The CLI identifies launch points, build targets, scoped signatures, possible calls, interface evidence, package crossings and candidate components. It reuses unchanged file analysis on later runs. The map is unchanged. Architecture and Flow remain future views.
 
 On yllama.cpp 5a76ebf81, 51 selected calls reached the expected definitions and four external calls stayed unlinked. Local lambdas, callable fields and nested receiver inference raised overall linking from 28.25% to 31.02%. Unknowns fell from 190,830 to 129,608. Both the CLI and JSON report internal, external, macro and unknown calls. The 94.21% internal link rate excludes unknowns and cannot estimate repository-wide accuracy.
+
+## Phase 10 — Optional AI explanations
+
+Open **Explain with AI** in the inspector, select **Connect to model**, choose scope and depth, then **Share and explain**. Quick mode makes one request on a cache miss. Hierarchical mode builds up to seven sampled summaries with progress, cancellation and regeneration. Check interpretations against clickable source evidence. Valid citation IDs cannot guarantee factual accuracy.
+
+The server defaults to `http://127.0.0.1:8001/v1`. Set `EXPLORER_LLM_URL` to change it, `EXPLORER_LLM_MODEL` to skip model discovery and `EXPLORER_LLM_KEY` for optional bearer authentication. For servers without JSON schema support set `EXPLORER_LLM_FORMAT=prompt`. Output validation still applies. Sharing sends selected excerpts, paths, relationships and intermediate summaries to the configured endpoint. Set `EXPLORER_CACHE=off` to disable disk caching.

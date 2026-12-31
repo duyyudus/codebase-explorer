@@ -151,7 +151,7 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 - [x] 10.2 Assemble relevant source, symbols and relationships within context limits.
 - [x] 10.3 Explain selections with structured citations and distinguish observations from inference.
 - [x] 10.4 Summarize functions, files, components and repositories hierarchically.
-- [ ] 10.5 Cache summaries, invalidate affected results selectively and show generation progress.
+- [x] 10.5 Cache summaries, invalidate affected results selectively and show generation progress.
 
 ### 11. Architecture view
 

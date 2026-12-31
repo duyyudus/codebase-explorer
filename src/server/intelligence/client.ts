@@ -1,4 +1,9 @@
-export type Endpoint = { url: string; model?: string; key?: string };
+export type Endpoint = {
+	url: string;
+	model?: string;
+	key?: string;
+	promptOnly?: boolean;
+};
 export class ModelError extends Error {}
 export function endpoint(env = process.env): Endpoint {
 	let url: URL;
@@ -21,6 +26,7 @@ export function endpoint(env = process.env): Endpoint {
 		url: url.href.replace(/\/+$/, ""),
 		model: env.EXPLORER_LLM_MODEL?.trim() || undefined,
 		key: env.EXPLORER_LLM_KEY,
+		promptOnly: env.EXPLORER_LLM_FORMAT === "prompt",
 	};
 }
 export function client(config: Endpoint, send = fetch) {
@@ -75,6 +81,7 @@ export function client(config: Endpoint, send = fetch) {
 			system: string,
 			prompt: string,
 			signal: AbortSignal,
+			format?: object,
 		) {
 			const data = await request("chat/completions", signal, {
 				model,
@@ -82,6 +89,7 @@ export function client(config: Endpoint, send = fetch) {
 					{ role: "system", content: system },
 					{ role: "user", content: prompt },
 				],
+				response_format: config.promptOnly ? undefined : format,
 				temperature: 0,
 				max_tokens: 2048,
 			});

@@ -123,7 +123,14 @@ export async function context(
 		}
 		for (let line = start; line <= end && left > 75; line++)
 			add(line, "source");
-		if (used.size < end - start + 1 || info.errors.length) data.sampled = true;
+		if (
+			used.size < end - start + 1 ||
+			info.errors.length ||
+			lines
+				.slice(start - 1, end)
+				.some((line, i) => line.trim() && !used.has(start + i))
+		)
+			data.sampled = true;
 	}
 	data.evidence.sort((a, b) => a.path.localeCompare(b.path) || a.line - b.line);
 	if (!data.evidence.length || Buffer.byteLength(JSON.stringify(data)) > limit)

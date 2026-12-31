@@ -1,0 +1,52 @@
+import { localCache } from "../src/server/cache/sqlite";
+import { indexRepository } from "../src/server/indexer";
+import { client, endpoint } from "../src/server/intelligence/client";
+import { generate } from "../src/server/intelligence/generate";
+import { plan } from "../src/server/intelligence/hierarchy";
+
+const root = process.argv[2];
+if (!root)
+	throw Error(
+		"Expected a repository path. Add --share to send the listed selection.",
+	);
+const config = endpoint();
+const repo = await indexRepository(root, [], { openCache: localCache() });
+const selection = {
+	path: process.argv[3]?.startsWith("--") ? "" : (process.argv[3] ?? ""),
+	mode: "hierarchy" as const,
+};
+console.log(
+	config.url,
+	JSON.stringify(plan(repo, selection), (key, value) =>
+		key === "files" ? value.slice(0, 3) : value,
+	),
+);
+if (process.argv.includes("--share")) {
+	const api = client(config),
+		signal = new AbortController().signal;
+	const model = (await api.models(signal))[0];
+	console.log(model);
+	let first = "";
+	for (let i = 0; i < 2; i++) {
+		const start = performance.now();
+		const { hits, total, ...answer } = await generate(root, repo, selection, {
+			api,
+			url: config.url,
+			model,
+			signal,
+			refresh: i === 0,
+			progress: console.log,
+		});
+		console.log({
+			ms: Math.round(performance.now() - start),
+			peakMiB: Math.round(process.resourceUsage().maxRSS / 1024),
+			hits,
+			total,
+			summary: answer.summary,
+			citations: answer.citations.map((c) => [c.path, c.line]),
+		});
+		if (i === 0) first = JSON.stringify(answer);
+		else if (first !== JSON.stringify(answer) || hits !== total)
+			throw Error("Summary cache mismatch");
+	}
+}

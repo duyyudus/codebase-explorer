@@ -17,6 +17,8 @@ export type Context = {
 };
 export type Explanation = {
 	summary: string;
+	hits?: number;
+	total?: number;
 	subject?: string;
 	children?: Explanation[];
 	citations: Evidence[];

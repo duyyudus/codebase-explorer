@@ -1,0 +1,84 @@
+import type { Snapshot } from "../../index-model";
+import type { Selection } from "../../intelligence";
+import { digest } from "../indexing/source";
+import { summaryCache } from "./cache";
+import { type Client, ModelError } from "./client";
+import { explain, format, instructions, prompt, validate } from "./explain";
+import { type Plan, plan, summarize } from "./hierarchy";
+
+function size(n: Plan): number {
+	return 1 + n.children.reduce((s, c) => s + size(c), 0);
+}
+export async function generate(
+	root: string,
+	repo: Snapshot,
+	selection: Selection,
+	options: {
+		api: Client;
+		url: string;
+		model: string;
+		signal: AbortSignal;
+		directory?: string;
+		fresh?: () => boolean;
+		progress?: (message: string) => void;
+		refresh?: boolean;
+	},
+) {
+	const { api, url, model, signal, progress } = options;
+	function check() {
+		signal.throwIfAborted();
+		if (options.fresh && !options.fresh())
+			throw new ModelError("Repository changed. Try again.");
+	}
+	check();
+	const tree = plan(repo, selection);
+	const total = size(tree);
+	let completed = 0,
+		hits = 0;
+	const cache = await summaryCache(root, options.directory);
+	const ids = new Map<Plan, string>();
+	try {
+		const result = await summarize(root, repo, tree, async (data, node) => {
+			check();
+			const key = digest(
+				JSON.stringify([
+					url,
+					model,
+					instructions,
+					format(data.evidence.length),
+					prompt(data),
+					node.files.slice(0, 3).map((p) => repo.analysis[p].sourceHash),
+					node.children.map((n) => ids.get(n)),
+				]),
+			);
+			ids.set(node, key);
+			const current = `${++completed}/${total} · ${node.label}`;
+			const stored = !options.refresh && cache?.get(key);
+			if (stored) {
+				try {
+					const value = validate(data, stored);
+					hits++;
+					progress?.(`Reused ${current}`);
+					return value;
+				} catch {
+					/* Ignore invalid cached citations. */
+				}
+			}
+			progress?.(`Generating ${current}`);
+			const answer = await explain(api, model, data, signal);
+			check();
+			cache?.put(
+				key,
+				JSON.stringify({
+					summary: answer.summary,
+					citations: answer.citations.map((e) => data.evidence.indexOf(e) + 1),
+				}),
+			);
+			return answer;
+		});
+		check();
+		return { ...result, hits, total };
+	} finally {
+		cache?.close();
+	}
+}

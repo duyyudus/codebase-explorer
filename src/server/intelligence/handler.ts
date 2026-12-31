@@ -1,10 +1,15 @@
+import { PassThrough } from "node:stream";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Snapshot } from "../../index-model";
 import type { Selection } from "../../intelligence";
 import { authorize, client, endpoint, ModelError } from "./client";
-import { explain } from "./explain";
-import { plan, summarize } from "./hierarchy";
+import { generate } from "./generate";
 
+function message(e: unknown) {
+	return e instanceof ModelError
+		? e.message
+		: "Could not generate an explanation.";
+}
 export function intelligence(
 	root: string,
 	current: () => Snapshot | undefined,
@@ -19,6 +24,7 @@ export function intelligence(
 				action?: string;
 				selection?: Selection;
 				hash?: string;
+				refresh?: boolean;
 			};
 			const controller = new AbortController();
 			const signal = controller.signal;
@@ -30,10 +36,12 @@ export function intelligence(
 					return { url: config.url, model: config.model };
 				if (body?.action === "models")
 					return { models: await api.models(signal) };
+				if (body?.action !== "generate")
+					throw new ModelError("Invalid generation action.");
 				const model = authorize(config, body);
 				if (active) throw new ModelError("An explanation is already running.");
 				const repo = current(),
-					selection = body?.selection;
+					selection = body.selection;
 				if (
 					!repo ||
 					!selection ||
@@ -41,29 +49,32 @@ export function intelligence(
 					repo.analysis[selection.path]?.sourceHash !== body.hash
 				)
 					throw new ModelError("Refresh the selection before generating.");
+				const stream = new PassThrough();
+				const emit = (data: object) => {
+					if (!stream.destroyed) stream.write(`${JSON.stringify(data)}\n`);
+				};
 				active = controller;
-				const result = await summarize(
-					root,
-					repo,
-					plan(repo, selection),
-					async (data) => {
-						if (repo !== current())
-							throw new ModelError("Repository changed. Try again.");
-						return explain(api, model, data, signal);
-					},
-				);
-				if (repo !== current())
-					throw new ModelError("Repository changed. Try again.");
-				return result;
+				emit({ progress: "Preparing source…" });
+				void generate(root, repo, selection, {
+					api,
+					signal,
+					model,
+					url: config.url,
+					fresh: () => repo === current(),
+					progress: (progress) => emit({ progress }),
+					refresh: body.refresh === true,
+				})
+					.then(
+						(result) => emit({ result }),
+						(e) => emit({ message: message(e) }),
+					)
+					.finally(() => {
+						active = undefined;
+						stream.end();
+					});
+				return res.type("application/x-ndjson").send(stream);
 			} catch (e) {
-				return res.code(400).send({
-					message:
-						e instanceof ModelError
-							? e.message
-							: "Could not generate an explanation.",
-				});
-			} finally {
-				if (active === controller) active = undefined;
+				return res.code(400).send({ message: message(e) });
 			}
 		},
 	};
