@@ -416,3 +416,7 @@ Phase 9 semantic digest matched. All 2,846 indexed files reused, 120,706 of 389,
 ### 10.6a Rank package candidates using semantic and project metadata
 
 Rank eligible files by imports, resolved cross-file calls, API exposure, entry points, README mentions, build targets and dependency clusters. Group by up to two directory levels and diversify across packages. The yllama.cpp baseline ran seven requests in 41,129 ms and reused all seven in 44 ms (263 MiB parent peak).
+
+### 10.6b Follow scoped resolved calls with source evidence
+
+Rank callers by entry point, connectivity and cross-file reach. Follow at most four resolved links, excluding cycles, declarations and out-of-scope files. Verify source hashes for each cited hop.

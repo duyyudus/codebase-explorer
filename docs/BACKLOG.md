@@ -153,7 +153,7 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 - [x] 10.4 Summarize functions, files, components and repositories hierarchically.
 - [x] 10.5 Cache summaries, invalidate affected results selectively and show generation progress.
 - [x] 10.6a Rank architecture and package candidates.
-- [ ] 10.6b Trace resolved call paths and cite call sites.
+- [x] 10.6b Trace resolved call paths and cite call sites.
 - [ ] 10.6c Budget adaptive analysis depths and synthesis.
 - [ ] 10.6d Show analysis coverage and depth controls.
 - [ ] 10.6e Continue background analysis with pause, resume and priority.

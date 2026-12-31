@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { indexRepository } from "../indexer";
 import { semantics } from "../semantics";
 import { architecture } from "./architecture";
+import { traceContext, traces } from "./paths";
 
 const root = resolve("tests/fixtures/storefront");
 test("rank only scoped files and diversify packages before repeating siblings", async () => {
@@ -18,4 +19,12 @@ test("rank only scoped files and diversify packages before repeating siblings", 
 		files[0],
 	]);
 	expect(groups.length).toBeGreaterThan(1);
+	const trace = traces(graph, new Set(files));
+	const steps = files.map(trace).sort((a, b) => b.length - a.length)[0];
+	expect(steps.length).toBeGreaterThan(1);
+	expect(steps.length).toBeLessThanOrEqual(5);
+	const data = await traceContext(root, repo, steps);
+	expect(data.evidence[0].kind).toBe("resolved call");
+	expect(data.evidence.at(-1)?.kind).toBe("definition");
+	expect(traces(graph, new Set())(steps[0].path)).toEqual([]);
 });

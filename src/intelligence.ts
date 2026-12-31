@@ -7,7 +7,7 @@ export type Evidence = {
 	path: string;
 	line: number;
 	text: string;
-	kind: "source" | "definition" | "import" | "inferred link";
+	kind: "source" | "definition" | "import" | "inferred link" | "resolved call";
 };
 export type Context = {
 	subject: string;
