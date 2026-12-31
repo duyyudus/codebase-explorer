@@ -285,3 +285,25 @@ With the fork suggested by the CLI, run `pnpm exec tsx scripts/navigation.ts <lo
 | Open examples/simple/simple.cpp line 98 | 33, 40, 39 | 39 |
 
 Each run navigated back to src/llama.cpp line 460 through the definition list. Timings start on an already open symbol and exclude loading the workspace. The regression checks one known call and definition, without establishing compiler-level accuracy for all matches.
+
+## Phase 6.4 Tree-sitter highlighting
+
+Compared 7f3bf0f with Phase 6.4 on yllama.cpp 5a76ebf81 using production bundles, Windows and headless Edge at 1440 × 900. Each build ran in three fresh processes with a warm repository cache. Each process visited the files in table order, opening each once and reopening it five times. Times are median milliseconds from View source to the relevant DOM state plus two animation frames. First open has three samples per file, repeats have fifteen. Tree completion includes initial display time.
+
+| File | First before | First visible after | First Tree-sitter colors | Repeat before | Repeat visible after | Repeat Tree-sitter colors |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| include/llama.h | 69 | 97 | 190 | 56 | 54 | 55 |
+| src/llama.cpp | 48 | 47 | 79 | 56 | 56 | 57 |
+| src/llama-model.cpp | 55 | 53 | 206 | 56 | 56 | 56 |
+
+The header always opened first. Its first visible times ranged from 60–83 ms before and 49–113 ms after, so startup variability limits conclusions about that difference.
+
+| Median growth over pre-open baseline, MiB | Before | After |
+| --- | ---: | ---: |
+| Sampled peak Node RSS | 7.2 | 33.4 |
+| Final Node RSS after GC | 0.7 | 13.6 |
+| Final browser JS heap after GC | 6.3 | 6.9 |
+
+Growth is relative to each run immediately before the first header open. Final measurements keep the last drawer open. Node hosts Fastify and the Playwright driver. Its RSS includes native parser allocations and allocator reserves, sampled every 10 ms during opens and closes. Brief peaks can be missed. Browser heap excludes renderer native allocations and other Edge processes.
+
+Run with BROWSER_CHANNEL set to msedge after pnpm build. Use `node --expose-gc --import tsx scripts/source-open.ts ../yllama.cpp --tree`. For the earlier build copy the benchmark script into that checkout and omit --tree. Each timing pair reports first visible and completed highlighting. The full and refreshed index digests matched the Phase 6 baseline with 2,846 cache hits each.

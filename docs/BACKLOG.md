@@ -96,6 +96,7 @@ Exit when the user test works using either keyboard or pointer.
 - [x] 6.1 Jump from a symbol to its definition.
 - [x] 6.2 Find references and open their source locations.
 - [x] 6.3 Add syntax highlighting to the source drawer.
+- [x] 6.4 Add on-demand Tree-sitter highlighting, bounded caching and lexical fallback. Benchmark source latency and memory on yllama.cpp.
 
 ### 7. Architecture exploration
 

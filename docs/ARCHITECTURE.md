@@ -53,3 +53,9 @@ The drawer uses the snapshot's definitions and dependency sites to rank exact id
 The workspace references endpoint searches on demand with up to eight snapshot-verified reads in flight per query. It skips the first same-name token on indexed definition lines and returns up to 500 distinct matching lines. The client cancels obsolete queries and repeats an active lookup when a refreshed snapshot arrives.
 
 Highlighting uses a masked copy of the current source to preserve multiline lexical context. React renders the original text with token colors only in the virtual window. Lines over 16,000 characters remain plain to bound element counts.
+
+### Tree-sitter source colors
+
+After a verified source read the drawer uses lexical colors until the workspace syntax endpoint returns. The endpoint validates the path and hash again, runs ast-grep's asynchronous Tree-sitter parser and walks syntax nodes in batches. It sends per-line UTF-16 spans without retaining trees or modifying the index. C/C++ headers and CUDA use the C++ grammar. JS, TS, TSX, Python and C use their respective grammars.
+
+The browser caches token coordinates by path and content hash, evicting least recently used entries beyond eight files or 100,000 combined lines and tokens. Cached tokens never replace the source check. Failed requests, missing grammars, files above 524,288 UTF-16 units and trees above 200,000 visited nodes retain lexical colors. Individual lines above 16,000 units still render as plain text. Parser recovery, macros and embedded languages can affect token classes. Symbol lookup and reference searches still match names.

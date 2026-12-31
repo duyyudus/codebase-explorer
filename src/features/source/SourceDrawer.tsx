@@ -4,13 +4,23 @@ import { workspaceHeaders } from "../../api/repository";
 import type { Target } from "../../features/search/search-index";
 import { codeOnly } from "../../symbols";
 import { useSymbols } from "./Symbols";
+import { useSyntax } from "./useSyntax";
 
 const height = 22;
-function Lines({ text, target }: { text: string; target: Target }) {
+function Lines({
+	text,
+	target,
+	hash,
+}: {
+	hash: string;
+	text: string;
+	target: Target;
+}) {
 	const lines = useMemo(() => text.split(/\r?\n/), [text]);
+	const syntax = useSyntax(target.path, hash, text.length);
 	const code = useMemo(
-		() => codeOnly(text, target.path, true).split(/\r?\n/),
-		[text, target.path],
+		() => (syntax ? [] : codeOnly(text, target.path, true).split(/\r?\n/)),
+		[text, target.path, syntax],
 	);
 	const { render, panel } = useSymbols(target.path);
 	const ref = useRef<HTMLDivElement>(null);
@@ -30,6 +40,7 @@ function Lines({ text, target }: { text: string; target: Target }) {
 			{panel}
 			<section
 				className="lines"
+				data-engine={syntax ? "tree" : "lexical"}
 				ref={ref}
 				tabIndex={-1}
 				aria-label="Source lines"
@@ -58,7 +69,11 @@ function Lines({ text, target }: { text: string; target: Target }) {
 									}
 								>
 									<span>{n}</span>
-									{render(value, code[n - 1])}
+									{render(
+										value,
+										code[n - 1],
+										syntax ? (syntax[n - 1] ?? []) : undefined,
+									)}
 								</div>
 							);
 						})}
@@ -121,7 +136,7 @@ export function Drawer({
 			{text === undefined ? (
 				<p>{error || "Loading source…"}</p>
 			) : (
-				<Lines text={text} target={target} />
+				<Lines hash={hash} text={text} target={target} />
 			)}
 		</div>
 	);

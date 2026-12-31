@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { reveal } from "../../state/actions";
 import { useRepository } from "../../state/repository";
 import { definitions } from "../../symbols";
+import type { SyntaxLines } from "../../syntax";
 import { highlight } from "./highlight";
 import { References } from "./References";
 
@@ -11,13 +12,27 @@ export function useSymbols(path: string) {
 	const [selected, select] = useState("");
 	const [refs, show] = useState(false);
 	const matches = names.get(selected);
-	function render(value: string, code: string) {
+	function render(
+		value: string,
+		code: string,
+		syntax?: NonNullable<SyntaxLines[number]>,
+	) {
 		if (value.length > 16000) return value;
 		const pieces = [];
 		let pos = 0;
-		for (const m of highlight(code, path)) {
+		const tokens = syntax
+			? syntax.map(([index, end, kind]) => ({
+					index,
+					kind,
+					text: value.slice(index, end),
+				}))
+			: highlight(code, path);
+		for (const m of tokens) {
 			const name = m.text;
-			if (m.kind !== "identifier") {
+			const linked =
+				names.has(name) &&
+				["identifier", "callable", "typeName", "property"].includes(m.kind);
+			if (!linked && m.kind !== "identifier") {
 				pieces.push(
 					value.slice(pos, m.index),
 					<i key={m.index} className={m.kind}>
@@ -27,7 +42,7 @@ export function useSymbols(path: string) {
 				pos = m.index + name.length;
 				continue;
 			}
-			if (!names.has(name)) continue;
+			if (!linked) continue;
 			pieces.push(
 				value.slice(pos, m.index),
 				<button

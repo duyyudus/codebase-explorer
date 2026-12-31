@@ -254,3 +254,7 @@ The Storefront jump test passed. On yllama.cpp, the header declaration was index
 ## 6.3 Highlight syntax in the virtual source drawer
 
 Lint, build, 47 unit tests and 20 browser tests passed. The fork snapshot and viewport counts matched the baseline. Median definition list, reference lookup and open-reference times were 18, 835 and 39 ms. See BENCHMARK.md for the comparison. Lexical handling can miss interpolations and complex raw strings.
+
+## 6.4 Highlight source on demand with Tree-sitter
+
+The same production browser scenario ran three times per build on yllama.cpp. First Tree-sitter colors appeared in 79–206 ms across file medians. Repeat opens took 55–57 ms. Peak Node RSS growth rose by 26.2 MiB. See BENCHMARK.md. Lint, build, 50 unit tests, 21 browser tests and snapshot equivalence passed.

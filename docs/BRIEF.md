@@ -133,3 +133,7 @@ Find references searches indexed files in the same language family for matching 
 ### 6.3 Highlight syntax in the virtual source drawer
 
 Keywords, numbers, comments, strings and navigable identifiers have theme-aware colors. Very long lines remain plain.
+
+### 6.4 Highlight source on demand with Tree-sitter
+
+The source drawer progressively upgrades lexical colors to Tree-sitter spans. A bounded browser cache reuses verified highlights on repeat opens.

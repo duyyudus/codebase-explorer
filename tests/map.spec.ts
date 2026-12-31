@@ -158,12 +158,17 @@ test("filter groups and focus direct neighbors without losing context", async ({
 	await expect(page.getByRole("button", { name: "Exit focus" })).toBeVisible();
 });
 test("jump from a call to its definition and back", async ({ page }) => {
+	let requests = 0;
+	page.on("request", (r) => {
+		if (r.url().includes("/api/syntax?")) requests++;
+	});
 	await page.goto("/");
 	await page.getByText("Storefront demo", { exact: true }).click();
 	await page.locator(".row").first().waitFor();
 	await page.keyboard.press("Control+k");
 	await page.getByRole("combobox").fill("submit");
 	await page.keyboard.press("Enter");
+	await page.locator('[data-engine="tree"]').waitFor();
 	await page
 		.getByTitle("Go to definition of charge", { exact: true })
 		.last()
@@ -173,6 +178,7 @@ test("jump from a call to its definition and back", async ({ page }) => {
 		.filter({ hasText: "charge.py:" })
 		.click();
 	await expect(page.locator(".marked")).toContainText("def charge");
+	await page.locator('[data-engine="tree"]').waitFor();
 	await expect(page.locator(".marked .keyword")).toHaveText("def");
 	await expect(page.locator(".lines .string").first()).toHaveText('"charge"');
 	await page.locator(".marked .symbol").filter({ hasText: "charge" }).click();
@@ -185,6 +191,33 @@ test("jump from a call to its definition and back", async ({ page }) => {
 	);
 	await page.keyboard.press("Alt+ArrowLeft");
 	await expect(page.locator(".marked")).toContainText("def charge");
+	await page.locator('[data-engine="tree"]').waitFor();
+	expect(requests).toBe(2);
 	await page.keyboard.press("Alt+ArrowLeft");
 	await expect(page.locator(".marked")).toContainText("def submit");
+});
+test("source and navigation remain usable when highlighting fails", async ({
+	page,
+}) => {
+	await page.route("**/api/syntax?*", (route) =>
+		route.fulfill({ status: 503 }),
+	);
+	await page.goto("/");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	await page.locator(".row").first().waitFor();
+	await page.keyboard.press("Control+k");
+	await page.getByRole("combobox").fill("submit");
+	const failed = page.waitForResponse(
+		(r) => r.url().includes("/api/syntax?") && r.status() === 503,
+	);
+	await page.keyboard.press("Enter");
+	await failed;
+	await expect(page.locator('[data-engine="lexical"] .marked')).toContainText(
+		"def submit",
+	);
+	await page
+		.getByTitle("Go to definition of charge", { exact: true })
+		.last()
+		.click();
+	await expect(page.locator(".symbols")).toContainText("charge.py");
 });

@@ -113,3 +113,12 @@
 .lines i {
 	font-style: normal;
 }
+.lines .callable {
+	color: light-dark(#815100, #ffcf80);
+}
+.lines .typeName {
+	color: light-dark(#006b67, #6ddbd0);
+}
+.lines .property {
+	color: light-dark(#305da5, #a6c8ff);
+}

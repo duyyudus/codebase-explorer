@@ -4,6 +4,7 @@ import { parse } from "node:path";
 import { PassThrough } from "node:stream";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { ScanProgress } from "../index-model";
+import { syntax } from "./analyzers/syntax";
 import { localCache } from "./cache/sqlite";
 import { directory, folders } from "./folders";
 import { indexRepository, sourceAt } from "./indexer";
@@ -103,7 +104,13 @@ export function registerRoutes(
 			return { id };
 		},
 	);
-	for (const method of ["index", "source", "references", "changes"] as const) {
+	for (const method of [
+		"index",
+		"source",
+		"syntax",
+		"references",
+		"changes",
+	] as const) {
 		server.get(`/api/${method}`, async (req, res) => {
 			const session = sessions.get(String(req.headers["x-workspace"]));
 			if (!session) return res.code(410).send();
@@ -203,10 +210,28 @@ function workspace(
 		if (repo !== cached) return res.code(409).send();
 		return result;
 	}
-	async function source(req: FastifyRequest, res: FastifyReply) {
-		if (req.headers["x-explorer"] !== "source") return res.code(403).send();
+	async function source(
+		req: FastifyRequest,
+		res: FastifyReply,
+		styled = false,
+	) {
+		if (req.headers["x-explorer"] !== (styled ? "syntax" : "source"))
+			return res.code(403).send();
 		const { path, hash } = req.query as Record<string, unknown>;
 		const result = await sourceAt(root, cached, path, hash, options.maxMiB);
+		if (styled && result.source !== undefined && typeof path === "string") {
+			try {
+				const tokens = await syntax(
+					path,
+					result.source,
+					() => res.raw.destroyed,
+				);
+				if (tokens) return { tokens };
+			} catch {
+				/* Retain lexical highlighting if parsing fails. */
+			}
+			return res.code(204).send();
+		}
 		return res
 			.header("Cache-Control", "no-store")
 			.code(result.status)
@@ -250,6 +275,7 @@ function workspace(
 	return {
 		index,
 		source,
+		syntax: (req: FastifyRequest, res: FastifyReply) => source(req, res, true),
 		references,
 		changes,
 		close: () => monitor?.close(),
