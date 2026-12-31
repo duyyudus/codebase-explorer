@@ -348,3 +348,31 @@ Compared d9c59ea with focused extraction on yllama.cpp 5a76ebf81. Three fresh No
 Peak sampling every 10 ms can miss brief allocations. Fact time includes loading, parsing, extraction and caching. The result digest matched across all six runs. All 26 reviewed lines remained present with 23 Probable and three Textual hits. Eight function targets and four local bindings stayed correct. The updated reader reused an existing pre-change result with zero fact extraction.
 
 Run `node --expose-gc --import tsx scripts/resolution.ts ../yllama.cpp .benchmarks/new-empty-directory --compare` after warming the repository index. Use a different empty directory for every cold run. The optional comparison follows timing and bypasses caches. Complete results matched the unpruned traversal for llama_model_load_from_file (26), llama_model_load_from_splits (1), llama_memory_clear (33), llama_model_get_vocab (99) and model_params (2). Equality checks cover order, locations, confidence and skipped/truncated state. These checks establish parity for the sample only.
+
+## Phase 7 architecture exploration
+
+Windows, yllama.cpp 5a76ebf81, 4,998 files and 7,230 dependency sites. Baseline ccd8a36. Both builds reproduced snapshot 3096773fe580996bfa2870b130184355334319e557389f51257920ab3d9abcd8 with 2,846 cache hits and zero parses for startup and refresh. Single cached startup observations were 1,534 ms before and 1,636 ms after. Refresh was 882 ms before and 903 ms after.
+
+Run `pnpm exec tsx scripts/architecture.ts ../yllama.cpp` for the graph checks. Median of 21 measurements per operation after one warmup, excluding repository indexing.
+
+| Operation | Median ms |
+| --- | ---: |
+| Forward adjacency | 0.359 |
+| Shortest path | 0.099 |
+| Reverse adjacency | 0.629 |
+| Potential impact | 0.577 |
+| File cycle groups including graph construction | 2.986 |
+| Top-level cycle groups including aggregation | 3.179 |
+
+The two-hop trace follows examples/simple/simple.cpp line 1 to include/llama.h line 4 and then ggml/include/ggml.h. The reverse path is absent. Impact reached 1,419 potential dependents of ggml.h, including 203 direct and 1,216 indirect. The script checked every explanation's length and endpoint. The file graph had eight cyclic components covering 56 files. The top-level graph had one component containing common, ggml, include and src. Every member had a closed path with original site evidence. Counts include inferred edges and describe the indexed graph only.
+
+With BROWSER_CHANNEL set to msedge and the production CLI suggesting the fork, run `pnpm exec tsx scripts/architecture-browser.ts <local-url>`. Edge at 1440 × 900, three fresh pages, click through two animation frames. The path timing starts with the destination already filtered. Assertions check the diagram, package source opening, impact totals and a matching reverse explanation.
+
+| Action | Samples (ms) | Median ms |
+| --- | --- | ---: |
+| File cycles | 22, 136, 13 | 22 |
+| Package cycles | 22, 16, 21 | 21 |
+| Trace path | 52, 84, 68 | 68 |
+| Impact | 15, 11, 13 | 13 |
+
+The existing interaction script with include and include/llama.h rendered 178 rows and 118 edges in All files before and after. Map ready was 2,054 ms in the baseline and 4,798, 2,024 and 1,482 ms after. All files was 79 ms before and 100, 100 and 67 ms after. Source opening was 98 ms before and 136, 132 and 98 ms after. Browser timing varied and the single baseline does not establish a stable delta.

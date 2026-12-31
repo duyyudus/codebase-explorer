@@ -58,6 +58,7 @@ export function Inspector({ links }: { links: ReturnType<typeof project> }) {
 								? "Local repository"
 								: "No visible files"}
 					</p>
+					<Architecture path="" />
 					<AnalysisPanel path="" />
 					<div className="metrics">
 						{[

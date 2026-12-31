@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { indexLinks, trace } from "../../graph/architecture";
 import { useRepository } from "../../state/repository";
 import { Chain } from "./Chain";
+import { CyclesPanel } from "./Cycles";
 import { ImpactPanel } from "./Impact";
 
 function PathSearch({ path }: { path: string }) {
@@ -98,22 +99,34 @@ export function Architecture({ path }: { path: string }) {
 	return (
 		<section className="architecture">
 			<div className="tools">
+				{path && (
+					<>
+						<button
+							type="button"
+							aria-pressed={active === "path"}
+							onClick={() => set(active === "path" ? "" : "path")}
+						>
+							<Route size={14} />
+							Trace path
+						</button>
+						<button
+							type="button"
+							aria-pressed={active === "impact"}
+							onClick={() => set(active === "impact" ? "" : "impact")}
+						>
+							Impact
+						</button>
+					</>
+				)}
 				<button
 					type="button"
-					aria-pressed={active === "path"}
-					onClick={() => set(active === "path" ? "" : "path")}
+					aria-pressed={active === "cycles"}
+					onClick={() => set(active === "cycles" ? "" : "cycles")}
 				>
-					<Route size={14} />
-					Trace path
-				</button>
-				<button
-					type="button"
-					aria-pressed={active === "impact"}
-					onClick={() => set(active === "impact" ? "" : "impact")}
-				>
-					Impact
+					Cycles
 				</button>
 			</div>
+			{active === "cycles" && <CyclesPanel path={path} />}
 			{active === "impact" && <ImpactPanel path={path} />}
 			{active === "path" && <PathSearch path={path} />}
 		</section>

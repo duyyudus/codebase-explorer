@@ -177,3 +177,7 @@ Trace path shows the shortest import chain in either direction and opens the sou
 ### 7.2 Explore direct and indirect change impact
 
 Impact lists potential dependents by distance and top-level group. Each result expands into a shortest dependency path with source evidence.
+
+### 7.3 Detect and visualize file and package cycles
+
+Cycles shows mutually reachable groups repository-wide or for a selection. Choose any member to inspect a shortest loop and open its import sites.

@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { indexLinks, trace } from "../src/graph/architecture";
+import {
+	explanation,
+	impact,
+	indexLinks,
+	trace,
+} from "../src/graph/architecture";
+import { cycles } from "../src/graph/cycles";
 import { localCache } from "../src/server/cache/sqlite";
 import { indexRepository } from "../src/server/indexer";
 
@@ -35,8 +41,6 @@ assert.deepEqual(
 assert.equal(trace(forward, end, start).length, 0);
 assert.equal(trace(forward, "examples/simple", "ggml").length, 2);
 
-import { explanation, impact } from "../src/graph/architecture";
-
 const reverse = measure("Reverse index", () => indexLinks(sites, true));
 const affected = measure("Impact", () => impact(reverse, end));
 assert.deepEqual(explanation(affected, start), steps);
@@ -45,4 +49,28 @@ console.log("Impact", affected.size, "direct", direct);
 for (const [file, d] of affected) {
 	assert.equal(d.distance, explanation(affected, file).length);
 	assert.equal(explanation(affected, file).at(-1)?.to, end);
+}
+
+for (const packages of [false, true]) {
+	const graph = measure(packages ? "Package cycles" : "File cycles", () =>
+		cycles(sites, packages),
+	);
+	const members = graph.groups.flat();
+	console.log(
+		"Cyclic groups",
+		graph.groups.length,
+		"members",
+		members.length,
+		"example",
+		packages ? members : members.slice(0, 3),
+	);
+	for (const member of members) {
+		const loop = graph.loop(member);
+		assert.equal(loop[0]?.from, member);
+		assert.equal(loop.at(-1)?.to, member);
+		for (const [i, step] of loop.entries()) {
+			if (i) assert.equal(loop[i - 1].to, step.from);
+			assert.ok(sites.includes(step.original ?? step));
+		}
+	}
 }

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { indexLinks, trace } from "./architecture";
+import { explanation, impact, indexLinks, trace } from "./architecture";
+import { cycles } from "./cycles";
 
 const edge = (from: string, to: string) => ({ from, to, line: 1 });
 test("trace follows shortest directed paths across real package boundaries", () => {
@@ -23,8 +24,6 @@ test("shorter paths win and direct evidence replaces inferred duplicates", () =>
 	]);
 	expect(trace(links, "a", "d")).toEqual([edge("a", "b"), edge("b", "d")]);
 });
-
-import { explanation, impact } from "./architecture";
 
 test("impact deduplicates diamonds, avoids cycles and excludes the changed subtree", () => {
 	const reverse = indexLinks(
@@ -51,4 +50,36 @@ test("impact deduplicates diamonds, avoids cycles and excludes the changed subtr
 		edge("a", "lib/x"),
 	]);
 	expect(impact(reverse, "unrelated").size).toBe(0);
+});
+
+test("cycles separate components, preserve self-loops and return evidence through a chosen member", () => {
+	const sites = [
+		edge("a", "b"),
+		edge("b", "a"),
+		edge("b", "c"),
+		edge("c", "b"),
+		edge("c", "d"),
+		edge("d", "d"),
+		edge("e", "d"),
+	];
+	const graph = cycles(sites);
+	expect(graph.groups).toEqual([["a", "b", "c"], ["d"]]);
+	expect(graph.loop("c")).toEqual([edge("c", "b"), edge("b", "c")]);
+	expect(graph.loop("d")).toEqual([edge("d", "d")]);
+});
+test("package cycles can exist without a continuous file cycle", () => {
+	const sites = [
+		edge("api/a", "db/a"),
+		edge("db/b", "api/b"),
+		edge("db/b", "db/a"),
+	];
+	expect(cycles(sites).groups).toEqual([]);
+	expect(cycles(sites, true).groups).toEqual([["api", "db"]]);
+});
+test("deep acyclic chains do not exhaust the stack", () => {
+	expect(
+		cycles(
+			Array.from({ length: 15000 }, (_, i) => edge(String(i), String(i + 1))),
+		).groups,
+	).toEqual([]);
 });

@@ -1,7 +1,7 @@
 import { ArrowDown } from "lucide-react";
-import type { Site } from "../../graph/dependencies";
+import type { Step } from "../../graph/architecture";
 import { openSource, reveal } from "../../state/actions";
-export function Chain({ steps }: { steps: Site[] }) {
+export function Chain({ steps }: { steps: Step[] }) {
 	return (
 		<ol className="chain">
 			{steps.map((s) => (
@@ -17,10 +17,12 @@ export function Chain({ steps }: { steps: Site[] }) {
 						type="button"
 						className="evidence"
 						title={s.text}
-						onClick={() => openSource(s.from, s.line, s.column)}
+						onClick={() =>
+							openSource(s.original?.from ?? s.from, s.line, s.column)
+						}
 					>
 						<ArrowDown size={14} />
-						{s.inferred ? "Inferred" : "Import"} · L{s.line}
+						{s.inferred ? "Inferred" : "Import"} · {s.original?.from} L{s.line}
 					</button>
 				</li>
 			))}

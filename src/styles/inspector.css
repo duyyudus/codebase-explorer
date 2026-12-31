@@ -94,6 +94,7 @@ summary {
 .architecture .tools {
 	display: flex;
 	gap: 4px;
+	margin: 4px 0 10px;
 }
 .architecture .tools button {
 	border: 1px solid var(--line);
@@ -137,4 +138,50 @@ summary {
 }
 .architecture .affected[aria-expanded="true"] {
 	background: var(--dots);
+}
+
+.architecture .cycleGroup[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--in) 10%, var(--paper));
+	color: var(--in);
+}
+.architecture .cycleGroup b {
+	min-width: 2em;
+	text-align: center;
+}
+.architecture label {
+	display: block;
+	margin: 12px 0;
+	color: var(--mut);
+}
+.architecture select {
+	margin-top: 5px;
+	max-width: 100%;
+}
+.loop {
+	position: relative;
+	padding-left: 16px;
+}
+.loop::before {
+	content: "";
+	position: absolute;
+	inset: 14px auto 14px 0;
+	width: 12px;
+	border: 2px solid var(--in);
+	border-right: none;
+	border-radius: 9px 0 0 9px;
+}
+.loop::after {
+	content: "";
+	position: absolute;
+	left: 10px;
+	top: 10px;
+	border: 5px solid transparent;
+	border-left-color: var(--in);
+}
+.loop .endpoint {
+	color: var(--in);
+	background: color-mix(in srgb, var(--in) 9%, var(--paper));
+}
+.loop .evidence {
+	white-space: normal;
 }

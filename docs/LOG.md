@@ -316,3 +316,7 @@ The Storefront browser test and two graph tests passed. On yllama.cpp the path f
 ## 7.2 Explore direct and indirect change impact
 
 On yllama.cpp, ggml/include/ggml.h reached 1,419 files including 203 direct importers. Verified every explanation ended at that header. Graph tests and the Storefront indirect dependency browser test passed.
+
+## 7.3 Detect and visualize file and package cycles
+
+Verified all 56 cyclic file members and four top-level members on yllama.cpp. Three production Edge runs passed. Lint, TypeScript, build, 78 unit tests and 27 browser tests passed. Playwright used port 43617 because 43127 was occupied. See BENCHMARK.md for timings and limitations.

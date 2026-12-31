@@ -1,11 +1,12 @@
 import type { Site } from "./dependencies";
 
-export type Links = Map<string, Map<string, Site>>;
-export function indexLinks(sites: Site[], reverse = false) {
+export type Step = Site & { original?: Site };
+export type Links = Map<string, Map<string, Step>>;
+export function indexLinks(sites: Step[], reverse = false) {
 	const links: Links = new Map();
 	for (const site of sites) {
 		const [from, to] = reverse ? [site.to, site.from] : [site.from, site.to];
-		const edges = links.get(from) ?? new Map<string, Site>();
+		const edges = links.get(from) ?? new Map<string, Step>();
 		if (!edges.has(to) || (edges.get(to)?.inferred && !site.inferred))
 			edges.set(to, site);
 		links.set(from, edges);
@@ -21,7 +22,7 @@ export function within(file: string, path: string) {
 export function trace(links: Links, start: string, end: string) {
 	const queue = [...links.keys()].filter((p) => within(p, start));
 	const seen = new Set(queue);
-	const prev = new Map<string, Site>();
+	const prev = new Map<string, Step>();
 	for (let i = 0; i < queue.length; i++) {
 		const edges = links.get(queue[i]);
 		if (!edges) continue;

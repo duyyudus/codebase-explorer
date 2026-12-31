@@ -257,3 +257,37 @@ test("inspect indirect impact through a package", async ({ page }) => {
 		"payments/services/charge.py",
 	);
 });
+test("distinguish file cycles from top-level package loops", async ({
+	page,
+}) => {
+	const files = ["a/one.ts", "a/two.ts", "b/one.ts", "b/two.ts"];
+	const sites = [
+		[0, 1],
+		[1, 0],
+		[0, 2],
+		[3, 1],
+	].map(([i, j]) => ({ from: files[i], to: files[j], line: 1 }));
+	await page.route("**/api/index", (route) =>
+		route.fulfill({
+			json: { files, sites, analysis: {}, issues: [], name: "loops" },
+		}),
+	);
+	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	await page.getByRole("button", { name: "Cycles", exact: true }).click();
+	await expect(page.locator(".loop .endpoint")).toHaveText([
+		"a/one.ts",
+		"a/two.ts",
+		"a/one.ts",
+	]);
+	await page.getByLabel("Show a loop through").selectOption("a/two.ts");
+	await expect(page.locator(".loop .endpoint").first()).toHaveText("a/two.ts");
+	await page
+		.locator(".architecture")
+		.getByRole("button", { name: "Packages" })
+		.click();
+	await expect(page.locator(".loop .endpoint")).toHaveText(["a", "b", "a"]);
+	await expect(page.locator(".loop .evidence").last()).toContainText(
+		"b/two.ts",
+	);
+});
