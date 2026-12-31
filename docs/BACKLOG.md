@@ -155,7 +155,7 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 - [x] 10.6a Rank architecture and package candidates.
 - [x] 10.6b Trace resolved call paths and cite call sites.
 - [x] 10.6c Budget adaptive analysis depths and synthesis.
-- [ ] 10.6d Show analysis coverage and depth controls.
+- [x] 10.6d Show analysis coverage and depth controls.
 - [ ] 10.6e Continue background analysis with pause, resume and priority.
 
 ### 11. Architecture view

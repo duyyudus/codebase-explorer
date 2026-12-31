@@ -310,6 +310,30 @@ aside .explain button:not(:disabled) {
 	margin: 3px 0;
 	white-space: pre-wrap;
 }
+.understanding {
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	padding: 12px;
+	margin: 10px 0;
+}
+.understanding dl {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 5px;
+	margin: 8px 0;
+}
+.understanding dd {
+	margin: 0;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.understanding code {
+	display: block;
+}
+.explain summary {
+	overflow-wrap: anywhere;
+}
 .explain p {
 	margin: 8px 0;
 }

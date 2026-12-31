@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
-import type { Explanation } from "../../intelligence";
+import {
+	budgets,
+	type Explanation,
+	type Understanding,
+} from "../../intelligence";
 import { openSource } from "../../state/actions";
 import { useRepository } from "../../state/repository";
 
@@ -156,8 +160,17 @@ export function ExplanationPanel({ path }: { path: string }) {
 											Quick explanation · 1 request
 										</option>
 										<option value="hierarchy">
-											Hierarchical summary · up to {file ? 2 : 7} requests
+											{file ? "Hierarchical summary" : "Overview"} · up to{" "}
+											{file ? 2 : 7} requests
 										</option>
+										{!file &&
+											Object.entries(budgets).map(([name, max]) => (
+												<option key={name} value={name}>
+													{name[0].toUpperCase() + name.slice(1)}
+													{name === "standard" ? " (recommended)" : ""} · up to{" "}
+													{max} requests
+												</option>
+											))}
 										{file && (
 											<option value="component">
 												Dependency component · up to 3 requests
@@ -165,6 +178,12 @@ export function ExplanationPanel({ path }: { path: string }) {
 										)}
 									</select>
 								</label>
+							)}
+							{!file && Object.hasOwn(budgets, mode) && (
+								<p>
+									Samples packages and resolved calls. Larger runs can take
+									minutes or hours. Even Comprehensive is sampled.
+								</p>
 							)}
 							{!symbol && mode === "component" && (
 								<p>Includes related files across folders.</p>
@@ -199,10 +218,42 @@ export function ExplanationPanel({ path }: { path: string }) {
 		</details>
 	);
 }
+function UnderstandingCoverage({ data: c }: { data: Understanding }) {
+	return (
+		<section className="understanding">
+			<strong>Understanding coverage</strong>
+			<dl>
+				<dt>Package groups</dt>
+				<dd>
+					{c.packages.length} / {c.eligible}
+				</dd>
+				<dt>Files with evidence</dt>
+				<dd>
+					{c.files} / {c.indexed}
+				</dd>
+				<dt>Files summarized</dt>
+				<dd>{c.anchors}</dd>
+				<dt>Functions sampled</dt>
+				<dd>{c.functions}</dd>
+				<dt>Static paths</dt>
+				<dd>
+					{c.paths} · {c.hops} calls
+				</dd>
+			</dl>
+			<details>
+				<summary>Sampled groups</summary>
+				{c.packages.map((p) => (
+					<code key={p}>{p === "." ? "Root files" : p}</code>
+				))}
+			</details>
+		</section>
+	);
+}
 function Answer({ result }: { result: Explanation }) {
 	return (
 		<>
 			<h3>Model interpretation</h3>
+			{result.coverage && <UnderstandingCoverage data={result.coverage} />}
 			{result.total !== undefined && (
 				<small>
 					{result.total} {result.total === 1 ? "summary" : "summaries"} ·{" "}

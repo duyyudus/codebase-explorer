@@ -424,3 +424,7 @@ Rank callers by entry point, connectivity and cross-file reach. Follow at most f
 ### 10.6c Budget adaptive depth and synthesize package summaries
 
 Standard, Deep and Comprehensive cap requests at 48, 192 and 480. Package synthesis uses at most four children. Early yllama.cpp inspection found too many auxiliary scripts, so the ranking now balances diversity against cross-package links, implementation files and resolved callers. Standard selects 12 anchor files across nine groups, including the example, context, model and backend.
+
+### 10.6d Expose analysis depths and measured evidence coverage
+
+Keep Quick as the opt-in default. Mark Standard as recommended and show maximum request counts before sharing. Separate directly summarized files from unique paths in evidence, static calls and eligible package groups.

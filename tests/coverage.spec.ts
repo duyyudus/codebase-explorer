@@ -454,9 +454,20 @@ test("AI explanations require explicit sharing and open source citations", async
 			return route.fulfill({ json: { models: ["test-model"] } });
 		expect(b.consent).toBe(true);
 		expect(b.model).toBe("test-model");
+		expect(b.selection.mode).toBe("standard");
 		sent++;
 		return route.fulfill({
 			json: {
+				coverage: {
+					packages: ["checkout"],
+					eligible: 8,
+					files: 4,
+					indexed: 40,
+					anchors: 2,
+					functions: 3,
+					paths: 1,
+					hops: 2,
+				},
 				summary: "The checkout coordinates orders.",
 				sampled: true,
 				citations: [
@@ -476,11 +487,13 @@ test("AI explanations require explicit sharing and open source citations", async
 	await page.getByRole("button", { name: "Connect to model" }).click();
 	await expect(page.getByText("test-model", { exact: true })).toBeAttached();
 	expect(sent).toBe(0);
+	await page.locator(".explain").getByLabel("Depth").selectOption("standard");
 	await page.getByRole("button", { name: "Share and explain" }).click();
 	await expect(
 		page.getByText("The checkout coordinates orders."),
 	).toBeVisible();
 	expect(sent).toBe(1);
+	await expect(page.locator(".understanding")).toContainText("4 / 40");
 	await page.locator(".explain button").filter({ hasText: "L1" }).click();
 	await expect(page.locator(".drawer")).toBeVisible();
 });
