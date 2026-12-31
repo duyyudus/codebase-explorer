@@ -53,3 +53,8 @@ export function definitions(repo: Snapshot, file: string) {
 	}
 	return names;
 }
+export type ReferenceResult = {
+	hits: { path: string; line: number }[];
+	skipped: number;
+	truncated: boolean;
+};

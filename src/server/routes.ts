@@ -8,6 +8,7 @@ import { localCache } from "./cache/sqlite";
 import { directory, folders } from "./folders";
 import { indexRepository, sourceAt } from "./indexer";
 import type { IndexOptions } from "./indexing/context";
+import { references as findReferences } from "./references";
 import { watchProject } from "./watch";
 
 export function registerRoutes(
@@ -102,7 +103,7 @@ export function registerRoutes(
 			return { id };
 		},
 	);
-	for (const method of ["index", "source", "changes"] as const) {
+	for (const method of ["index", "source", "references", "changes"] as const) {
 		server.get(`/api/${method}`, async (req, res) => {
 			const session = sessions.get(String(req.headers["x-workspace"]));
 			if (!session) return res.code(410).send();
@@ -173,6 +174,35 @@ function workspace(
 				latest = undefined;
 			});
 	}
+	async function references(req: FastifyRequest, res: FastifyReply) {
+		if (req.headers["x-explorer"] !== "references") return res.code(403).send();
+		const { path, hash, name } = req.query as Record<string, unknown>;
+		if (
+			typeof name !== "string" ||
+			name.length > 256 ||
+			!/^[$_\p{ID_Start}][$\p{ID_Continue}]*$/u.test(name)
+		)
+			return res.code(400).send();
+		const repo = cached;
+		if (
+			!repo ||
+			typeof path !== "string" ||
+			typeof hash !== "string" ||
+			!Object.hasOwn(repo.analysis, path) ||
+			repo.analysis[path].sourceHash !== hash
+		)
+			return res.code(409).send();
+		const result = await findReferences(
+			root,
+			repo,
+			path,
+			name,
+			options.maxMiB,
+			() => res.raw.destroyed || repo !== cached,
+		);
+		if (repo !== cached) return res.code(409).send();
+		return result;
+	}
 	async function source(req: FastifyRequest, res: FastifyReply) {
 		if (req.headers["x-explorer"] !== "source") return res.code(403).send();
 		const { path, hash } = req.query as Record<string, unknown>;
@@ -220,6 +250,7 @@ function workspace(
 	return {
 		index,
 		source,
+		references,
 		changes,
 		close: () => monitor?.close(),
 		busy: () => !!pending,

@@ -246,3 +246,7 @@ Compared the fixed timer and adaptive policy on disposable copies of yllama.cpp 
 ## 6.1 Navigate from source identifiers to definitions
 
 46 unit tests and the Storefront browser jump passed. The yllama.cpp baseline matched the saved digest at 1494 ms startup and 884 ms refresh. Name matching keeps overloads visible.
+
+## 6.2 Find possible references and open matching lines
+
+The Storefront jump test passed. On yllama.cpp, the header declaration was indexed as a definition, so the regression uses a real call site in examples/simple/simple.cpp at line 98. Found 26 possible reference lines in 837 ms and opened that call in 41 ms before jumping back to src/llama.cpp at line 460.

@@ -173,6 +173,16 @@ test("jump from a call to its definition and back", async ({ page }) => {
 		.filter({ hasText: "charge.py:" })
 		.click();
 	await expect(page.locator(".marked")).toContainText("def charge");
+	await page.locator(".marked .symbol").filter({ hasText: "charge" }).click();
+	await page.getByRole("button", { name: "Find references" }).click();
+	await page
+		.getByText("checkout/services/order.py:13", { exact: true })
+		.click();
+	await expect(page.locator(".marked")).toContainText(
+		"charge(order_id, total)",
+	);
+	await page.keyboard.press("Alt+ArrowLeft");
+	await expect(page.locator(".marked")).toContainText("def charge");
 	await page.keyboard.press("Alt+ArrowLeft");
 	await expect(page.locator(".marked")).toContainText("def submit");
 });

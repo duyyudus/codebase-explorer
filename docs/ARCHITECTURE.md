@@ -49,3 +49,5 @@ Use full discovery and hash validation for startup, manual requests, interrupted
 ### Source navigation
 
 The drawer uses the snapshot's definitions and dependency sites to rank exact identifier matches within Python, JS/TS or native code. The shared lexical helper preserves offsets while masking ordinary comments and strings. Navigation uses the same reveal and history actions as search. This is a name lookup without compiler or runtime scope information.
+
+The workspace references endpoint searches on demand with up to eight snapshot-verified reads in flight per query. It skips the first same-name token on indexed definition lines and returns up to 500 distinct matching lines. The client cancels obsolete queries and repeats an active lookup when a refreshed snapshot arrives.

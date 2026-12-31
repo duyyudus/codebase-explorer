@@ -125,3 +125,7 @@ Isolated saves wait 65 ms. Additional writes extend the quiet period according t
 ### 6.1 Navigate from source identifiers to definitions
 
 Select a recognized name and choose a definition to reveal it in the map and drawer. Back restores the previous source.
+
+### 6.2 Find possible references and open matching lines
+
+Find references searches indexed files in the same language family for matching names. Results report skipped files and cap at 500 lines.
