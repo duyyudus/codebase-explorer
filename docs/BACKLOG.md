@@ -147,7 +147,7 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 
 ### 10. Intelligence infrastructure
 
-- [ ] 10.1 Use one configurable OpenAI-compatible endpoint with explicit opt-in data sharing. No provider-specific wrappers.
+- [x] 10.1 Use one configurable OpenAI-compatible endpoint with explicit opt-in data sharing. No provider-specific wrappers.
 - [ ] 10.2 Assemble relevant source, symbols and relationships within context limits.
 - [ ] 10.3 Explain selections with structured citations and distinguish observations from inference.
 - [ ] 10.4 Summarize functions, files, components and repositories hierarchically.

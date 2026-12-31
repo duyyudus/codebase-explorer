@@ -388,3 +388,7 @@ Compared all 389,181 calls on yllama.cpp 5a76ebf81 against the receiver-inferenc
 Compared rows by path, line, column and call name. The only transitions were from unknown to external (44,510), macro (5,793), linked internal (10,778) and unlinked internal (141). All 109,928 prior destinations and confidence labels stayed intact. All new links are probable. Remaining unknowns include 90,264 native, 19,263 Python and 20,081 web calls. Dynamic receiver chains, casts parsed as calls, conditional compilation and overloaded methods remain sources of uncertainty.
 
 The expanded scripts/semantic-validation.ts suite passed 51 positive checks, four external negatives and 12 classification checks. Cold and warm graph digest e156156f391d202263a770497c68b11db2d18641a43f3fe235eca574a63f9437. Single-run timings from the previous receiver baseline versus this revision, excluding initial repository indexing, were 32.22 versus 34.24 seconds cold and 2.57 versus 2.60 seconds warm. Cold peak parent RSS 780 versus 797 MiB and warm 449 versus 453 MiB. Lint, build, 109 unit and 30 Edge tests passed. These targeted checks cannot estimate whole-repository precision.
+
+### 10.1 Add opt-in OpenAI-compatible model client
+
+Server-owned EXPLORER_LLM_URL, EXPLORER_LLM_MODEL and EXPLORER_LLM_KEY. Reject redirects and require the displayed endpoint and explicit consent. Local discovery returned Qwen4-35B-A3B.
