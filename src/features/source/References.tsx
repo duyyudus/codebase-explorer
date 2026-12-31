@@ -7,10 +7,14 @@ import type { ReferenceResult } from "../../symbols";
 export function References({
 	path,
 	name,
+	line,
+	column,
 	close,
 }: {
 	path: string;
 	name: string;
+	line: number;
+	column: number;
 	close: () => void;
 }) {
 	const { repo } = useRepository();
@@ -19,20 +23,36 @@ export function References({
 		set(undefined);
 		const hash = repo.analysis[path].sourceHash ?? "";
 		const ctrl = new AbortController();
-		fetch(`/api/references?${new URLSearchParams({ path, name, hash })}`, {
-			headers: { ...workspaceHeaders(), "x-explorer": "references" },
-			signal: ctrl.signal,
-		})
+		fetch(
+			`/api/references?${new URLSearchParams({ path, name, hash, line: String(line), column: String(column) })}`,
+			{
+				headers: { ...workspaceHeaders(), "x-explorer": "references" },
+				signal: ctrl.signal,
+			},
+		)
 			.then(async (r) => {
 				if (!r.ok) throw Error();
 				const data = await r.json();
-				if (!ctrl.signal.aborted) set(data);
+				if (!ctrl.signal.aborted) {
+					const order = [
+						"Resolved",
+						"Probable",
+						"Ambiguous",
+						"Textual",
+						"Unresolved",
+					];
+					const result: ReferenceResult = data;
+					result.hits.sort(
+						(a, b) => order.indexOf(a.confidence) - order.indexOf(b.confidence),
+					);
+					set(result);
+				}
 			})
 			.catch(() => {
 				if (!ctrl.signal.aborted) set(null);
 			});
 		return () => ctrl.abort();
-	}, [path, name, repo]);
+	}, [path, name, repo, line, column]);
 	if (!result)
 		return (
 			<p role="status">
@@ -45,7 +65,7 @@ export function References({
 		<>
 			<p role="status">
 				{result.truncated ? "First " : ""}
-				{result.hits.length} possible reference lines · exact name matches
+				{result.hits.length} possible reference lines
 				{result.skipped > 0 &&
 					` · ${result.skipped} files changed or unavailable`}
 			</p>
@@ -58,7 +78,10 @@ export function References({
 						reveal(hit.path, hit.line);
 					}}
 				>
-					{hit.path}:{hit.line}
+					<small>{hit.confidence}</small>
+					<span>
+						{hit.path}:{hit.line}
+					</span>
 				</button>
 			))}
 		</>

@@ -274,3 +274,7 @@ Tests cover same-name exports, renamed imports and two C++ namespaces. Indirect 
 ## 6.5.4 Filter receiver and overload candidates
 
 Three language fixtures select Model.load over Config.load. Type hints and arity give probable matches. Unknown arities stay eligible.
+
+## 6.5.5 Navigate exact source positions with confidence labels
+
+Storefront jump and fallback browser tests passed. First uncached syntax-based reference measurement found the same 26 fork lines, with a 1933 ms median versus 527 ms lexical. This motivates caching in 6.5.6.

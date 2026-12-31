@@ -9,6 +9,7 @@ import { localCache } from "./cache/sqlite";
 import { directory, folders } from "./folders";
 import { indexRepository, sourceAt } from "./indexer";
 import type { IndexOptions } from "./indexing/context";
+import { query, reader } from "./navigation/query";
 import { references as findReferences } from "./references";
 import { watchProject } from "./watch";
 
@@ -108,6 +109,7 @@ export function registerRoutes(
 		"index",
 		"source",
 		"syntax",
+		"definition",
 		"references",
 		"changes",
 	] as const) {
@@ -181,9 +183,19 @@ function workspace(
 				latest = undefined;
 			});
 	}
-	async function references(req: FastifyRequest, res: FastifyReply) {
-		if (req.headers["x-explorer"] !== "references") return res.code(403).send();
-		const { path, hash, name } = req.query as Record<string, unknown>;
+	async function references(
+		req: FastifyRequest,
+		res: FastifyReply,
+		definition = false,
+	) {
+		if (
+			req.headers["x-explorer"] !== (definition ? "definition" : "references")
+		)
+			return res.code(403).send();
+		const { path, hash, name, line, column } = req.query as Record<
+			string,
+			unknown
+		>;
 		if (
 			typeof name !== "string" ||
 			name.length > 256 ||
@@ -199,13 +211,25 @@ function workspace(
 			repo.analysis[path].sourceHash !== hash
 		)
 			return res.code(409).send();
+		const point = { line: Number(line), column: Number(column) };
+		if (!Object.values(point).every((n) => Number.isSafeInteger(n) && n > 0))
+			return res.code(400).send();
+		const stop = () => res.raw.destroyed || repo !== cached;
+		const read = reader(root, repo, options.maxMiB);
+		if (definition) {
+			const { resolution } = await query(repo, path, name, point, read, stop);
+			if (stop()) return res.code(409).send();
+			return resolution;
+		}
 		const result = await findReferences(
 			root,
 			repo,
 			path,
 			name,
 			options.maxMiB,
-			() => res.raw.destroyed || repo !== cached,
+			stop,
+			point,
+			read,
 		);
 		if (repo !== cached) return res.code(409).send();
 		return result;
@@ -276,6 +300,8 @@ function workspace(
 		index,
 		source,
 		syntax: (req: FastifyRequest, res: FastifyReply) => source(req, res, true),
+		definition: (req: FastifyRequest, res: FastifyReply) =>
+			references(req, res, true),
 		references,
 		changes,
 		close: () => monitor?.close(),

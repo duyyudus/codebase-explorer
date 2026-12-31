@@ -63,3 +63,5 @@ The browser caches token coordinates by path and content hash, evicting least re
 ### Binding metadata
 
 The server navigation modules extract file-local facts from Tree-sitter on demand. Occurrences carry one-based UTF-16 locations, role and a lexical scope linked to its parent. Declaration identities combine path, owner, name, role and exact location. Facts stay outside the browser snapshot and dependency index.
+
+The drawer sends an exact name, path, content hash, line and column through the workspace API. Candidate lookup uses the snapshot to shortlist declaration files, then combines lexical bindings, indexed imports, owners, receiver types and argument counts. The reference query compares declaration identities for uses, groups by line and reports confidence. Textual candidates remain visible when parsing is unavailable. Structural resolution is heuristic and does not perform compiler type checking.

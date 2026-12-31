@@ -122,3 +122,10 @@
 .lines .property {
 	color: light-dark(#305da5, #a6c8ff);
 }
+
+.lines .symbol.plain {
+	color: inherit;
+}
+.symbols small {
+	color: var(--out);
+}

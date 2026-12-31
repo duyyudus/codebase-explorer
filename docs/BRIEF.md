@@ -153,3 +153,7 @@ The resolver follows indexed dependency sites for Python and JS/TS named imports
 ### 6.5.4 Filter receiver and overload candidates
 
 Declared types, constructor assignments and argument counts refine method candidates.
+
+### 6.5.5 Navigate exact source positions with confidence labels
+
+Click an identifier to inspect binding evidence. Find references compares identities and sorts matching lines by confidence.

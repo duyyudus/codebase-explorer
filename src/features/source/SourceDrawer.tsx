@@ -70,6 +70,7 @@ function Lines({
 								>
 									<span>{n}</span>
 									{render(
+										n,
 										value,
 										code[n - 1],
 										syntax ? (syntax[n - 1] ?? []) : undefined,

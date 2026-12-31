@@ -173,6 +173,9 @@ test("jump from a call to its definition and back", async ({ page }) => {
 		.getByTitle("Go to definition of charge", { exact: true })
 		.last()
 		.click();
+	await expect(page.locator(".symbols")).toContainText(
+		"Resolved · Import binding",
+	);
 	await page
 		.locator(".symbols button")
 		.filter({ hasText: "charge.py:" })

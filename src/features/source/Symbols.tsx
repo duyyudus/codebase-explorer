@@ -1,18 +1,52 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { workspaceHeaders } from "../../api/repository";
+import type { Resolution } from "../../navigation";
 import { reveal } from "../../state/actions";
 import { useRepository } from "../../state/repository";
-import { definitions } from "../../symbols";
+
 import type { SyntaxLines } from "../../syntax";
 import { highlight } from "./highlight";
 import { References } from "./References";
 
 export function useSymbols(path: string) {
 	const { repo } = useRepository();
-	const names = useMemo(() => definitions(repo, path), [repo, path]);
-	const [selected, select] = useState("");
+	const [selected, select] = useState<{
+		name: string;
+		line: number;
+		column: number;
+	}>();
 	const [refs, show] = useState(false);
-	const matches = names.get(selected);
+	const [answer, set] = useState<Resolution>();
+	useEffect(() => {
+		if (!selected) return;
+		const ctrl = new AbortController();
+		const { name, line, column } = selected;
+		const hash = repo.analysis[path].sourceHash ?? "";
+		set(undefined);
+		fetch(
+			`/api/definition?${new URLSearchParams({ name, path, hash, line: String(line), column: String(column) })}`,
+			{
+				headers: { ...workspaceHeaders(), "x-explorer": "definition" },
+				signal: ctrl.signal,
+			},
+		)
+			.then(async (r) => {
+				if (!r.ok) throw Error();
+				const data = await r.json();
+				if (!ctrl.signal.aborted) set(data);
+			})
+			.catch(() => {
+				if (!ctrl.signal.aborted)
+					set({
+						confidence: "Unresolved",
+						reason: "Refresh the index and retry",
+						matches: [],
+					});
+			});
+		return () => ctrl.abort();
+	}, [repo, path, selected]);
 	function render(
+		line: number,
 		value: string,
 		code: string,
 		syntax?: NonNullable<SyntaxLines[number]>,
@@ -29,9 +63,12 @@ export function useSymbols(path: string) {
 			: highlight(code, path);
 		for (const m of tokens) {
 			const name = m.text;
-			const linked =
-				names.has(name) &&
-				["identifier", "callable", "typeName", "property"].includes(m.kind);
+			const linked = [
+				"identifier",
+				"callable",
+				"typeName",
+				"property",
+			].includes(m.kind);
 			if (!linked && m.kind !== "identifier") {
 				pieces.push(
 					value.slice(pos, m.index),
@@ -48,11 +85,14 @@ export function useSymbols(path: string) {
 				<button
 					type="button"
 					key={m.index}
-					className="symbol"
+					className={
+						m.kind === "identifier" ? "symbol plain" : `symbol ${m.kind}`
+					}
 					title={`Go to definition of ${name}`}
 					onClick={() => {
 						show(false);
-						select(name);
+						set(undefined);
+						select({ name, line, column: m.index + 1 });
 					}}
 				>
 					{name}
@@ -62,32 +102,27 @@ export function useSymbols(path: string) {
 		}
 		return [...pieces, value.slice(pos)];
 	}
-	const panel = matches && (
+	const panel = selected && (
 		<section className="symbols" aria-label="Symbol navigation">
 			<div>
-				<strong>{selected}</strong> · {matches.length} matching{" "}
-				{matches.length === 1 ? "definition" : "definitions"}
+				<strong>{selected.name}</strong>{" "}
+				{answer ? `${answer.confidence} · ${answer.reason}` : "Resolving…"}
 				<button type="button" onClick={() => show(!refs)}>
 					{refs ? "Definitions" : "Find references"}
 				</button>
-				<button type="button" onClick={() => select("")}>
+				<button type="button" onClick={() => select(undefined)}>
 					Dismiss
 				</button>
 			</div>
 			{refs ? (
-				<References
-					key={selected}
-					name={selected}
-					path={path}
-					close={() => select("")}
-				/>
+				<References {...selected} path={path} close={() => select(undefined)} />
 			) : (
-				matches.map(({ path, line, kind, column }) => (
+				answer?.matches.map(({ path, line, kind, column }) => (
 					<button
 						type="button"
 						key={`${path}:${line}:${column}`}
 						onClick={() => {
-							select("");
+							select(undefined);
 							reveal(path, line);
 						}}
 					>

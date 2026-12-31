@@ -1,5 +1,6 @@
 import { language } from "./coverage";
 import type { Snapshot } from "./index-model";
+import type { Confidence } from "./navigation";
 
 export function family(path: string) {
 	const lang = language(path);
@@ -60,7 +61,7 @@ export function definitions(repo: Snapshot, file: string) {
 	return names;
 }
 export type ReferenceResult = {
-	hits: { path: string; line: number }[];
+	hits: { path: string; line: number; confidence: Confidence }[];
 	skipped: number;
 	truncated: boolean;
 };
