@@ -134,7 +134,7 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 ### 9. Semantic analysis foundation
 
 - [x] 9.1 Identify entry points, executable targets and libraries.
-- [ ] 9.2 Extend symbol extraction with function, method and class signatures.
+- [x] 9.2 Extend symbol extraction with function, method and class signatures.
 - [ ] 9.3 Resolve calls between functions with confidence and source locations.
 - [ ] 9.4 Identify public interfaces and cross-package calls.
 - [ ] 9.5 Suggest logical components from dependency relationships across folder boundaries.

@@ -96,13 +96,10 @@ export async function manifests(root: string, files: string[]) {
 
 export function entryLines(path: string, text: string) {
 	const lines: number[] = [];
-	const pattern = path.endsWith(".py")
-		? /^\s*if\s+__name__\s*==\s*["']__main__["']\s*:/
-		: /\b(?:int|auto)\s+(?:w?main|WinMain)\s*\([^;]*\)\s*(?:->\s*int\s*)?\{/;
-	if (path.endsWith(".py") || /\.(?:cc|cpp|cxx|c|cu)$/i.test(path)) {
-		for (const m of text.matchAll(new RegExp(pattern, "gm")))
-			lines.push(text.slice(0, m.index + m[0].search(/\S/)).split("\n").length);
-	}
+	const pattern = /^if\s+__name__\s*==\s*["']__main__["']\s*:/gm;
+	if (path.endsWith(".py"))
+		for (const m of text.matchAll(pattern))
+			lines.push(text.slice(0, m.index).split("\n").length);
 	if (/(^|\/)__main__\.py$/.test(path) && !lines.length) lines.push(1);
 	return lines;
 }

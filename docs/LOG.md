@@ -338,3 +338,7 @@ Selected continuation headers now inherit the package text color. Verified the c
 ### 9.1 Identify launch points and build targets
 
 Read literal CMake targets, Node package entry fields and Python scripts without running repository code. Manifest paths are candidates. Dynamic build expressions may be omitted. Baseline on yllama.cpp 5a76ebf81 took 12,992 ms cold and 955 ms to refresh 2,846 files.
+
+### 9.2 Extract scoped signatures and distinguish prototypes
+
+Tree-sitter extracts bounded signatures, ownership, spans and arity separately from map indexing. Native main detection now requires a function body. Checked C++, TS and Python examples.
