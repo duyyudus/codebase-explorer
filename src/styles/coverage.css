@@ -57,11 +57,38 @@ aside details {
 
 .category {
 	width: 100%;
-	padding: 1px 4px;
+	padding: 4px;
+	gap: 5px;
 	justify-content: start;
 }
-.category span {
+.resolution span {
+	float: right;
+}
+.resolution div {
+	line-height: 1.8;
+}
+
+.category span:last-child {
 	margin-left: auto;
+	font-weight: 600;
+}
+.category .statusName {
+	min-width: 64px;
+	text-align: left;
+}
+.category .meaning {
+	font-size: 12px;
+	color: var(--mut);
+}
+.coverage[data-state] {
+	margin: 10px 0 14px;
+	padding: 8px 12px;
+}
+.coverage[data-state] p {
+	font-size: 12px;
+}
+.coverage summary {
+	color: var(--foreground);
 }
 .category[aria-pressed="true"] {
 	background: light-dark(#dce7ff, #483b25);
@@ -77,10 +104,4 @@ aside details {
 	text-align: left;
 	font-size: 12px;
 	overflow-wrap: anywhere;
-}
-.resolution span {
-	float: right;
-}
-.resolution div {
-	line-height: 1.8;
 }

@@ -27,7 +27,16 @@ export function RepositoryMap({
 	const focusPath = scoped ? sel : "";
 	const links = scoped?.links ?? allLinks;
 	const viewport =
-		useStore((s) => s.width) || Math.max(320, window.innerWidth - 288);
+		useStore((s) => s.width) ||
+		Math.max(
+			320,
+			window.innerWidth -
+				(window.innerWidth <= 720
+					? 0
+					: window.innerWidth <= 1070
+						? 310
+						: Math.min(460, Math.max(352, window.innerWidth * 0.29))),
+		);
 	const base = useMemo(
 		() => layout(rows, basis, viewport),
 		[rows, basis, viewport],

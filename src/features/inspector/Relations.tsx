@@ -10,7 +10,7 @@ export function Relations({
 	inward: boolean;
 }) {
 	const [query, filter] = useState("");
-	const [limit, more] = useState(30);
+	const [limit, more] = useState(6);
 	const count = [...group.values()].reduce(
 		(sum, sites) => sum + sites.length,
 		0,
@@ -30,26 +30,29 @@ export function Relations({
 		)
 		.filter(([, sites]) => sites.length);
 	return (
-		<section>
+		<section className="connections">
 			<h3>
 				{inward ? (
 					<ArrowDownLeft color="var(--in)" />
 				) : (
 					<ArrowUpRight color="var(--out)" />
 				)}
-				{inward ? "Imported by" : "Imports"} <small>{count}</small>
+				{inward ? "Used by" : "Depends on"}{" "}
+				<small>
+					{count} {count === 1 ? "link" : "links"}
+				</small>
 			</h3>
 			{!group.size && <p>None</p>}
 			{count > 12 && (
 				<input
 					className="groupSearch"
 					type="search"
-					placeholder="Filter relationships…"
+					placeholder="Filter paths…"
 					aria-label={inward ? "Filter importers" : "Filter imports"}
 					value={query}
 					onChange={(e) => {
 						filter(e.target.value);
-						more(30);
+						more(6);
 					}}
 				/>
 			)}
@@ -59,7 +62,9 @@ export function Relations({
 					<details>
 						<summary title="Show import sites">
 							{key}
-							<small>{list.length}</small>
+							<small>
+								{list.length} {list.length === 1 ? "link" : "links"}
+							</small>
 						</summary>
 						{list.map((s) => (
 							<button

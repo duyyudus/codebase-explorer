@@ -79,7 +79,7 @@ aside summary {
 .focusBar [aria-pressed="true"] {
 	color: var(--out);
 }
-@media (max-width: 880px) {
+@media (max-width: 960px) {
 	.focusBar {
 		top: 64px;
 		left: 8px;

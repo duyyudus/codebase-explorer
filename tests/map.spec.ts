@@ -291,3 +291,28 @@ test("distinguish file cycles from top-level package loops", async ({
 		"b/two.ts",
 	);
 });
+test("inspector keeps tool descriptions readable and groups secondary details", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto("/");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	const panel = page.getByRole("complementary", { name: "Inspector" });
+	await expect(panel).toBeVisible();
+	expect(await panel.evaluate((el) => el.clientWidth)).toBeGreaterThan(380);
+	await page.getByLabel("checkout/services/order.py", { exact: true }).click();
+	await expect(
+		panel.getByRole("button", { name: "Impact", exact: true }),
+	).toHaveAccessibleDescription("What could a change affect?");
+	const details = panel.locator(".diagnostics");
+	await expect(details).toHaveJSProperty("open", false);
+	await details.locator(":scope > summary").click();
+	await expect(details.getByText("Dependency resolution")).toBeVisible();
+	await expect(panel.getByText("Source code", { exact: true })).toBeVisible();
+	for (const width of [1280, 820, 390]) {
+		await page.setViewportSize({ width, height: 860 });
+		await expect
+			.poll(() => panel.evaluate((el) => el.scrollWidth - el.clientWidth))
+			.toBe(0);
+	}
+});

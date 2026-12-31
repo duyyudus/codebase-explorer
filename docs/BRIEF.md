@@ -181,3 +181,7 @@ Impact lists potential dependents by distance and top-level group. Each result e
 ### 7.3 Detect and visualize file and package cycles
 
 Cycles shows mutually reachable groups repository-wide or for a selection. Choose any member to inspect a shortest loop and open its import sites.
+
+### Inspector readability
+
+The responsive inspector identifies the selection type, explains each exploration tool, and separates source statements from incoming and outgoing links. Parser details and index notes are collapsed by default.

@@ -1,6 +1,7 @@
 aside {
-	width: 288px;
-	padding: 18px 20px;
+	width: clamp(352px, 29vw, 460px);
+	flex-shrink: 0;
+	padding: 0 20px 20px;
 	border-left: 1px solid var(--line);
 	overflow: auto;
 	background: var(--paper);
@@ -11,12 +12,11 @@ h3 {
 	margin: 0 0 14px;
 }
 h2 {
-	margin: 24px 0 4px;
+	margin: 14px 0 6px;
 	letter-spacing: -0.5px;
 }
 p,
 .metrics,
-.hint,
 details,
 code {
 	color: var(--mut);
@@ -26,7 +26,8 @@ code {
 }
 .metrics {
 	justify-content: space-between;
-	margin: 20px 0;
+	margin: 14px 0 18px;
+	font-variant-numeric: tabular-nums;
 }
 .metrics b {
 	display: block;
@@ -54,16 +55,6 @@ section {
 	height: 6px;
 	border-radius: 4px;
 }
-.hint {
-	background: light-dark(#f3f6fb, #1a202a);
-	padding: 14px;
-	border-radius: 10px;
-}
-.hint svg {
-	display: block;
-	margin-bottom: 6px;
-	color: light-dark(#425cc4, var(--accent));
-}
 code {
 	display: block;
 	font-size: 12px;
@@ -87,9 +78,108 @@ summary {
 	width: 100%;
 }
 
-.architecture {
+aside > h3 {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: var(--paper);
+	padding: 12px 0;
+	border-bottom: 1px solid var(--line);
+	margin-bottom: 0;
+}
+aside .scope {
+	color: var(--mut);
 	font-size: 12px;
-	padding: 10px 0;
+	font-weight: 400;
+	border-left: 1px solid var(--line);
+	padding-left: 10px;
+}
+aside section h3 {
+	margin-bottom: 10px;
+}
+aside > h2 + p {
+	margin-bottom: 12px;
+}
+.architecture svg {
+	flex: none;
+}
+.exploreTools {
+	border: 1px solid var(--line);
+	border-radius: 9px;
+	overflow: hidden;
+}
+.toolEntry > button {
+	display: grid;
+	grid-template-columns: 16px 70px 1fr 14px;
+	text-align: left;
+	gap: 8px;
+	width: 100%;
+	border-radius: 0;
+	padding: 10px;
+}
+.toolEntry + .toolEntry {
+	border-top: 1px solid var(--line);
+}
+.toolEntry > button[aria-expanded="true"] {
+	background: color-mix(in srgb, var(--out) 10%, var(--paper));
+}
+
+.toolEntry > button > svg:first-child {
+	color: var(--out);
+}
+.toolEntry > button > span,
+.toolEntry > button > svg:last-child {
+	font-size: 12px;
+	color: var(--mut);
+}
+.toolEntry > button[aria-expanded="true"] > svg:last-child {
+	transform: rotate(180deg);
+}
+.toolBody {
+	padding: 4px 10px 10px;
+}
+aside .sourceTools {
+	display: grid;
+	align-items: center;
+	grid-template-columns: 1fr auto;
+	gap: 6px;
+	padding: 12px 0;
+}
+.sourceTools h3 {
+	margin: 0;
+}
+.sourceTools details {
+	grid-column: 1 / -1;
+	margin: 0;
+}
+.viewSource {
+	font-size: 13px;
+	color: var(--out);
+	border: 1px solid var(--line);
+	padding: 7px 11px;
+}
+.diagnostics > summary,
+.sourceTools summary {
+	font-size: 13px;
+	color: var(--foreground);
+}
+.diagnostics details {
+	padding-left: 14px;
+}
+.connections h3 small {
+	margin-left: auto;
+	font-weight: 400;
+}
+.connections .relation {
+	margin-bottom: 0;
+}
+.connections details {
+	margin: 0;
+}
+
+.architecture {
+	font-size: 13px;
+	padding: 16px 0;
 }
 .architecture .tools {
 	display: flex;
@@ -116,9 +206,7 @@ summary {
 	text-align: left;
 	overflow-wrap: anywhere;
 }
-.architecture svg {
-	flex: none;
-}
+
 .architecture .direction,
 .architecture .evidence {
 	color: var(--mut);

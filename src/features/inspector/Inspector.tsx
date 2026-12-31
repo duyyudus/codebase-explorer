@@ -1,4 +1,4 @@
-import { MousePointer2, Network, X } from "lucide-react";
+import { Network, X } from "lucide-react";
 import { useState } from "react";
 import type { project } from "../../graph/dependencies";
 import { reveal } from "../../state/actions";
@@ -7,21 +7,28 @@ import { useRepository } from "../../state/repository";
 import { useView } from "../../state/view";
 import { AnalysisPanel } from "./AnalysisPanel";
 import { Architecture } from "./Architecture";
+import { Coverage } from "./Coverage";
 import { Relations } from "./Relations";
 export function Inspector({ links }: { links: ReturnType<typeof project> }) {
 	const { colors, files, maxImports, repo, rootCounts, roots, sample, sites } =
 		useRepository();
-	const { sel } = useView();
+	const sel = useView((s) => s.sel);
+	const isFile = files.includes(sel);
 	const [query, filter] = useState("");
-	const groups = roots.filter((r) =>
-		r.path.toLowerCase().includes(query.toLowerCase()),
-	);
+	const groups = roots
+		.filter((r) => r.path.toLowerCase().includes(query.toLowerCase()))
+		.sort(
+			(a, b) => (rootCounts.get(b.path) ?? 0) - (rootCounts.get(a.path) ?? 0),
+		);
 	const [limit, more] = useState(50);
 	return (
-		<aside>
+		<aside aria-label="Inspector">
 			<h3>
 				<Network size={16} />
-				Inspector
+				Inspector{" "}
+				<span className="scope">
+					{!sel ? "Repository" : isFile ? "File" : "Folder"}
+				</span>
 				<button
 					type="button"
 					title="Close inspector"
@@ -33,10 +40,12 @@ export function Inspector({ links }: { links: ReturnType<typeof project> }) {
 			{sel ? (
 				<>
 					<h2>{sel.split("/").at(-1)}</h2>
-					<code>{sel}</code>
+					{sel.includes("/") && <code>{sel}</code>}
+					{isFile && <Coverage path={sel} />}
 					<Architecture path={sel} />
-					<AnalysisPanel key={sel} path={sel} />
-					{(!files.includes(sel) || Object.hasOwn(repo.analysis, sel)) && (
+					{!isFile && <Coverage path={sel} />}
+					<AnalysisPanel path={sel} />
+					{(!isFile || Object.hasOwn(repo.analysis, sel)) && (
 						<Relations group={links.outgoing} inward={false} />
 					)}
 					<Relations group={links.incoming} inward />
@@ -58,22 +67,24 @@ export function Inspector({ links }: { links: ReturnType<typeof project> }) {
 								? "Local repository"
 								: "No visible files"}
 					</p>
-					<Architecture path="" />
-					<AnalysisPanel path="" />
+
 					<div className="metrics">
 						{[
-							[sample ? "Packages" : "Top level", roots.length],
+							[sample ? "Packages" : "Top-level items", roots.length],
 							["Files", files.length],
-							["Imports", sites.length],
+							["Local links", sites.length],
 						].map(([s, n]) => (
 							<div key={s}>
-								<b>{n}</b>
+								<b>{n.toLocaleString()}</b>
 								{s}
 							</div>
 						))}
 					</div>
+					<Architecture path="" />
+					<Coverage path="" />
+					<AnalysisPanel path="" />
 					<section>
-						<h3>Outgoing imports</h3>
+						<h3>Outgoing links by top-level item</h3>
 						<input
 							className="groupSearch"
 							type="search"
@@ -114,11 +125,6 @@ export function Inspector({ links }: { links: ReturnType<typeof project> }) {
 							</button>
 						)}
 					</section>
-					<div className="hint">
-						<MousePointer2 size={17} />
-						Select a file or folder to trace its imports. Use the chevrons to
-						expand folders.
-					</div>
 				</>
 			)}
 		</aside>

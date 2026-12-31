@@ -118,6 +118,8 @@ Exit when the user test works using either keyboard or pointer.
 
 ### 8. UI and UX refinement
 
+- [x] Widen the inspector, explain dependency tools and separate source, coverage and link details.
+
 - [ ] Restore workspace state across sessions.
 - [x] Combine adaptive masonry with multi-column packages, stable starting columns, and a zoomable overview.
 - [x] Keep expanding packages anchored and move overlapping neighbors down or right.

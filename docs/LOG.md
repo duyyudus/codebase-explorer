@@ -320,3 +320,9 @@ On yllama.cpp, ggml/include/ggml.h reached 1,419 files including 203 direct impo
 ## 7.3 Detect and visualize file and package cycles
 
 Verified all 56 cyclic file members and four top-level members on yllama.cpp. Three production Edge runs passed. Lint, TypeScript, build, 78 unit tests and 27 browser tests passed. Playwright used port 43617 because 43127 was occupied. See BENCHMARK.md for timings and limitations.
+
+## Inspector readability
+
+Expanded the desktop panel from 288 px to 352–460 px, with a 310 px sidebar on smaller screens and a full-width lower panel on mobile. Ranked top-level items by outgoing links and limited the initial relationship list to six groups per direction. Checked yllama.cpp in both themes and tested layout at 1440, 1280, 820 and 390 px. Lint, build, 78 unit tests and 28 browser tests passed.
+
+Centralized coverage placement in the inspector and reused the scoped dependency list for diagnostics. The responsive layout test also verifies that opening the notes exposes dependency resolution.

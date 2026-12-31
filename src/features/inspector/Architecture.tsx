@@ -1,4 +1,4 @@
-import { File, Folder, Route } from "lucide-react";
+import { ChevronDown, File, Folder, Radar, Repeat2, Route } from "lucide-react";
 import { useMemo, useState } from "react";
 import { indexLinks, trace } from "../../graph/architecture";
 import { useRepository } from "../../state/repository";
@@ -94,41 +94,62 @@ function PathSearch({ path }: { path: string }) {
 	);
 }
 
+const tools = [
+	{
+		key: "path",
+		label: "Trace path",
+		hint: "How are two items connected?",
+		Icon: Route,
+	},
+	{
+		key: "impact",
+		label: "Impact",
+		hint: "What could a change affect?",
+		Icon: Radar,
+	},
+	{
+		key: "cycles",
+		label: "Cycles",
+		hint: "Where do dependencies loop?",
+		Icon: Repeat2,
+	},
+];
 export function Architecture({ path }: { path: string }) {
 	const [active, set] = useState("");
 	return (
 		<section className="architecture">
-			<div className="tools">
-				{path && (
-					<>
-						<button
-							type="button"
-							aria-pressed={active === "path"}
-							onClick={() => set(active === "path" ? "" : "path")}
-						>
-							<Route size={14} />
-							Trace path
-						</button>
-						<button
-							type="button"
-							aria-pressed={active === "impact"}
-							onClick={() => set(active === "impact" ? "" : "impact")}
-						>
-							Impact
-						</button>
-					</>
-				)}
-				<button
-					type="button"
-					aria-pressed={active === "cycles"}
-					onClick={() => set(active === "cycles" ? "" : "cycles")}
-				>
-					Cycles
-				</button>
+			<h3>Explore dependencies</h3>
+			<div className="exploreTools">
+				{tools
+					.filter((t) => path || t.key === "cycles")
+					.map(({ key, label, hint, Icon }) => (
+						<div className="toolEntry" key={key}>
+							<button
+								type="button"
+								aria-label={label}
+								aria-expanded={active === key}
+								aria-description={hint}
+								onClick={() => set(active === key ? "" : key)}
+							>
+								<Icon size={16} />
+								<b>{label}</b>
+								<span>{hint}</span>
+								<ChevronDown size={14} />
+							</button>
+							{active === key && (
+								<div className="toolBody">
+									{key === "cycles" ? (
+										<CyclesPanel path={path} />
+									) : key === "impact" ? (
+										<ImpactPanel path={path} />
+									) : (
+										<PathSearch path={path} />
+									)}
+								</div>
+							)}
+						</div>
+					))}
 			</div>
-			{active === "cycles" && <CyclesPanel path={path} />}
-			{active === "impact" && <ImpactPanel path={path} />}
-			{active === "path" && <PathSearch path={path} />}
 		</section>
 	);
 }

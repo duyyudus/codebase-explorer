@@ -4,6 +4,13 @@ import { reveal } from "../../state/actions";
 import { set } from "../../state/history";
 import { useRepository } from "../../state/repository";
 import { useView } from "../../state/view";
+
+const meanings: Record<string, string> = {
+	Analyzed: "No syntax errors",
+	Partial: "Parser reported errors",
+	Skipped: "Analysis unavailable",
+	"Tree only": "Unsupported type",
+};
 export function Coverage({ path }: { path: string }) {
 	const { files, matches, repo } = useRepository();
 	const highlight = useView((s) => s.highlight);
@@ -24,11 +31,12 @@ export function Coverage({ path }: { path: string }) {
 				{state === "Analyzed" && repo.analysis[path].imports.length === 0 && (
 					<p>No imports or includes found.</p>
 				)}
-				{analysis?.recovery?.length && (
-					<p>
+				{!!analysis?.recovery?.length && (
+					<details>
+						<summary>Parser recovery</summary>
 						{analysis.recovery.join(", ")} · {analysis.rawErrors} initial
 						diagnostics
-					</p>
+					</details>
 				)}
 				{state === "Partial" && (
 					<p>
@@ -47,7 +55,7 @@ export function Coverage({ path }: { path: string }) {
 		<div className="coverage">
 			<b>Analysis coverage</b>
 			<span>
-				{counts.Analyzed} / {total}
+				{counts.Analyzed} / {total} clean
 			</span>
 			{supported > 0 && (
 				<p>
@@ -78,7 +86,8 @@ export function Coverage({ path }: { path: string }) {
 								set({ highlight: highlight === label ? "" : label });
 							}}
 						>
-							{label}
+							<span className="statusName">{label}</span>
+							<span className="meaning">{meanings[label]}</span>
 							<span>{n}</span>
 						</button>
 					),
@@ -100,28 +109,26 @@ export function Coverage({ path }: { path: string }) {
 					)}
 				</div>
 			)}
-			{recovered > 0 && <p>{recovered} clean after recovery</p>}
-			{counts.Partial > 0 && (
-				<p>
-					{counts.Partial - empty} partial with results · {empty} without
-					results
-				</p>
-			)}
-			{!path && repo.buildEntries !== undefined && (
-				<p>{repo.buildEntries} build configurations</p>
-			)}
 			<details>
-				<summary>File types</summary>
+				<summary>File types and parser details</summary>
+				{recovered > 0 && <p>{recovered} clean after recovery</p>}
+				{counts.Partial > 0 && (
+					<p>
+						{counts.Partial - empty} partial with results · {empty} without
+						results
+					</p>
+				)}
+				{!path && repo.buildEntries !== undefined && (
+					<p>{repo.buildEntries} build configurations</p>
+				)}
+
 				{Array.from(languages, ([name, n]) => (
 					<div key={name}>
 						{name}
 						<span>{n}</span>
 					</div>
 				))}
-				<p>
-					Coverage counts files parsed without syntax errors. External and
-					unresolved references are listed separately.
-				</p>
+				<p>Select a status above to highlight matching files on the map.</p>
 			</details>
 		</div>
 	);
