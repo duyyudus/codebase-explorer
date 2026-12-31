@@ -87,3 +87,13 @@ Impact uses a reverse breadth-first traversal seeded by all files in the selecti
 Cycle detection runs on demand in the inspector. Iterative Kosaraju traversal finds strongly connected components including file self-imports. The package view collapses endpoints to top-level groups, removes internal edges and retains original source evidence. These aggregate loops may use different files within a package. Choosing a member shows one shortest closed route through it, with source links for each step. Graph operations include inferred sites and use the current snapshot independently of the camera and visible map nodes.
 
 The column navigator derives its position from the map center and existing card bounds. It uses row geometry to pan without changing selection, history, expansion state or dependency routing. Short final columns clamp the destination to the last row. The control hides in overview mode, while viewing source, and away from multi-column packages.
+
+### On-demand semantic graph
+
+`scripts/semantics.ts` indexes the project before calling `src/server/semantics/index.ts`. The map, watcher and reference queries do not wait for this pass. No LLM runs during analysis. Phase 10 will use one opt-in OpenAI-compatible endpoint.
+
+The manifest reader recognizes literal CMake declarations, Node package fields and Python project scripts without evaluating builds. The Tree-sitter extractor stores per-file symbols, calls, fields and import bindings. Source positions are one-based. In JSON, use the unit path and zero-based symbol index to dereference a target. Each edge holds the source unit path and call index. A null caller means no identified enclosing function. Crossings index the edges array. These indices belong to one graph snapshot.
+
+A separate SQLite database in the index cache directory stores per-file results by path, extraction version, content hash and recovery configuration. Disable both caches with EXPLORER_CACHE=off. On the next invocation the analyzer reuses unchanged units, removes deleted paths, reads manifests again and rebuilds links and component groups globally. A failed cache open falls back to fresh extraction.
+
+Static matches use import bindings, scope, arity and native declaration evidence up to two include hops. Confidence is heuristic. Dynamic dispatch, shadowing, macro expansion, templates and build configuration can change the result. Interface evidence includes naming conventions and actual cross-package references. Groups are suggestions from weighted calls and imports, with no semantic names or runtime guarantees.

@@ -358,3 +358,13 @@ Group related files using degree-normalized weights, with a 32-file cap and 0.2 
 ### 9.6 Cache semantic units and expose on-demand analysis
 
 Run pnpm semantics <root> for counts or append --json for evidence. SQLite reuses per-file extractions keyed by source, recovery and version. Relink globally after reuse to account for changed visibility and deleted candidates. No semantic scan runs on map startup. Edit and deletion regression passed.
+
+### 9.7 Validate semantic accuracy and optimize extraction on yllama.cpp
+
+Run `pnpm exec tsx scripts/semantic-validation.ts ../yllama.cpp` at 5a76ebf81 with an empty EXPLORER_CACHE_DIR outside the target. Repeat using the same directory and pass the first digest as the optional second argument. Both runs produced e75610c02d3b32a6cbf02c28a8639c59b85778f7c9651bbf964261981aa81cb6. The digest changed as expected when literal package scripts added six targets.
+
+Single-run timings in milliseconds. Cold index 12,474, semantic extraction and persistence 22,410, linking and grouping 671. Warm index 1,499, extraction and cache 1,084, linking and grouping 802. Parent process peak RSS through analysis was 657 MiB cold and 420 MiB warm, excluding child process totals and JSON export. Filtering Tree-sitter nodes before crossing into JS reduced cold extraction from 50,348 ms. All 2,846 files reused warm, 204 with partial parser results. Map-only regression matched SHA-256 3096773fe580996bfa2870b130184355334319e557389f51257920ab3d9abcd8 on cold and refresh (12,145 and 878 ms).
+
+20 selected C++ call sites matched the exact destination and four external calls stayed unlinked. This is a focused regression set used during tuning, not an independent accuracy estimate. Initial 16/20 improved with defaults, parameter and field types and two-hop header visibility. Across the repository 73,084 of 389,181 calls linked. External calls contribute to the denominator. 12,401 crossings, 13,306 interface candidates, 418 candidate groups and 100 manifest targets. Component boundaries have no ground truth yet.
+
+Self-scan reused 179 of 181 files after two edits and identified two literal script targets. Lint, build, 90 unit and 30 Edge tests passed.

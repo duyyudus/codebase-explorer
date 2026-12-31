@@ -18,3 +18,17 @@ test("manifest evidence is relative and does not execute build scripts", () => {
 		targets("pyproject.toml", '[project.scripts]\nrun="app.cli:main"')[0].entry,
 	).toBe("app/cli.py");
 });
+test("literal Node script paths only", () => {
+	expect(
+		targets(
+			"web/package.json",
+			JSON.stringify({
+				scripts: {
+					dev: "tsx src/main.ts --dev",
+					test: "node --test",
+					other: "node $DYNAMIC.js",
+				},
+			}),
+		),
+	).toMatchObject([{ name: "dev", entry: "web/src/main.ts" }]);
+});

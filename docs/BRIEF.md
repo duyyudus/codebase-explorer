@@ -189,3 +189,9 @@ The responsive inspector identifies the selection type, explains each exploratio
 ### Phase 8 · Deep package navigation
 
 Continuation headers show the column number and the first row’s parent folder. Above the zoom controls, the navigator follows the map center. Use the arrows to move across columns, the column number to jump to its first row, or the folder name to center the parent. These actions preserve zoom and selection.
+
+### Phase 9 · Semantic analysis foundation
+
+Run `pnpm semantics <root>` for an on-demand summary or `pnpm --silent semantics <root> --json` for the full graph. The CLI identifies launch points, build targets, scoped signatures, possible calls, interface evidence, package crossings and candidate components. It reuses unchanged file analysis on later runs. The map is unchanged. Architecture and Flow remain future views.
+
+On yllama.cpp 5a76ebf81, 20 selected calls reached the expected definitions and four external calls stayed unlinked. Repository-wide linking covered 18.8% of detected calls. Unresolved calls and inferred component boundaries need review.

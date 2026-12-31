@@ -81,12 +81,62 @@ function definition(
 }
 export type Call = {
 	caller: number | null;
+	argument?: string;
 	name: string;
 	receiver?: string;
 	arity?: number;
 	line: number;
 	column: number;
 };
+// Traverse only declaration and call nodes across the native boundary.
+function relevant(root: SgNode, lang: string) {
+	const native = [
+		"function_definition",
+		"struct_specifier",
+		"declaration",
+		"field_declaration",
+		"call_expression",
+	];
+	const web = [
+		"import_specifier",
+		"namespace_import",
+		"class_declaration",
+		"function_declaration",
+		"generator_function_declaration",
+		"method_definition",
+		"arrow_function",
+		"function_expression",
+		"call_expression",
+	];
+	const kinds =
+		lang === "python"
+			? [
+					"class_definition",
+					"function_definition",
+					"lambda",
+					"call",
+					"import_statement",
+					"import_from_statement",
+				]
+			: lang === "c"
+				? native
+				: lang === "cpp"
+					? [
+							...native,
+							"class_specifier",
+							"namespace_definition",
+							"lambda_expression",
+						]
+					: lang === "JavaScript"
+						? web
+						: [
+								...web,
+								"method_signature",
+								"function_signature",
+								"interface_declaration",
+							];
+	return root.findAll({ rule: { any: kinds.map((kind) => ({ kind })) } });
+}
 export async function extract(
 	path: string,
 	text: string,
@@ -102,11 +152,51 @@ export async function extract(
 	const root = (await parseAsync(lang, input)).root();
 	const symbols: SymbolInfo[] = [];
 	const calls: Call[] = [];
-	const stack: [SgNode, string, number | null][] = [[root, "", null]];
-	while (stack.length) {
-		const item = stack.pop();
-		if (!item) break;
-		const [node, owner, caller] = item;
+	const stack: { end: number; owner: string; caller: number | null }[] = [];
+	const bindings: { name: string; original: string; line: number }[] = [];
+	const fields: { owner: string; name: string; type: string }[] = [];
+	for (const node of relevant(root, lang)) {
+		const { start, end } = node.range();
+		while (stack.length && (stack.at(-1)?.end ?? 0) <= start.index) stack.pop();
+		const { owner, caller } = stack.at(-1) ?? { owner: "", caller: null };
+		const kind = String(node.kind());
+		if (kind === "import_specifier" || kind === "namespace_import") {
+			const line = node
+				.ancestors()
+				.find((n) => n.kind() === "import_statement")
+				?.range().start.line;
+			const original = node.field("name")?.text() ?? "*";
+			const name =
+				node.field("alias")?.text() ??
+				(kind === "namespace_import"
+					? node.children().at(-1)?.text()
+					: original);
+			if (line !== undefined && name)
+				bindings.push({ line: line + 1, name, original });
+		}
+		if (kind === "import_statement" || kind === "import_from_statement") {
+			for (const child of node.children()) {
+				if (
+					child.id() === node.field("module_name")?.id() ||
+					!["aliased_import", "dotted_name"].includes(String(child.kind()))
+				)
+					continue;
+				const original = child.field("name")?.text() ?? child.text();
+				bindings.push({
+					name: child.field("alias")?.text() ?? original,
+					original: kind === "import_statement" ? "*" : original,
+					line: start.line + 1,
+				});
+			}
+		}
+		if (owner && node.kind() === "field_declaration") {
+			const type = node.field("type")?.text();
+			const name = node
+				.field("declarator")
+				?.text()
+				.match(/^[*& ]*(\w+)$/)?.[1];
+			if (type && name) fields.push({ owner, name, type });
+		}
 		if (node.kind() === "call" || node.kind() === "call_expression") {
 			const fn = node.field("function");
 			if (fn) {
@@ -120,6 +210,10 @@ export async function extract(
 					line,
 					column,
 					arity: arity(node.field("arguments")),
+					argument: node
+						.field("arguments")
+						?.text()
+						.match(/^\(\s*\*?(\w+)\s*\)$/)?.[1],
 				});
 			}
 		}
@@ -130,20 +224,21 @@ export async function extract(
 			: node.kind() === "namespace_definition"
 				? [owner, node.field("name")?.text()].filter(Boolean).join("::")
 				: owner;
-		const children = node.children();
-		for (let j = children.length - 1; j >= 0; j--)
-			if (children[j].isNamed() && !children[j].isLeaf())
-				stack.push([
-					children[j],
-					scope,
+		const anonymous =
+			/^(lambda|lambda_expression|arrow_function|function_expression)$/.test(
+				String(node.kind()),
+			);
+		if (def || anonymous || scope !== owner)
+			stack.push({
+				end: end.index,
+				owner: scope,
+				caller:
 					def && def.kind !== "type"
 						? symbols.length - 1
-						: /^(lambda|lambda_expression|arrow_function|function_expression)$/.test(
-									String(node.kind()),
-								)
+						: anonymous
 							? null
 							: caller,
-				]);
+			});
 	}
 	const entries =
 		family(path) === "native"
@@ -154,6 +249,6 @@ export async function extract(
 					)
 					.map((s) => s.line)
 			: entryLines(path, text);
-	return { path, symbols, entries, calls };
+	return { path, symbols, entries, calls, fields, bindings };
 }
 export type Unit = Awaited<ReturnType<typeof extract>>;

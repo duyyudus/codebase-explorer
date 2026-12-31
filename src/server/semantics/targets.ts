@@ -34,6 +34,13 @@ export function targets(path: string, text: string): Target[] {
 		for (const key of ["main", "module"])
 			if (typeof pkg[key] === "string")
 				add("library", String(pkg.name || path), field(key), pkg[key]);
+		for (const [name, command] of Object.entries(pkg.scripts ?? {})) {
+			if (typeof command !== "string") continue;
+			const file = command.match(
+				/^(?:node|tsx|ts-node|bun)\s+["']?([\w./-]+\.[cm]?[jt]sx?)["']?(?:\s|$)/,
+			)?.[1];
+			if (file) add("executable", name, field("scripts"), file);
+		}
 		if (typeof pkg.bin === "string")
 			add("executable", String(pkg.name || path), field("bin"), pkg.bin);
 		else

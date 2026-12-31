@@ -29,7 +29,7 @@ export async function semantics(
 				continue;
 			}
 			if (errors.length) partial.add(path);
-			const version = JSON.stringify([1, sourceHash, recovery]);
+			const version = JSON.stringify([3, sourceHash, recovery]);
 			const hit = db?.get(path, version);
 			if (hit) {
 				units.push(hit);

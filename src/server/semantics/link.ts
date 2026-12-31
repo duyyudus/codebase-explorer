@@ -15,38 +15,84 @@ function key(path: string, name: string) {
 	return `${family(path)}:${name}`;
 }
 
+function parameterType(s: SymbolInfo | undefined, name: string) {
+	const typed = s?.signature.split(/[(,)]/).find(
+		(arg) =>
+			arg
+				.trim()
+				.split(/[\s*&]+/)
+				.at(-1) === name,
+	);
+	return typed
+		?.match(/(?:^|\s)(\w+)\s*[*&]*\s+\w+$|(?:^|\s)(\w+)\s*[*&]+\w+$/)
+		?.slice(1)
+		.find(Boolean);
+}
 function resolve(
 	path: string,
 	c: Call,
 	caller: SymbolInfo | undefined,
 	pool: Match[],
 	deps: Set<string>,
+	headers: Set<string>,
+	fields: Map<string, Set<string>>,
 	partial: Set<string>,
 ): Omit<Edge, "path" | "call"> {
+	const defaults =
+		c.arity === undefined
+			? []
+			: pool
+					.filter(
+						({ path: file, symbol: s }) =>
+							s.kind === "prototype" &&
+							(headers.has(file) || file === path) &&
+							s.signature.includes("="),
+					)
+					.map(({ symbol: s }) => ({
+						owner: s.owner,
+						args: s.signature
+							.slice(s.signature.indexOf("(") + 1, s.signature.lastIndexOf(")"))
+							.split(","),
+					}));
 	let possible = pool.filter(
 		(m) =>
 			(m.path === path || !m.symbol.internal) &&
 			(c.arity === undefined ||
 				m.symbol.arity === undefined ||
-				c.arity === m.symbol.arity),
+				c.arity === m.symbol.arity ||
+				defaults.some(
+					(d) =>
+						d.owner === m.symbol.owner &&
+						d.args.length === m.symbol.arity &&
+						d.args.slice(c.arity).every((x) => x.includes("=")),
+				)),
 	);
 	const native = family(path) === "native";
 	let owner = caller?.owner;
 	if (c.receiver) {
 		if (!/^(self|cls|this)$/.test(c.receiver)) {
-			const typed = caller?.signature
-				.split(/[(,)]/)
-				.find(
-					(arg) =>
-						arg.trim().endsWith(` ${c.receiver}`) ||
-						arg.endsWith(`*${c.receiver}`),
-				);
-			owner = typed?.match(/(?:^|\s)(\w+)\s*[*&]*\s*\w+$/)?.[1] ?? c.receiver;
+			const types = fields.get(`${caller?.owner}::${c.receiver}`);
+			owner =
+				parameterType(caller, c.receiver) ??
+				(types?.size === 1 ? [...types][0] : c.receiver);
 		}
 		possible = possible.filter((m) => owner && m.symbol.owner === owner);
 	} else {
 		const scoped = possible.filter((m) => owner && m.symbol.owner === owner);
 		possible = scoped.length ? scoped : possible.filter((m) => !m.symbol.owner);
+	}
+	if (c.argument && possible.length > 1) {
+		const type = parameterType(caller, c.argument);
+		if (type) {
+			const typed = possible.filter((m) =>
+				m.symbol.signature
+					.split("(")[1]
+					?.split(")")[0]
+					.split(/[^\w]+/)
+					.includes(type),
+			);
+			if (typed.length) possible = typed;
+		}
 	}
 	const local = possible.filter(
 		(m) => m.path === path && m.symbol.kind !== "prototype",
@@ -54,7 +100,7 @@ function resolve(
 	const direct = possible.filter((m) => deps.has(m.path));
 	const declared = possible.some(
 		(m) =>
-			(m.path === path || deps.has(m.path)) && m.symbol.kind === "prototype",
+			(m.path === path || headers.has(m.path)) && m.symbol.kind === "prototype",
 	);
 	const directBodies = direct.filter(
 		(m) =>
@@ -115,22 +161,63 @@ export function link(
 			group.push({ path, index, symbol });
 			pool.set(k, group);
 		});
+	const locations = new Map<string, Set<string>>();
+	for (const { from, line, to } of sites) {
+		const k = JSON.stringify([from, line]);
+		const paths = locations.get(k) ?? new Set<string>();
+		paths.add(to);
+		locations.set(k, paths);
+	}
 	const edges: Edge[] = [];
-	for (const { path, symbols, calls } of units) {
+	const byPath = new Map(units.map((u) => [u.path, u]));
+	for (const { path, symbols, calls, bindings } of units) {
 		const deps = imports.get(path) ?? new Set<string>();
-		for (const [call, c] of calls.entries())
+		const headers = new Set(deps);
+		if (family(path) === "native")
+			for (const file of deps)
+				for (const to of imports.get(file) ?? []) headers.add(to);
+		const fields = new Map<string, Set<string>>();
+		for (const f of [path, ...deps])
+			for (const field of byPath.get(f)?.fields ?? []) {
+				const k = `${field.owner}::${field.name}`;
+				const types = fields.get(k) ?? new Set<string>();
+				types.add(field.type);
+				fields.set(k, types);
+			}
+		for (const [call, c] of calls.entries()) {
+			let callInfo = c,
+				visible = deps;
+			if (family(path) !== "native") {
+				const alias = bindings.find((b) => b.name === (c.receiver ?? c.name));
+				visible = new Set<string>();
+				if (alias && (alias.original === "*" || !c.receiver)) {
+					visible =
+						locations.get(JSON.stringify([path, alias.line])) ?? visible;
+					callInfo = {
+						...c,
+						name: alias.original === "*" ? c.name : alias.original,
+						receiver: undefined,
+					};
+				}
+			}
+
 			edges.push({
 				path,
 				call,
 				...resolve(
 					path,
-					c,
+					callInfo,
 					c.caller === null ? undefined : symbols[c.caller],
-					pool.get(key(path, c.name)) ?? [],
-					deps,
+					(pool.get(key(path, callInfo.name)) ?? []).filter(
+						(m) => callInfo === c || m.path !== path,
+					),
+					visible,
+					headers,
+					fields,
 					partial,
 				),
 			});
+		}
 	}
 	return edges;
 }

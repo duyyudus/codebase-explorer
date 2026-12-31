@@ -139,7 +139,7 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 - [x] 9.4 Identify public interfaces and cross-package calls.
 - [x] 9.5 Suggest logical components from dependency relationships across folder boundaries.
 - [x] 9.6 Persist semantic results and refresh affected entries incrementally.
-- [ ] 9.7 Validate accuracy, latency and memory on real repositories including yllama.cpp.
+- [x] 9.7 Validate accuracy, latency and memory on real repositories including yllama.cpp.
 
 ### 10. Intelligence infrastructure
 
