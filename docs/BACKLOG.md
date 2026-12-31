@@ -125,11 +125,44 @@ Exit when the user test works using either keyboard or pointer.
 - [x] Use repository-relative package paths for stable default colors on the map and in the inspector.
 - [x] Avoid package color collisions and vary inherited folder colors by depth in both themes.
 
-### 9. Intelligence layer
+## Codebase understanding · Phases 9–13
 
-- [ ] Offer opt-in explanations of selections with source citations, explicit data-sharing choices and a clear distinction between inference and observed imports.
-- [ ] Generate architectural summaries grounded in the dependency graph.
-- [ ] Answer natural-language questions with links to supporting code.
+**User test** — Within ten minutes, can someone new to a repository explain its purpose, identify the components responsible for a feature, and follow one interaction to supporting code?
+
+Prototype Architecture and Flow on yllama.cpp with manually verified explanations before building the analysis pipeline. Keep the hybrid map as the Code view. Preserve context when switching views.
+
+### 9. Semantic analysis foundation
+
+- [x] 9.1 Identify entry points, executable targets and libraries.
+- [ ] 9.2 Extend symbol extraction with function, method and class signatures.
+- [ ] 9.3 Resolve calls between functions with confidence and source locations.
+- [ ] 9.4 Identify public interfaces and cross-package calls.
+- [ ] 9.5 Suggest logical components from dependency relationships across folder boundaries.
+- [ ] 9.6 Persist semantic results and refresh affected entries incrementally.
+- [ ] 9.7 Validate accuracy, latency and memory on real repositories including yllama.cpp.
+
+### 10. Intelligence infrastructure
+
+- [ ] 10.1 Use one configurable OpenAI-compatible endpoint with explicit opt-in data sharing. No provider-specific wrappers.
+- [ ] 10.2 Assemble relevant source, symbols and relationships within context limits.
+- [ ] 10.3 Explain selections with structured citations and distinguish observations from inference.
+- [ ] 10.4 Summarize functions, files, components and repositories hierarchically.
+- [ ] 10.5 Cache summaries, invalidate affected results selectively and show generation progress.
+
+### 11. Architecture view
+
+- [ ] Explain repository purpose, entry points and a suggested reading order.
+- [ ] Map logical responsibilities, public interfaces and why components interact. Link evidence to Code.
+- [ ] Open Architecture by default when a summary is available.
+
+### 12. Flow view
+
+- [ ] Follow a feature across components with inputs, outputs, branches and loops.
+- [ ] Link each step to its owner, calls and source. Distinguish inferred paths from runtime observations.
+
+### 13. Interactive Q&A
+
+- [ ] Answer questions in the current view's context with navigable evidence and explicit uncertainty.
 
 ## Later
 
@@ -145,4 +178,4 @@ Exit when the user test works using either keyboard or pointer.
 ### Other ideas
 
 - [ ] Evaluate bundler-specific aliases, TypeScript project references and additional preprocessor flags.
-- [ ] Evaluate call graphs, runtime traces and Git overlays based on observed needs.
+- [ ] Evaluate runtime traces and Git overlays based on observed needs.

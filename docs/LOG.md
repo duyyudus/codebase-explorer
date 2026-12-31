@@ -334,3 +334,7 @@ Removed session restoration from scope at the user’s request. With all files o
 In Edge, entered ggml column 17 from the overview, jumped to sum_rows.comp, moved to column 16 and back, and centered the vulkan-shaders parent in column 15 at 100% zoom. A 1,000-file browser fixture also covers preserved selection and collapsing the package. Lint, build, 79 unit tests and 30 browser tests passed.
 
 Selected continuation headers now inherit the package text color. Verified the column number and folder path in Edge in both themes with a 54-file fixture.
+
+### 9.1 Identify launch points and build targets
+
+Read literal CMake targets, Node package entry fields and Python scripts without running repository code. Manifest paths are candidates. Dynamic build expressions may be omitted. Baseline on yllama.cpp 5a76ebf81 took 12,992 ms cold and 955 ms to refresh 2,846 files.
