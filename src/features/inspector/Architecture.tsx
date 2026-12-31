@@ -1,47 +1,9 @@
-import { ArrowDown, File, Folder, Route } from "lucide-react";
+import { File, Folder, Route } from "lucide-react";
 import { useMemo, useState } from "react";
 import { indexLinks, trace } from "../../graph/architecture";
-import type { Site } from "../../graph/dependencies";
-import { openSource, reveal } from "../../state/actions";
 import { useRepository } from "../../state/repository";
-
-export function Chain({ steps }: { steps: Site[] }) {
-	return (
-		<ol className="chain">
-			{steps.map((s) => (
-				<li key={s.from}>
-					<button
-						type="button"
-						className="endpoint"
-						onClick={() => reveal(s.from)}
-					>
-						{s.from}
-					</button>
-					<button
-						type="button"
-						className="evidence"
-						title={s.text}
-						onClick={() => openSource(s.from, s.line, s.column)}
-					>
-						<ArrowDown size={14} />
-						{s.inferred ? "Inferred" : "Import"} · L{s.line}
-					</button>
-				</li>
-			))}
-			{steps.length > 0 && (
-				<li>
-					<button
-						type="button"
-						className="endpoint"
-						onClick={() => reveal(steps[steps.length - 1].to)}
-					>
-						{steps[steps.length - 1].to}
-					</button>
-				</li>
-			)}
-		</ol>
-	);
-}
+import { Chain } from "./Chain";
+import { ImpactPanel } from "./Impact";
 
 function PathSearch({ path }: { path: string }) {
 	const { rows, sites } = useRepository();
@@ -144,7 +106,15 @@ export function Architecture({ path }: { path: string }) {
 					<Route size={14} />
 					Trace path
 				</button>
+				<button
+					type="button"
+					aria-pressed={active === "impact"}
+					onClick={() => set(active === "impact" ? "" : "impact")}
+				>
+					Impact
+				</button>
 			</div>
+			{active === "impact" && <ImpactPanel path={path} />}
 			{active === "path" && <PathSearch path={path} />}
 		</section>
 	);

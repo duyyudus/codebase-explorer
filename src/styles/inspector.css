@@ -130,3 +130,11 @@ summary {
 	padding: 0;
 	margin: 8px 0;
 }
+
+.architecture .affected small {
+	color: var(--in);
+	flex: none;
+}
+.architecture .affected[aria-expanded="true"] {
+	background: var(--dots);
+}

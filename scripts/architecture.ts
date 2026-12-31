@@ -34,3 +34,15 @@ assert.deepEqual(
 );
 assert.equal(trace(forward, end, start).length, 0);
 assert.equal(trace(forward, "examples/simple", "ggml").length, 2);
+
+import { explanation, impact } from "../src/graph/architecture";
+
+const reverse = measure("Reverse index", () => indexLinks(sites, true));
+const affected = measure("Impact", () => impact(reverse, end));
+assert.deepEqual(explanation(affected, start), steps);
+const direct = [...affected.values()].filter((d) => d.distance === 1).length;
+console.log("Impact", affected.size, "direct", direct);
+for (const [file, d] of affected) {
+	assert.equal(d.distance, explanation(affected, file).length);
+	assert.equal(explanation(affected, file).at(-1)?.to, end);
+}

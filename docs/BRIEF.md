@@ -173,3 +173,7 @@ Manual expansion keeps the package and camera fixed. The stack beneath it moves 
 ### 7.1 Trace directed dependency paths between files and folders
 
 Trace path shows the shortest import chain in either direction and opens the source for each hop.
+
+### 7.2 Explore direct and indirect change impact
+
+Impact lists potential dependents by distance and top-level group. Each result expands into a shortest dependency path with source evidence.

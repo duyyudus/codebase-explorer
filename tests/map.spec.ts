@@ -239,3 +239,21 @@ test("trace a two-hop import and open source evidence", async ({ page }) => {
 	await page.getByText("Reverse direction").click();
 	await expect(page.locator(".architecture")).toContainText("No directed path");
 });
+test("inspect indirect impact through a package", async ({ page }) => {
+	await page.goto("/");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	await page.locator(".row").first().waitFor();
+	await page.keyboard.press("Control+k");
+	await page.getByRole("combobox").fill("payments/gateways/client.py");
+	await page.keyboard.press("Enter");
+	await page.getByRole("button", { name: "Impact", exact: true }).click();
+	await page.getByRole("button", { name: "Indirect", exact: true }).click();
+	await page
+		.getByLabel("Filter affected files")
+		.fill("checkout/services/order.py");
+	await page.locator(".affected").click();
+	await expect(page.locator(".chain .endpoint")).toHaveCount(3);
+	await expect(page.locator(".chain")).toContainText(
+		"payments/services/charge.py",
+	);
+});

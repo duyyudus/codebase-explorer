@@ -81,3 +81,5 @@ The reference scanner keeps eight verified reads in flight and processes them in
 ### Architecture exploration
 
 Inspector tools build adjacency maps on demand from the current snapshot's local dependency sites. A directed multi-source breadth-first search finds a shortest continuous file path between selected file or folder boundaries. Duplicate edges prefer explicit evidence. Each step retains its original source coordinates for the drawer. The analysis is independent of map folding and viewport culling.
+
+Impact uses a reverse breadth-first traversal seeded by all files in the selection. It excludes that subtree, counts each reachable importer once and stores a shortest explanation per file. The inspector groups by repository root and pages the results.

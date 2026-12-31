@@ -312,3 +312,7 @@ Opening src, common and app, then closing src left a card one column too far rig
 ## 7.1 Trace directed dependency paths between files and folders
 
 The Storefront browser test and two graph tests passed. On yllama.cpp the path from examples/simple/simple.cpp to ggml/include/ggml.h runs through include/llama.h. Median lookup was 0.079 ms after indexing the links. The standard test port was occupied so Playwright ran on 43617.
+
+## 7.2 Explore direct and indirect change impact
+
+On yllama.cpp, ggml/include/ggml.h reached 1,419 files including 203 direct importers. Verified every explanation ended at that header. Graph tests and the Storefront indirect dependency browser test passed.
