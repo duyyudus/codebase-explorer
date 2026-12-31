@@ -354,3 +354,7 @@ Each interface carries its evidence, including weak conventions. Crossings refer
 ### 9.5 Suggest components from weighted imports and calls
 
 Group related files using degree-normalized weights, with a 32-file cap and 0.2 minimum affinity. Candidates include an anchor and internal weight. Isolated files remain unassigned.
+
+### 9.6 Cache semantic units and expose on-demand analysis
+
+Run pnpm semantics <root> for counts or append --json for evidence. SQLite reuses per-file extractions keyed by source, recovery and version. Relink globally after reuse to account for changed visibility and deleted candidates. No semantic scan runs on map startup. Edit and deletion regression passed.

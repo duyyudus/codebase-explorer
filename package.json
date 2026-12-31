@@ -5,6 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
+		"semantics": "tsx scripts/semantics.ts",
 		"benchmark": "tsx scripts/benchmark.ts",
 		"explore": "vite build && tsx src/server/cli.ts",
 		"build": "tsc && vite build",
