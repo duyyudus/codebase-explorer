@@ -318,7 +318,7 @@ function workspace(
 			? undefined
 			: cached;
 	const loadFlow = flows(root, currentSnapshot);
-	const ai = intelligence(root, currentSnapshot);
+	const ai = intelligence(root, currentSnapshot, loadFlow);
 	const loadGuide = guideLoader(root, currentSnapshot);
 	return {
 		flow: async (req: FastifyRequest, res: FastifyReply) => {

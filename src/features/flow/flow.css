@@ -77,7 +77,18 @@
 	border-radius: 12px;
 	background: var(--paper);
 }
-.flowList > div {
+.stepFilter {
+	display: flex;
+	gap: 6px;
+}
+.stepFilter select {
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	color: inherit;
+	padding: 6px;
+}
+.stepRows {
 	max-height: calc(100dvh - 375px);
 	min-height: 200px;
 	overflow: auto;
@@ -144,7 +155,7 @@
 	.flowGrid {
 		grid-template-columns: minmax(0, 1fr);
 	}
-	.flowList > div {
+	.stepRows {
 		max-height: 28vh;
 	}
 	.flowView section {
@@ -156,4 +167,48 @@
 	.flowList span {
 		flex: 1;
 	}
+}
+
+.flowSources {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+.flowSources button,
+.guardLink,
+.flowDestination button {
+	color: var(--out);
+	text-align: left;
+	overflow-wrap: anywhere;
+	font-size: 13px;
+}
+.flowSources button {
+	border: 1px solid var(--line);
+}
+.flowDestination button,
+.guardLink {
+	justify-content: flex-start;
+	max-width: 100%;
+}
+.flowDestination code {
+	color: var(--mut);
+}
+.flowDestination h3 {
+	margin-bottom: 4px;
+}
+.stepDetails .explain {
+	margin-top: 16px;
+}
+.stepDetails summary {
+	cursor: pointer;
+}
+.stepDetails p {
+	line-height: 1.55;
+}
+.stepDetails .explain p {
+	color: var(--foreground);
+}
+.stepDetails .guideAction {
+	margin-top: 6px;
+	overflow-wrap: anywhere;
 }

@@ -614,6 +614,7 @@ test("Flow follows a call across packages and restores the caller", async ({
 		.last()
 		.click();
 	const filter = page.getByLabel("Filter flow steps");
+	await page.getByLabel("Step kind").selectOption("Linked calls");
 	await filter.fill("submit");
 	await page
 		.locator(".flowList button")
@@ -629,6 +630,39 @@ test("Flow follows a call across packages and restores the caller", async ({
 	);
 	await click("Caller");
 	await expect(filter).toHaveValue("submit");
+	await expect(page.getByLabel("Step kind")).toHaveValue("Linked calls");
+	await page.getByRole("button", { name: "Step source · L8" }).click();
+	await expect(page.locator(".drawer")).toContainText("orders.py");
+	await page.keyboard.press("Escape");
+	await click("Flow");
+	let shares = 0;
+	await page.route("**/api/explain", (route) => {
+		const b = route.request().postDataJSON();
+		if (b.action === "settings")
+			return route.fulfill({
+				json: { url: "http://127.0.0.1:8001/v1", model: "test" },
+			});
+		expect(b.consent).toBe(true);
+		expect(b.selection.path).toBe("api/routes/orders.py");
+		expect(Number.isInteger(b.step)).toBe(true);
+		shares++;
+		return route.fulfill({
+			json: {
+				summary: "Passes order data to checkout.",
+				citations: [{ path: "checkout/services/order.py", line: 9 }],
+			},
+		});
+	});
+	await page.getByText("Explain step with AI", { exact: true }).click();
+	await expect(page.getByText("Share and explain step")).toBeVisible();
+	expect(shares).toBe(0);
+	await click("Share and explain step");
+	await expect(page.locator(".stepDetails")).toContainText("Passes order data");
+	expect(shares).toBe(1);
+	await page.locator(".stepDetails .explain .flowSources button").click();
+	await expect(page.locator(".drawer")).toContainText("order.py");
+	await page.keyboard.press("Escape");
+	await click("Flow");
 	await expect(page.locator(".stepDetails")).toContainText(
 		"Returned to caller",
 	);

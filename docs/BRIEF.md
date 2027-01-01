@@ -219,3 +219,9 @@ Adaptive analysis can include an entry loop's header, linked calls, exit checks 
 Use Architecture beside Code for a local README excerpt, suggested reading order, entry points and a directional component map. Inspect public interface candidates, call confidence and source links. Code retains its viewport and the guide retains its filters when switching views. Repository explanations add model interpretations and sampled package responsibilities.
 
 A matching saved repository overview opens Architecture by default. Without one, Code opens first. Older per-step cache entries can be reused by running Explain with AI at repository scope to create an overview. Opening a saved guide sends no requests to the model.
+
+## Phase 12 — Flow view
+
+Open Flow alongside Code and Architecture. Choose a function by name or path, or start from the current source selection. Filter by step kind, including linked calls, branches and loops. Inspect argument expressions, assignments, guards, callbacks, exits and call confidence. Follow a target to another function and use Caller to return to your selection and filters. Owner, step, guard, destination and citation links open Code.
+
+Flow shows static source order. It cannot establish runtime order, concrete values, callback timing or which branches ran. Steps are limited to 1,500 per function. Explain step with AI is optional and sends bounded source context to the confirmed endpoint. Model interpretations can be wrong. Use the linked evidence to verify them.

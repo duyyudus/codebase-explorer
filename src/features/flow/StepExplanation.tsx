@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState } from "react";
+import { intelligence } from "../../api/intelligence";
+import type { Flow } from "../../flow";
+import type { Explanation } from "../../intelligence";
+import { useRepository } from "../../state/repository";
+import { useJob } from "../inspector/analysisJob";
+
+export function StepExplanation({
+	flow,
+	index,
+	active,
+	jump,
+}: {
+	flow: Flow;
+	index: number;
+	active: boolean;
+	jump: (path: string, line: number) => void;
+}) {
+	const { repo } = useRepository();
+	const { running } = useJob();
+	const [endpoint, show] = useState("");
+	const [models, setModels] = useState<string[]>([]);
+	const [model, select] = useState("");
+	const [result, answer] = useState<Explanation>();
+	const [busy, status] = useState("");
+	const [error, fail] = useState("");
+	const request = useRef<AbortController | null>(null);
+	useEffect(() => {
+		if (!active) request.current?.abort();
+		return () => request.current?.abort();
+	}, [active]);
+	async function run(action: "settings" | "models" | "generate") {
+		const ctrl = new AbortController();
+		request.current = ctrl;
+		const signal = ctrl.signal;
+		status(action === "generate" ? "Explaining step…" : "Loading…");
+		fail("");
+		try {
+			if (action === "settings") {
+				const info = await intelligence<{ url: string; model?: string }>(
+					{ action },
+					signal,
+				);
+				show(info.url);
+				if (info.model) {
+					setModels([info.model]);
+					select(info.model);
+				}
+			} else if (action === "models") {
+				const info = await intelligence<{ models: string[] }>(
+					{ action },
+					signal,
+				);
+				setModels(info.models);
+				select(info.models[0]);
+			} else {
+				const result = await intelligence<Explanation>(
+					{
+						action,
+						endpoint,
+						model,
+						consent: true,
+						selection: {
+							path: flow.origin.path,
+							symbol: flow.origin.symbol,
+							mode: "direct",
+						},
+						step: index,
+						hash: repo.analysis[flow.origin.path].sourceHash,
+					},
+					signal,
+					status,
+				);
+				if (!signal.aborted) answer(result);
+			}
+		} catch (e) {
+			if (!signal.aborted)
+				fail(e instanceof Error ? e.message : "Unable to explain step.");
+		} finally {
+			if (request.current === ctrl) status("");
+		}
+	}
+	return (
+		<details
+			className="explain"
+			onToggle={(e) => {
+				if (e.currentTarget.open && !endpoint && !busy) void run("settings");
+			}}
+		>
+			<summary>Explain step with AI</summary>
+			{endpoint && (
+				<>
+					<code>{endpoint}</code>
+					{models.length > 0 ? (
+						<>
+							<label>
+								Model
+								<select
+									value={model}
+									disabled={!!busy}
+									onChange={(e) => {
+										select(e.target.value);
+										answer(undefined);
+									}}
+								>
+									{models.map((m) => (
+										<option key={m}>{m}</option>
+									))}
+								</select>
+							</label>
+							<p>
+								Shares nearby source, enclosing conditions, paths and a target
+								excerpt when available. Check for secrets first.
+							</p>
+							{!busy && !result && (
+								<button
+									className="guideAction"
+									type="button"
+									disabled={!!running}
+									onClick={() => run("generate")}
+								>
+									{running
+										? "Repository analysis running"
+										: "Share and explain step"}
+								</button>
+							)}
+						</>
+					) : (
+						!busy && (
+							<button
+								className="guideAction"
+								type="button"
+								onClick={() => run("models")}
+							>
+								Connect to model
+							</button>
+						)
+					)}
+				</>
+			)}
+			{!endpoint && !busy && (
+				<button type="button" onClick={() => run("settings")}>
+					Load settings
+				</button>
+			)}
+			{busy && (
+				<div role="status">
+					{busy}
+					<button type="button" onClick={() => request.current?.abort()}>
+						Cancel
+					</button>
+				</div>
+			)}
+			{error && <p role="alert">{error}</p>}
+			{result && (
+				<>
+					<h3>
+						Model interpretation {result.hits ? <small>Cached</small> : null}
+					</h3>
+					<p>{result.summary}</p>
+					<div className="flowSources">
+						{result.citations.map((c) => (
+							<button
+								key={`${c.path}:${c.line}`}
+								type="button"
+								onClick={() => jump(c.path, c.line)}
+							>
+								{c.path} · L{c.line}
+							</button>
+						))}
+					</div>
+				</>
+			)}
+		</details>
+	);
+}

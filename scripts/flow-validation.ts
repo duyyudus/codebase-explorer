@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { localCache } from "../src/server/cache/sqlite";
+import { stepContext } from "../src/server/flow/context";
 import { flows } from "../src/server/flow/service";
 import { indexRepository } from "../src/server/indexer";
+import { client, endpoint } from "../src/server/intelligence/client";
+import { generate } from "../src/server/intelligence/generate";
 
 const root = process.argv[2];
 if (!root) throw Error("Supply the yllama.cpp folder");
@@ -78,3 +81,45 @@ assert(
 	),
 );
 assert.deepEqual(await run(simple, 25), main);
+if (process.argv.includes("--share")) {
+	const config = endpoint(),
+		api = client(config),
+		signal = new AbortController().signal,
+		model = (await api.models(signal))[0];
+	console.log(model);
+	for (const [flow, line, name] of [
+		[main, 186, "llama_process"],
+		[dispatch, 5304, "ctx->decode"],
+		[batch, 4669, "llama_process"],
+	] as const) {
+		const index = flow.steps.findIndex(
+			(s) => s.line === line && s.name === name,
+		);
+		const step = () => stepContext(root, repo, flow, index);
+		const start = performance.now();
+		const ask = (refresh: boolean) =>
+			generate(
+				root,
+				repo,
+				{ ...flow.origin, mode: "direct" },
+				{ model, api, url: config.url, signal, refresh, step },
+			);
+		const result = await ask(true);
+		const done = performance.now();
+		const repeat = await ask(false);
+		console.log({
+			line,
+			fresh: Math.round(done - start),
+			cached: Math.round(performance.now() - done),
+			summary: result.summary,
+			citations: result.citations.map((c) => `${c.path}:${c.line}`),
+		});
+		assert.equal(repeat.hits, 1);
+		assert.equal(repeat.summary, result.summary);
+		assert(
+			result.citations.some(
+				(c) => c.path === flow.origin.path && c.line === line,
+			),
+		);
+	}
+}

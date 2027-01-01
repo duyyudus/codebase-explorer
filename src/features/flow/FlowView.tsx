@@ -1,14 +1,24 @@
-import { ArrowDownRight, ArrowLeft, GitBranch } from "lucide-react";
+import { ArrowLeft, GitBranch } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { workspaceHeaders } from "../../api/repository";
-import type { Flow, Origin, Step } from "../../flow";
-import { componentName } from "../../guide";
+import type { Flow, Origin } from "../../flow";
 import { useRepository } from "../../state/repository";
 import { useView } from "../../state/view";
+import { StepDetails } from "./StepDetails";
 import "./flow.css";
 
-type Frame = { origin: Origin; index: number; filter: string };
-const frame = (origin: Origin): Frame => ({ origin, index: 0, filter: "" });
+type Frame = {
+	origin: Origin;
+	index: number;
+	filter: string;
+	category: string;
+};
+const frame = (origin: Origin): Frame => ({
+	origin,
+	index: 0,
+	filter: "",
+	category: "All steps",
+});
 export function FlowView({
 	active,
 	code,
@@ -116,11 +126,21 @@ export function FlowView({
 		replace([frame({ path: f.path, symbol: f.symbol })]);
 		search("");
 	}
-	const update = (index: number, filter = current.filter) =>
-		replace([...frames.slice(0, -1), { origin, index, filter }]);
+	const update = (
+		index: number,
+		filter = current.filter,
+		category = current.category,
+	) => replace([...frames.slice(0, -1), { origin, index, filter, category }]);
 	const visible =
 		data?.steps
 			.map((s, i) => ({ s, i }))
+			.filter(
+				({ s }) =>
+					current.category === "All steps" ||
+					(current.category === "Linked calls"
+						? !!s.link?.target
+						: s.kind === current.category),
+			)
 			.filter(({ s }) =>
 				`${s.name} ${s.kind} ${s.source} ${s.line}`
 					.toLowerCase()
@@ -214,13 +234,35 @@ export function FlowView({
 					)}
 					<div className="flowGrid">
 						<section className="flowList">
-							<input
-								aria-label="Filter flow steps"
-								placeholder={`Filter ${data.steps.length} steps by call, kind or line…`}
-								value={current.filter}
-								onChange={(e) => update(current.index, e.target.value)}
-							/>
-							<div key={`${path}:${origin.symbol}`}>
+							<div className="stepFilter">
+								<select
+									aria-label="Step kind"
+									value={current.category}
+									onChange={(e) =>
+										update(current.index, current.filter, e.target.value)
+									}
+								>
+									{[
+										"All steps",
+										"Linked calls",
+										"Loop",
+										"Branch",
+										"Call",
+										"Callback",
+										"Update",
+										"Exit",
+									].map((k) => (
+										<option key={k}>{k}</option>
+									))}
+								</select>
+								<input
+									aria-label="Filter flow steps"
+									placeholder={`Filter ${data.steps.length} steps by call, kind or line…`}
+									value={current.filter}
+									onChange={(e) => update(current.index, e.target.value)}
+								/>
+							</div>
+							<div className="stepRows" key={`${path}:${origin.symbol}`}>
 								{visible.map(({ s, i }) => (
 									<button
 										type="button"
@@ -240,7 +282,7 @@ export function FlowView({
 								))}
 								{!visible.length && (
 									<p>
-										{current.filter
+										{current.filter || current.category !== "All steps"
 											? "No matching steps"
 											: "No supported steps in this function."}
 									</p>
@@ -273,58 +315,5 @@ export function FlowView({
 				</>
 			)}
 		</article>
-	);
-}
-function StepDetails({
-	step: s,
-	flow,
-	index,
-	follow,
-}: {
-	step: Step;
-	flow: Flow;
-	index: number;
-	follow: (o: Origin) => void;
-	active: boolean;
-	code: () => void;
-}) {
-	const t = s.link?.target;
-	return (
-		<section className="stepDetails">
-			<div className="guideCaption">
-				Step {index + 1} · {s.kind}
-			</div>
-			<h2>{s.name}</h2>
-			<p>
-				{componentName(flow.origin.path)} / {flow.owner}
-			</p>
-			<pre>{s.source}</pre>
-			<dl>
-				<dt>Input expression</dt>
-				<dd>{s.input || "No explicit input"}</dd>
-				<dt>Output or use</dt>
-				<dd>{s.output || "No explicit assignment"}</dd>
-			</dl>
-			{s.guards.length > 0 && (
-				<>
-					<h3>Enclosing control</h3>
-					{s.guards.map((g) => (
-						<code key={g.line + g.text}>
-							L{g.line} · {g.text}
-						</code>
-					))}
-				</>
-			)}
-			{t?.symbol !== undefined && (
-				<button
-					className="guideAction"
-					type="button"
-					onClick={() => follow({ path: t.path, symbol: t.symbol as number })}
-				>
-					<ArrowDownRight size={16} />
-					Follow {t.name} · {s.link?.confidence}
-				</button>
-			)}
-		</section>
 	);
 }

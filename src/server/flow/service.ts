@@ -1,7 +1,8 @@
 import type { Link, Origin } from "../../flow";
 import type { Snapshot } from "../../index-model";
 import { sourceAt } from "../indexing/source";
-import { type SemanticGraph, semantics } from "../semantics";
+import type { SemanticGraph } from "../semantics";
+import { forView } from "../semantics/views";
 import { steps } from "./steps";
 export function linkIndex(graph: SemanticGraph, repo: Snapshot) {
 	const units = new Map(graph.units.map((u) => [u.path, u]));
@@ -59,7 +60,7 @@ export function flows(root: string, current: () => Snapshot | undefined) {
 		let links = cache.get(repo);
 		if (!links) {
 			cache = new WeakMap();
-			links = semantics(root, repo)
+			links = forView(root, repo)
 				.then((g) => linkIndex(g, repo))
 				.catch((e) => {
 					cache.delete(repo);

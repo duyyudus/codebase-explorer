@@ -1,5 +1,5 @@
 import type { Snapshot } from "../../index-model";
-import type { Selection } from "../../intelligence";
+import type { Context, Selection } from "../../intelligence";
 import { overview } from "../../overview";
 import { digest } from "../indexing/source";
 import { adaptive, adaptiveMode } from "./adaptive";
@@ -27,6 +27,7 @@ export async function generate(
 		progress?: (message: string) => void;
 		refresh?: boolean;
 		queue?: Schedule;
+		step?: () => Promise<Context>;
 	},
 ) {
 	const { api, url, model, signal, progress } = options;
@@ -41,6 +42,18 @@ export async function generate(
 		: undefined;
 	check();
 	const tree = detailed?.tree ?? plan(repo, selection);
+	if (options.step) {
+		if (
+			selection.symbol === undefined ||
+			!selection.path ||
+			selection.mode !== "direct"
+		)
+			throw new ModelError("Select a function for step analysis.");
+		tree.prepared = await options.step();
+		tree.files = [...new Set(tree.prepared.evidence.map((e) => e.path))];
+		tree.label = tree.prepared.subject;
+		check();
+	}
 	const sampled = new Set<string>();
 	const total = size(tree);
 	let completed = 0,

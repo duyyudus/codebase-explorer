@@ -488,3 +488,11 @@ Edge reproduced 12 visible node and card elements after switching away from Code
 ### 12.1 Static flow navigation
 
 Added function selection, source-ordered operations, input expressions, result uses, guards and callback scopes. Linked destinations by file, declaration span and unqualified name. The yllama.cpp server decode call is inside a queued lambda. Keeping that boundary allows navigation without claiming immediate execution. Six target and confidence checks passed on 5a76ebf81, including simple.cpp:186 → llama-context.cpp:5301 → 2220. Initial direct flow 2,783 ms with a warm semantic cache. Edge navigation across two calls and back passed. First switch from a restoring Architecture view took 5.66 s. Four unit cases and the Storefront browser test passed.
+
+### 12.2 Source evidence and step interpretation
+
+The simple example and server both reach a probable llama_process destination. The server lambda is explicitly labeled. Verified six call destinations and confidence values, an assignment, callback containment and guarded failure/EOG exits. Run `pnpm exec tsx scripts/flow-validation.ts ../yllama.cpp` locally. Add `--share` to send three bounded examples and check cached repeats.
+
+Qwen4-35B-A3B initially generalized the unmatched switch fallback to all non-DECODE inputs. Revised instructions distinguish ENCODE from unmatched values. Fresh step generation for simple.cpp:186, llama-context.cpp:5304 and server-context.cpp:4669 took 12,795, 6,986 and 12,016 ms. Cached repeats took 5, 4 and 5 ms after preparing the flow. Each result cited the selected line. One still used numeric references in prose. Probable targets remain static inferences regardless of model wording.
+
+With warm semantic cache on yllama.cpp 5a76ebf81, first Flow switch during Architecture load improved from 5.66 s to 2.95 s after sharing work. Following the call took 155 ms in Edge. Direct service measured 3.03 s on first use, 11–58 ms for subsequent functions and 493 MiB parent peak before model requests. Measurements are individual runs. Edge verified filters, caller history, cached interpretation, source navigation and 390px width. The Phase 9 graph digest and 67 semantic checks matched. Lint, build, 129 unit tests and 34 browser tests passed.

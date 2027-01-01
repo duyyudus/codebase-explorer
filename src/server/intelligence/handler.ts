@@ -2,6 +2,8 @@ import { PassThrough } from "node:stream";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Snapshot } from "../../index-model";
 import type { Selection } from "../../intelligence";
+import { stepContext } from "../flow/context";
+import type { flows } from "../flow/service";
 import { authorize, client, endpoint, ModelError } from "./client";
 import { generate } from "./generate";
 import { type Schedule, schedule } from "./schedule";
@@ -14,6 +16,7 @@ function message(e: unknown) {
 export function intelligence(
 	root: string,
 	current: () => Snapshot | undefined,
+	loadFlow: ReturnType<typeof flows>,
 ) {
 	let active: AbortController | undefined;
 	let job: { id: string; queue: Schedule } | undefined;
@@ -27,6 +30,7 @@ export function intelligence(
 				id?: string;
 				path?: string;
 				selection?: Selection;
+				step?: number;
 				hash?: string;
 				refresh?: boolean;
 			};
@@ -76,6 +80,22 @@ export function intelligence(
 					model,
 					url: config.url,
 					queue: job?.queue,
+					step:
+						body.step === undefined
+							? undefined
+							: async () => {
+									if (
+										selection.symbol === undefined ||
+										!body.hash ||
+										body.step === undefined
+									)
+										throw new ModelError("Invalid flow selection.");
+									const data = await loadFlow(
+										{ path: selection.path, symbol: selection.symbol },
+										body.hash,
+									);
+									return stepContext(root, repo, data, body.step);
+								},
 					fresh: () => repo === current(),
 					progress: (progress) => emit({ progress }),
 					refresh: body.refresh === true,

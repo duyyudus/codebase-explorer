@@ -3,7 +3,8 @@ import type { Snapshot } from "../index-model";
 import { componentMap } from "./component-map";
 import { overviewText } from "./intelligence/architecture";
 import { filesFor } from "./intelligence/context";
-import { type SemanticGraph, semantics } from "./semantics";
+import type { SemanticGraph } from "./semantics";
+import { forView } from "./semantics/views";
 
 export function description(text: string, path = "README.md") {
 	const lines = text.split(/\r?\n/);
@@ -104,7 +105,7 @@ export function orient(repo: Snapshot, g: SemanticGraph): Guide {
 	return { entries, reading, ...componentMap(repo, g) };
 }
 export async function buildGuide(root: string, repo: Snapshot) {
-	const graph = await semantics(root, repo);
+	const graph = await forView(root, repo);
 	const path = repo.files.find((p) => p.toLowerCase() === "readme.md");
 	return {
 		...orient(repo, graph),

@@ -28,6 +28,13 @@ export type Evidence = {
 		| "loop source";
 };
 export type Context = {
+	flow?: {
+		input: string;
+		output: string;
+		confidence: string;
+		reason?: string;
+		callback: boolean;
+	};
 	synthesis?: boolean;
 	subject: string;
 	priorInterpretations?: string[];

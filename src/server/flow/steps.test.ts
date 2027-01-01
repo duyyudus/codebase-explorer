@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { indexRepository } from "../indexer";
+import { stepContext } from "./context";
 import { flows } from "./service";
 import { steps } from "./steps";
 
@@ -58,4 +59,18 @@ test("follow an order to its implementation and refuse stale source", async () =
 	expect(step?.link?.target?.path).toBe("checkout/services/order.py");
 	expect(step?.link?.target?.symbol).toBeDefined();
 	expect(step?.output).toBe("Returned to caller");
+	const context = await stepContext(
+		root,
+		repo,
+		f,
+		f.steps.findIndex((s) => s.name === "submit"),
+	);
+	expect(context.evidence[0]).toMatchObject({ path, line: 8 });
+	expect(
+		context.evidence.some(
+			(e) => e.path === "checkout/services/order.py" && e.line === 9,
+		),
+	).toBe(true);
+	await expect(stepContext(root, repo, f, -1)).rejects.toThrow();
+	expect(context.flow?.confidence).toBe(step?.link?.confidence);
 });

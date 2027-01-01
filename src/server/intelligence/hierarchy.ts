@@ -8,6 +8,7 @@ import { traceContext } from "./paths";
 import type { Schedule } from "./schedule";
 export type Plan = {
 	anchor?: boolean;
+	prepared?: Context;
 	rollup?: boolean;
 	loop?: Context["evidence"];
 	steps?: Parameters<typeof traceContext>[2];
@@ -126,17 +127,19 @@ export async function summarize(
 		);
 	}
 	await queue?.wait();
-	const data: Context = node.rollup
-		? { subject: node.label, sampled: true, evidence: [], synthesis: true }
-		: node.steps
-			? await traceContext(root, repo, node.steps)
-			: await context(
-					root,
-					repo,
-					node.selection,
-					children.length ? 5200 : 9000,
-					node.files,
-				);
+	const data: Context =
+		node.prepared ??
+		(node.rollup
+			? { subject: node.label, sampled: true, evidence: [], synthesis: true }
+			: node.steps
+				? await traceContext(root, repo, node.steps)
+				: await context(
+						root,
+						repo,
+						node.selection,
+						children.length ? 5200 : 9000,
+						node.files,
+					));
 	if (children.length) {
 		data.subject = node.label;
 		data.sampled = true;
