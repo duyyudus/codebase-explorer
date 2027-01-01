@@ -1,11 +1,13 @@
 import type { Guide, Location } from "../guide";
 import type { Snapshot } from "../index-model";
 import { componentMap } from "./component-map";
+import { shortlist } from "./discovery/curate";
 import { boundaries } from "./discovery/http";
 import { rank } from "./discovery/ranking";
 import { responsibilities } from "./discovery/roles";
 import { declared, sources } from "./discovery/roots";
 import { workflows } from "./discovery/workflows";
+import { digest } from "./indexing/source";
 import { overviewText } from "./intelligence/architecture";
 import { filesFor } from "./intelligence/context";
 import type { SemanticGraph } from "./semantics";
@@ -126,6 +128,7 @@ export async function buildGuide(root: string, repo: Snapshot) {
 	};
 	guide.workflows = workflows(graph, guide);
 	guide.recommendations = rank(guide);
+	guide.catalogKey = digest(shortlist(guide).prompt);
 	if (roots.length)
 		guide.reading = guide.workflows.slice(0, 4).map((w) => ({
 			...w.entry,

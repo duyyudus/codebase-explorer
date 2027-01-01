@@ -547,3 +547,7 @@ Freeze eight source anchors per repository for coverage and top-eight comparison
 ### 12.6.2 Rank and diversify eight evidence-backed starting points
 
 Score purpose (25), user entry (20), component reach (20), call significance (15), evidence (10) and novelty (10). Penalize maintenance, generic helpers, repeated groups and overlapping peers. Avoid counting project names shared by most candidates. Keep raw entry order for navigation.
+
+### 12.6.3 Curate workflow recommendations with one consented and cached model request
+
+Share purpose and up to 128 bounded candidate rows. Verify snapshot fingerprint, consent and destination. Discard unknown and duplicate IDs. Keep model names separate from source labels. Qwen selected useful alternate tasks but fewer exact target locations than static ranking.

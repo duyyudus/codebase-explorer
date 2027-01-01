@@ -38,6 +38,7 @@ export type PickedWorkflow = {
 	why: string;
 };
 export type Guide = {
+	catalogKey?: string;
 	recommendations?: PickedWorkflow[];
 
 	workflows?: Workflow[];

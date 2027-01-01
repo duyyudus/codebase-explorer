@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { localCache } from "../src/server/cache/sqlite";
 import { workflowContext } from "../src/server/discovery/context";
+import { curate } from "../src/server/discovery/curate";
 import { buildGuide } from "../src/server/guide";
 import { indexRepository } from "../src/server/indexer";
 import { client, endpoint } from "../src/server/intelligence/client";
 import { generate } from "../src/server/intelligence/generate";
 import { checkDiscovery } from "./discovery-checks";
+import { quality } from "./workflow-quality";
 
 const root = process.argv[2];
 const start = performance.now();
@@ -33,7 +35,38 @@ console.log(
 		?.steps.map((s) => s.label),
 );
 const check = process.argv.find((arg) => arg.startsWith("--check="));
-if (check) checkDiscovery(guide, check.split("=")[1]);
+if (check) {
+	const project = check.split("=")[1];
+	checkDiscovery(guide, project);
+	const order = guide.recommendations?.map((r) => r.index) ?? [];
+	const all = guide.workflows?.map((_, i) => i) ?? [];
+	const report = (ids: number[]) =>
+		quality(guide, project, [...new Set([...ids, ...all])]);
+	console.log("Static", report(order));
+	if (process.argv.includes("--curate")) {
+		const config = endpoint(),
+			api = client(config),
+			signal = new AbortController().signal,
+			model = (await api.models(signal))[0];
+		const ask = (fresh: boolean) =>
+			curate(root, guide, api, config.url, model, signal, fresh);
+		const start = performance.now(),
+			result = await ask(true),
+			end = performance.now(),
+			cached = await ask(false);
+		console.log(
+			"Curated",
+			model,
+			result.count,
+			Math.round(end - start),
+			Math.round(performance.now() - end),
+			report(result.picks.map((p) => p.index)),
+			result.picks.map((p) => [p.index, p.title]),
+		);
+		assert(cached.cached);
+		assert.deepEqual(cached.picks, result.picks);
+	}
+}
 if (process.argv.includes("--share")) {
 	const config = endpoint(),
 		api = client(config),

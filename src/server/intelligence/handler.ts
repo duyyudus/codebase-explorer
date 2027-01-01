@@ -4,6 +4,7 @@ import type { Guide } from "../../guide";
 import type { Snapshot } from "../../index-model";
 import type { Selection } from "../../intelligence";
 import { workflowContext } from "../discovery/context";
+import { curate } from "../discovery/curate";
 import { stepContext } from "../flow/context";
 import type { flows } from "../flow/service";
 import { authorize, client, endpoint, ModelError } from "./client";
@@ -35,6 +36,7 @@ export function intelligence(
 				selection?: Selection;
 				step?: number;
 				workflow?: number;
+				catalogKey?: string;
 				hash?: string;
 				refresh?: boolean;
 			};
@@ -57,12 +59,34 @@ export function intelligence(
 					job.queue.control(body.action, body.path);
 					return { ok: true };
 				}
-				if (body?.action !== "generate")
+				if (body?.action !== "generate" && body?.action !== "curate")
 					throw new ModelError("Invalid generation action.");
 				const model = authorize(config, body);
 				if (active) throw new ModelError("An explanation is already running.");
 				const repo = current(),
 					selection = body.selection;
+				if (body.action === "curate") {
+					if (!repo || !loadGuide) throw new ModelError("No current guide.");
+					active = controller;
+					try {
+						const guide = await loadGuide();
+						if (!body.catalogKey || body.catalogKey !== guide.catalogKey)
+							throw new ModelError("Refresh the catalog before sharing.");
+						if (repo !== current()) throw new ModelError("Repository changed.");
+						const result = await curate(
+							root,
+							guide,
+							api,
+							config.url,
+							model,
+							signal,
+						);
+						if (repo !== current()) throw new ModelError("Repository changed.");
+						return result;
+					} finally {
+						active = undefined;
+					}
+				}
 				if (
 					!repo ||
 					!selection ||
