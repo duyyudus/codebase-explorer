@@ -22,7 +22,9 @@ export type Component = {
 	interfaces: number;
 	example: Location;
 };
+export type Boundary = { client: Location; handlers: Location[]; sse: boolean };
 export type Guide = {
+	boundaries?: Boundary[];
 	roles?: Record<string, string>;
 	components: Component[];
 	links: Interaction[];

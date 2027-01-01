@@ -1,6 +1,7 @@
 import type { Guide, Location } from "../guide";
 import type { Snapshot } from "../index-model";
 import { componentMap } from "./component-map";
+import { boundaries } from "./discovery/http";
 import { responsibilities } from "./discovery/roles";
 import { declared, sources } from "./discovery/roots";
 import { overviewText } from "./intelligence/architecture";
@@ -118,6 +119,7 @@ export async function buildGuide(root: string, repo: Snapshot) {
 		roots = declared(repo, texts);
 	return {
 		...orient(repo, graph, roots, responsibilities(texts, roots)),
+		boundaries: boundaries(texts, roots),
 		purpose: description(await overviewText(root, repo, ""), path),
 	};
 }

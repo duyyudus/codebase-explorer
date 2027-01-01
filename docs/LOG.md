@@ -504,3 +504,7 @@ Prefer unambiguous project scripts and directly decorated Python functions. Leav
 ### 12.5.2 Group component relationships by inferred responsibility
 
 Use interface and implementation signals for role groups with directory fallback. Count imports and linked calls across the new boundaries.
+
+### 12.5.3 Match HTTP clients to mounted routes and flag SSE evidence
+
+Group candidate handlers by method and normalized path. Keep ambiguity visible. SSE is a client module signal, not proof of runtime delivery.

@@ -176,7 +176,7 @@ Prototype both views together on yudus-chat before implementation. Keep the disc
 
 - [x] **12.5.1** Share a discovery model with source evidence and ranking reasons. Recognize manifest targets, framework registrations and executable roots. Avoid selecting helpers by name alone.
 - [x] **12.5.2** Identify logical components from interfaces, dependencies and responsibilities beyond directory boundaries.
-- [ ] **12.5.3** Match HTTP clients to routes across process boundaries, including prefixes, parameters and SSE responses. Surface ambiguous matches.
+- [x] **12.5.3** Match HTTP clients to routes across process boundaries, including prefixes, parameters and SSE responses. Surface ambiguous matches.
 - [ ] **12.5.4** Discover and rank workflows by user action and entry evidence. Retain manual function search.
 - [ ] **12.5.5** Offer optional AI grouping, naming, explanations and reading recommendations grounded in source citations.
 - [ ] **12.5.6** Redesign Architecture around purpose, component relationships and progressive drill-down.
