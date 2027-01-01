@@ -18,11 +18,7 @@
 	color: var(--out);
 }
 main.underGuide {
-	visibility: hidden;
-	position: absolute;
-	top: 106px;
-	width: 100%;
-	pointer-events: none;
+	display: none;
 }
 .guide {
 	height: calc(100dvh - 106px);

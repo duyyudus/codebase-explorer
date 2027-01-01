@@ -568,3 +568,31 @@ test("Architecture opens for an available summary, follows source and preserves 
 	await expect(page.locator(".drawer")).toContainText("orders.py");
 	expect(outbound).toBe(0);
 });
+
+test("Architecture hides Code nodes and preserves the map when returning", async ({
+	page,
+}) => {
+	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	const card = page.locator(".react-flow__node").first();
+	await expect(card).toBeVisible();
+	await page
+		.getByRole("button", { name: "checkout/services/order.py", exact: true })
+		.click();
+	await expect(page.locator("[data-edge]")).toHaveCount(8);
+	const camera = page.locator(".react-flow__viewport");
+	const transform = await camera.evaluate((el) => el.style.transform);
+	await page.getByRole("button", { name: "Architecture", exact: true }).click();
+	await expect(page.locator(".guide")).toBeVisible();
+	await expect(
+		page.locator(
+			".react-flow__node:visible, .card:visible, [data-edge]:visible",
+		),
+	).toHaveCount(0, { timeout: 1500 });
+	await page.getByRole("button", { name: "Code", exact: true }).click();
+	await expect(card).toBeVisible();
+	await expect(page.locator("[data-edge]")).toHaveCount(8);
+	await expect
+		.poll(() => camera.evaluate((el) => el.style.transform))
+		.toBe(transform);
+});

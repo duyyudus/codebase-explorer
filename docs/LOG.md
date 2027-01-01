@@ -480,3 +480,7 @@ The first Qwen4-35B-A3B Standard run took 235,993 ms fresh and 2,948 ms cached o
 ### 11.3 Restore available repository summaries
 
 Tested stale summary rejection after a source edit and isolated mock generation in a temporary cache after a mock Storefront summary affected browser tests. The main browser suite now starts without disk caching. Separate Edge validation used the real benchmark cache on yllama.cpp 5a76ebf81. The final replay used the known Qwen4-35B-A3B model ID because discovery was unavailable after resuming. Both passes hit all 36 entries, 2,518 ms and 2,379 ms. Edge restored the summary without a model request, completed the guide in 2.89 s and switched back in 70 ms. Verified narrow layout and source navigation. The Phase 9 semantic digest matched, including 51 positive, four negative and 12 classification checks. Lint, build, 125 unit tests and 32 browser tests passed.
+
+### Architecture view switching
+
+Edge reproduced 12 visible node and card elements after switching away from Code. React Flow descendants can override inherited visibility. Hide the entire mounted Code layout with display: none. The regression test checks that nodes, cards and edges disappear and the camera and selected dependencies return unchanged.
