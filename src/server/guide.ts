@@ -1,6 +1,7 @@
 import type { Guide, Location } from "../guide";
 import type { Snapshot } from "../index-model";
 import { componentMap } from "./component-map";
+import { responsibilities } from "./discovery/roles";
 import { declared, sources } from "./discovery/roots";
 import { overviewText } from "./intelligence/architecture";
 import { filesFor } from "./intelligence/context";
@@ -31,6 +32,7 @@ export function orient(
 	repo: Snapshot,
 	g: SemanticGraph,
 	roots: Location[] = [],
+	roles: Record<string, string> = {},
 ): Guide {
 	const targets = new Map(
 		g.build.targets.flatMap((t) => (t.entry ? [[t.entry, t] as const] : [])),
@@ -107,13 +109,15 @@ export function orient(
 		);
 		if (d) add(p, d.line, `Explore ${d.name}`);
 	}
-	return { entries, reading, ...componentMap(repo, g) };
+	return { entries, reading, roles, ...componentMap(repo, g, roles) };
 }
 export async function buildGuide(root: string, repo: Snapshot) {
 	const graph = await forView(root, repo);
 	const path = repo.files.find((p) => p.toLowerCase() === "readme.md");
+	const texts = await sources(root, repo),
+		roots = declared(repo, texts);
 	return {
-		...orient(repo, graph, declared(repo, await sources(root, repo))),
+		...orient(repo, graph, roots, responsibilities(texts, roots)),
 		purpose: description(await overviewText(root, repo, ""), path),
 	};
 }

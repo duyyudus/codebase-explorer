@@ -500,3 +500,7 @@ With warm semantic cache on yllama.cpp 5a76ebf81, first Flow switch during Archi
 ### 12.5.1 Resolve Python CLI declarations and route entry points
 
 Prefer unambiguous project scripts and directly decorated Python functions. Leave methods named main out of CLI discovery.
+
+### 12.5.2 Group component relationships by inferred responsibility
+
+Use interface and implementation signals for role groups with directory fallback. Count imports and linked calls across the new boundaries.

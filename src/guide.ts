@@ -23,6 +23,7 @@ export type Component = {
 	example: Location;
 };
 export type Guide = {
+	roles?: Record<string, string>;
 	components: Component[];
 	links: Interaction[];
 	purpose?: { text: string; path: string; line: number };

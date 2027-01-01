@@ -3,12 +3,16 @@ import type { Snapshot } from "../index-model";
 import type { SemanticGraph } from "./semantics";
 
 type Example = Interaction["examples"][number];
-export function componentMap(repo: Snapshot, graph: SemanticGraph) {
+export function componentMap(
+	repo: Snapshot,
+	graph: SemanticGraph,
+	roles: Record<string, string> = {},
+) {
 	const groups = new Map<string, Component>();
 	const units = new Map(graph.units.map((u) => [u.path, u]));
 	const names = new Map<string, string>();
 	for (const unit of graph.units) {
-		const name = componentName(unit.path);
+		const name = roles[unit.path] ?? componentName(unit.path);
 		names.set(unit.path, name);
 		const group = groups.get(name) ?? {
 			name,
@@ -116,7 +120,7 @@ export function componentMap(repo: Snapshot, graph: SemanticGraph) {
 				(uses.get(`${b.path}:${b.index}`) ?? 0) -
 				(uses.get(`${a.path}:${a.index}`) ?? 0),
 		)) {
-		const group = groups.get(componentName(a.path)),
+		const group = groups.get(roles[a.path] ?? componentName(a.path)),
 			symbol = units.get(a.path)?.symbols[a.index];
 		if (!group || !symbol) continue;
 		group.interfaces++;
