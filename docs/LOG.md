@@ -472,3 +472,7 @@ Added a local Architecture view with README purpose, source-linked reading order
 ### 11.2 Component map
 
 Group semantic units using the first two directory levels. Distinguish resolved calls, probable calls, imports and inferred links. Present up to three examples per kind and twelve public interface candidates per group. Show package interpretations where available. The yllama.cpp guide returned 77 groups and 189 directed connections in 2.77 s with a warm semantic cache. Edge opened the guide in 2.98 s and reopened it in 75 ms. Verified the examples/simple → src link preserves probable status for llama_process and checked source navigation and narrow layout.
+
+### 11.2 Validation follow-up
+
+The first Qwen4-35B-A3B Standard run took 235,993 ms fresh and 2,948 ms cached on yllama.cpp. Its summary missed the failure return after the decode condition. Extended the loop evidence to keep guarded returns, including simple.cpp line 188, and moved inline ID references into structured citations. The updated pass reused 28 of 36 steps, took 92,584 ms and correctly identified failure, sampling, EOG and batch refill. No extra requests in the plan. Improved source navigation keys for symbols at identical locations.

@@ -73,7 +73,7 @@ export function AnalysisPanel({ path }: { path: string }) {
 								type="button"
 								className="jump"
 								onClick={() => openSource(path, d.line, d.column)}
-								key={`${d.line}-${d.column}`}
+								key={`${d.line}-${d.column}-${d.kind}-${d.name}-${d.endLine}`}
 							>
 								{d.kind} {d.name} · L{d.line}–{d.endLine}
 								{d.signature && <span> · Clang {d.signature}</span>}
@@ -92,7 +92,7 @@ export function AnalysisPanel({ path }: { path: string }) {
 								type="button"
 								className="jump"
 								onClick={() => openSource(path, d.line, d.column)}
-								key={`${d.line}-${d.column}`}
+								key={`${d.line}-${d.column}-${d.text}`}
 							>
 								L{d.line} {d.text}
 							</button>

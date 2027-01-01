@@ -13,7 +13,7 @@ type Site = {
 	caller: number | null;
 	resolved: boolean;
 };
-const maxLoopLines = 9;
+const maxLoopLines = 10;
 const loops =
 	/^(for_statement|for_in_statement|for_range_loop|while_statement|do_statement)$/;
 
@@ -67,7 +67,9 @@ export async function loopSample(path: string, source: string, sites: Site[]) {
 		.filter((c) => c.targets.size >= 2)
 		.sort((a, b) => b.targets.size - a.targets.size)[0];
 	if (!best) return;
-	for (const jump of best.node.findAll({ rule: { kind: "break_statement" } })) {
+	for (const jump of best.node.findAll({
+		rule: { any: [{ kind: "break_statement" }, { kind: "return_statement" }] },
+	})) {
 		const guard = jump
 			.ancestors()
 			.find(

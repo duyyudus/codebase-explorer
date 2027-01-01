@@ -66,6 +66,21 @@ test("ignore nested function bodies and single-target loops", async () => {
 	);
 	expect(nested).toBeUndefined();
 });
+test("keep early returns for calls guarded inside the loop", async () => {
+	const sample = await loopSample(
+		"main.cpp",
+		`int main(){
+    while(ok){
+        if (run()){
+            return 1;
+        }
+        feed();
+    }
+}`,
+		[site(3, 13, "run"), site(6, 9, "feed")],
+	);
+	expect(sample?.evidence.map((e) => e.line)).toEqual([2, 3, 4, 6]);
+});
 test("sample Python loop source in order", async () => {
 	const sample = await loopSample(
 		"main.py",

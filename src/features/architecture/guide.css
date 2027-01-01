@@ -20,6 +20,7 @@
 main.underGuide {
 	visibility: hidden;
 	position: absolute;
+	top: 106px;
 	width: 100%;
 	pointer-events: none;
 }
@@ -53,6 +54,12 @@ main.underGuide {
 	line-height: 1.6;
 	max-width: 95ch;
 	margin: 8px 0;
+}
+.guideIntro h3 {
+	margin: 20px 0 8px;
+}
+:where(.guideIntro) .guideRefs {
+	margin-top: 10px;
 }
 .guideIntro > span,
 .guide code {
