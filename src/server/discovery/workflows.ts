@@ -1,6 +1,8 @@
 import type { Guide, Location, Workflow } from "../../guide";
 import type { SemanticGraph } from "../semantics";
 
+import { capability, operations } from "./capabilities";
+
 const auxiliary = /(^|\/)(tests?|vendor|third.party|node_modules|scripts?)\//;
 export function workflows(g: SemanticGraph, guide: Guide) {
 	const units = new Map(g.units.map((u) => [u.path, u]));
@@ -56,17 +58,7 @@ export function workflows(g: SemanticGraph, guide: Guide) {
 		})
 		.sort((a, b) => b.score - a.score);
 	const result: Workflow[] = [];
-	for (const { entry, title, match } of candidates) {
-		const steps: Workflow["steps"] = [];
-		if (match)
-			steps.push({
-				...match.client,
-				label:
-					"Inferred HTTP client · " +
-					match.client.label +
-					(match.sse ? " · SSE client" : ""),
-			});
-		steps.push(entry);
+	const expand = (entry: Location, steps: Workflow["steps"]) => {
 		const seen = new Set<string>();
 		function visit(at: Location, depth: number) {
 			const u = units.get(at.path);
@@ -140,6 +132,19 @@ export function workflows(g: SemanticGraph, guide: Guide) {
 			}
 		}
 		visit(entry, 0);
+	};
+	for (const { entry, title, match } of candidates) {
+		const steps: Workflow["steps"] = [];
+		if (match)
+			steps.push({
+				...match.client,
+				label:
+					"Inferred HTTP client · " +
+					match.client.label +
+					(match.sse ? " · SSE client" : ""),
+			});
+		steps.push(entry);
+		expand(entry, steps);
 		result.push({
 			title,
 			entry,
@@ -147,5 +152,10 @@ export function workflows(g: SemanticGraph, guide: Guide) {
 			steps,
 		});
 	}
+	for (const op of operations(result)) {
+		expand(op.entry, op.steps);
+		result.push(op);
+	}
+	for (const w of result) w.capability = capability(w);
 	return result;
 }

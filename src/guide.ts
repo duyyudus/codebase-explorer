@@ -24,6 +24,8 @@ export type Component = {
 };
 export type Boundary = { client: Location; handlers: Location[]; sse: boolean };
 export type Workflow = {
+	capability?: string;
+	internal?: boolean;
 	title: string;
 	entry: Location;
 	reason: string;

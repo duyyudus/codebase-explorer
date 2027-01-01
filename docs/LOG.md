@@ -539,3 +539,7 @@ Warm cache comparison using separate Node processes and the previous guide imple
 | yllama.cpp 5a76ebf81 | 2979 → 3335 ms | 442 → 453 | 189 → 196 | 73 | 8/8 | 8940 / 10 ms |
 
 Reproduce with pnpm exec tsx scripts/discovery.ts ../yudus-chat --check=chat or ../yllama.cpp --check=native. Append --share to send one sampled workflow and verify cached replay. Qwen4-35B-A3B at http://127.0.0.1:8001/v1 identified the message handler and generation path, and differentiated encode, decode and sampling. It can overstate ordering and include inline IDs. The 42 inferred HTTP matches were only spot checked. These regression checks cover selected locations and exclusions, not repository-wide precision or usability. Native roles still rely mainly on directories. Both repositories remained clean.
+
+### 12.6.1 Identify capabilities and promote linked internal operations
+
+Freeze eight source anchors per repository for coverage and top-eight comparisons. Baselines are 8 found / 4 top for chat and 5 found / 2 top for native. Keep existing entry indices and attach call-site evidence to promoted functions.

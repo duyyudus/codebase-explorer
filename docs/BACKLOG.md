@@ -185,6 +185,13 @@ Both views were prototyped together on yudus-chat. Keep the discovery results us
 
 Measure source accuracy, missing or misleading links, navigation steps, latency and memory. On yudus-chat check whether users can explain purpose, startup, frontend/backend communication, sending a message, history storage and attachment processing. Use yllama.cpp to test scale and native entry points.
 
+### 12.6. Semantic workflow discovery and prioritization
+
+- [x] **12.6.1** Group candidates by capability and surface linked operations inside larger workflows.
+- [ ] **12.6.2** Score, diversify and explain recommendations while preserving all original entry points.
+- [ ] **12.6.3** Add opt-in, bounded repository-level AI curation with validated evidence references and caching.
+- [ ] **12.6.4** Connect the catalog and Architecture, verify navigation and compare discovery quality and performance.
+
 ### 13. Interactive Q&A
 
 Resume after validating shared discovery.
