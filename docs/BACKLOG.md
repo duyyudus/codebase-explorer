@@ -179,7 +179,7 @@ Prototype both views together on yudus-chat before implementation. Keep the disc
 - [x] **12.5.3** Match HTTP clients to routes across process boundaries, including prefixes, parameters and SSE responses. Surface ambiguous matches.
 - [x] **12.5.4** Discover and rank workflows by user action and entry evidence. Retain manual function search.
 - [x] **12.5.5** Offer optional AI grouping, naming, explanations and reading recommendations grounded in source citations.
-- [ ] **12.5.6** Redesign Architecture around purpose, component relationships and progressive drill-down.
+- [x] **12.5.6** Redesign Architecture around purpose, component relationships and progressive drill-down.
 - [ ] **12.5.7** Open Flow on a workflow catalog with cross-function overviews and detailed step navigation.
 - [ ] **12.5.8** Preserve context across Architecture, Flow and Code. Validate on yudus-chat and yllama.cpp with and without AI.
 

@@ -516,3 +516,7 @@ Prefer declared scripts, matched streaming routes and small native executable ex
 ### 12.5.5 Offer cited workflow interpretation through the configured endpoint
 
 Rebuild bounded evidence server-side, reuse consent and caching, and keep suggested names, groups and reading guidance in prose. Initial Qwen runs took 5.1 and 5.9 seconds. Model grouping can be misleading and the native sample missed a repeated call site.
+
+### 12.5.6 Lead Architecture with component relationships and inspectable HTTP evidence
+
+Surface inferred roles, member files, client sites and competing route handlers before the reading list. Extract reusable guide loading.

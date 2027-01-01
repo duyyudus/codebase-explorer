@@ -1,41 +1,18 @@
 import { ArrowUpRight, BookOpen } from "lucide-react";
-import { useEffect, useState } from "react";
-import { workspaceHeaders } from "../../api/repository";
-import type { Guide, Location } from "../../guide";
+import { useState } from "react";
+import type { Location } from "../../guide";
 import { reveal } from "../../state/actions";
 import { set } from "../../state/history";
 import { useRepository } from "../../state/repository";
 import { useJob } from "../inspector/analysisJob";
 import { ComponentMap } from "./ComponentMap";
+import { useGuide } from "./useGuide";
 import "./guide.css";
 export function GuideView({ code }: { code: () => void }) {
 	const { repo } = useRepository();
 	const { summary, running } = useJob();
-	const [guide, show] = useState<Guide>();
-	const [error, fail] = useState(false);
-	const [retry, attempt] = useState(0);
+	const { guide, error, reload } = useGuide();
 	const [filter, search] = useState("");
-	// biome-ignore lint/correctness/useExhaustiveDependencies: retry and snapshot changes invalidate this local request.
-	useEffect(() => {
-		const controller = new AbortController();
-		show(undefined);
-		fail(false);
-		fetch("/api/guide", {
-			headers: { ...workspaceHeaders(), "x-explorer": "guide" },
-			signal: controller.signal,
-		})
-			.then((r) => {
-				if (!r.ok) throw Error();
-				return r.json();
-			})
-			.then((data) => {
-				if (!controller.signal.aborted) show(data);
-			})
-			.catch(() => {
-				if (!controller.signal.aborted) fail(true);
-			});
-		return () => controller.abort();
-	}, [repo, retry]);
 	const jump = (s: Location) => {
 		code();
 		reveal(s.path, s.line);
@@ -100,19 +77,20 @@ export function GuideView({ code }: { code: () => void }) {
 					)}
 				</div>
 				{error ? (
-					<button type="button" onClick={() => attempt(retry + 1)}>
+					<button type="button" onClick={reload}>
 						Could not load architecture. Retry
 					</button>
 				) : !guide ? (
 					<p role="status">Finding entry points and interfaces…</p>
 				) : (
 					<>
+						<ComponentMap guide={guide} jump={jump} />
 						<div className="guidePair">
 							<section>
 								<h2>Suggested reading order</h2>
 								{guide.reading.map((s, i) => (
 									<button
-										key={s.path}
+										key={`${s.path}:${s.line}:${s.label}`}
 										type="button"
 										className="guideLink"
 										onClick={() => jump(s)}
@@ -147,7 +125,7 @@ export function GuideView({ code }: { code: () => void }) {
 										<button
 											className="guideLink"
 											type="button"
-											key={s.path}
+											key={`${s.path}:${s.line}:${s.label}`}
 											onClick={() => jump(s)}
 										>
 											<span>
@@ -169,7 +147,6 @@ export function GuideView({ code }: { code: () => void }) {
 								</div>
 							</section>
 						</div>
-						<ComponentMap guide={guide} jump={jump} />
 					</>
 				)}
 			</div>

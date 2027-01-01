@@ -25,19 +25,30 @@ export function ComponentMap({
 	const [selected, choose] = useState(
 		sel
 			? (guide.components.find((c) => c.name === sel)?.name ??
+					guide.roles?.[sel] ??
 					componentName(sel))
 			: "",
 	);
 	const [query, search] = useState("");
 	const [connection, inspect] = useState<Interaction>();
+	const group = (path: string) => guide.roles?.[path] ?? componentName(path);
 	const current =
 		guide.components.find((c) => c.name === selected) ??
 		guide.components.find(
-			(c) => c.name === componentName(guide.reading[0]?.path ?? ""),
+			(c) => c.name === group(guide.reading[0]?.path ?? ""),
 		) ??
 		guide.components[0];
 	if (!current) return null;
 	const name = current.name;
+	const crossings =
+		guide.boundaries?.filter(
+			(b) =>
+				group(b.client.path) === name ||
+				b.handlers.some((h) => group(h.path) === name),
+		) ?? [];
+	const members = Object.keys(guide.roles ?? {}).filter(
+		(p) => group(p) === name,
+	);
 	const inferred = summary?.packages.find((p) => p.name === name);
 	const related = guide.links
 		.filter((e) => e.from === name || e.to === name)
@@ -86,8 +97,8 @@ export function ComponentMap({
 				Component map <small>{guide.components.length} groups</small>
 			</h2>
 			<p>
-				Grouped by the first two folder levels. Select a connection to inspect
-				its evidence.
+				Roles are inferred from interfaces and source patterns. Other groups use
+				folders. Select a connection to inspect its evidence.
 			</p>
 			<div className="mapGrid">
 				<div className="groupList">
@@ -132,6 +143,45 @@ export function ComponentMap({
 						</div>
 						{lane("Depends on", outgoing)}
 					</div>
+					{members.length > 0 && (
+						<details className="apiList">
+							<summary>Inferred role · {members.length} source files</summary>
+							{members.map((path) => (
+								<button
+									key={path}
+									type="button"
+									className="guideLink"
+									onClick={() => jump({ path, line: 1, label: name })}
+								>
+									{path}
+								</button>
+							))}
+						</details>
+					)}
+					{crossings.length > 0 && (
+						<details className="apiList">
+							<summary>Inferred HTTP connections · {crossings.length}</summary>
+							{crossings.map(({ client, handlers, sse }) => (
+								<div className="connection" key={client.path + client.line}>
+									<p>
+										{client.label} {sse ? " · SSE client" : ""}{" "}
+										{handlers.length > 1 ? " · Ambiguous handlers" : ""}
+									</p>
+									{[client, ...handlers].map((s) => (
+										<button
+											type="button"
+											key={s.path + s.line}
+											className="guideLink"
+											onClick={() => jump(s)}
+										>
+											{s === client ? "Client" : "Handler"} · {s.path} · L
+											{s.line}
+										</button>
+									))}
+								</div>
+							))}
+						</details>
+					)}
 					{inferred ? (
 						<>
 							<h3>
