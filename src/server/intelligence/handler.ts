@@ -1,7 +1,9 @@
 import { PassThrough } from "node:stream";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import type { Guide } from "../../guide";
 import type { Snapshot } from "../../index-model";
 import type { Selection } from "../../intelligence";
+import { workflowContext } from "../discovery/context";
 import { stepContext } from "../flow/context";
 import type { flows } from "../flow/service";
 import { authorize, client, endpoint, ModelError } from "./client";
@@ -17,6 +19,7 @@ export function intelligence(
 	root: string,
 	current: () => Snapshot | undefined,
 	loadFlow: ReturnType<typeof flows>,
+	loadGuide?: () => Promise<Guide>,
 ) {
 	let active: AbortController | undefined;
 	let job: { id: string; queue: Schedule } | undefined;
@@ -31,6 +34,7 @@ export function intelligence(
 				path?: string;
 				selection?: Selection;
 				step?: number;
+				workflow?: number;
 				hash?: string;
 				refresh?: boolean;
 			};
@@ -81,21 +85,33 @@ export function intelligence(
 					url: config.url,
 					queue: job?.queue,
 					step:
-						body.step === undefined
-							? undefined
-							: async () => {
-									if (
-										selection.symbol === undefined ||
-										!body.hash ||
-										body.step === undefined
-									)
-										throw new ModelError("Invalid flow selection.");
-									const data = await loadFlow(
-										{ path: selection.path, symbol: selection.symbol },
-										body.hash,
+						body.workflow !== undefined
+							? async () => {
+									if (!loadGuide || body.workflow === undefined)
+										throw new ModelError("No current workflow.");
+									return workflowContext(
+										root,
+										repo,
+										await loadGuide(),
+										selection,
+										body.workflow,
 									);
-									return stepContext(root, repo, data, body.step);
-								},
+								}
+							: body.step === undefined
+								? undefined
+								: async () => {
+										if (
+											selection.symbol === undefined ||
+											!body.hash ||
+											body.step === undefined
+										)
+											throw new ModelError("Invalid flow selection.");
+										const data = await loadFlow(
+											{ path: selection.path, symbol: selection.symbol },
+											body.hash,
+										);
+										return stepContext(root, repo, data, body.step);
+									},
 					fresh: () => repo === current(),
 					progress: (progress) => emit({ progress }),
 					refresh: body.refresh === true,

@@ -512,3 +512,7 @@ Group candidate handlers by method and normalized path. Keep ambiguity visible. 
 ### 12.5.4 Rank workflows and sample cross-function call evidence
 
 Prefer declared scripts, matched streaming routes and small native executable examples. Sample direct calls and a bounded branch using action verbs, scope and target size. Public interfaces replace arbitrary function fallback.
+
+### 12.5.5 Offer cited workflow interpretation through the configured endpoint
+
+Rebuild bounded evidence server-side, reuse consent and caching, and keep suggested names, groups and reading guidance in prose. Initial Qwen runs took 5.1 and 5.9 seconds. Model grouping can be misleading and the native sample missed a repeated call site.

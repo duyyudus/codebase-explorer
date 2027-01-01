@@ -318,8 +318,8 @@ function workspace(
 			? undefined
 			: cached;
 	const loadFlow = flows(root, currentSnapshot);
-	const ai = intelligence(root, currentSnapshot, loadFlow);
 	const loadGuide = guideLoader(root, currentSnapshot);
+	const ai = intelligence(root, currentSnapshot, loadFlow, loadGuide);
 	return {
 		flow: async (req: FastifyRequest, res: FastifyReply) => {
 			const { path, symbol, hash } = req.query as Record<string, string>;

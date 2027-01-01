@@ -28,6 +28,7 @@ export type Evidence = {
 		| "loop source";
 };
 export type Context = {
+	discovery?: boolean;
 	flow?: {
 		input: string;
 		output: string;

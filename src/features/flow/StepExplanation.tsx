@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
-import type { Flow } from "../../flow";
+import type { Origin } from "../../flow";
 import type { Explanation } from "../../intelligence";
 import { useRepository } from "../../state/repository";
 import { useJob } from "../inspector/analysisJob";
 
 export function StepExplanation({
 	flow,
+	workflow,
 	index,
 	active,
 	jump,
 }: {
-	flow: Flow;
-	index: number;
+	flow: { origin: Origin };
+	workflow?: number;
+	index?: number;
 	active: boolean;
 	jump: (path: string, line: number) => void;
 }) {
@@ -66,6 +68,7 @@ export function StepExplanation({
 							mode: "direct",
 						},
 						step: index,
+						workflow,
 						hash: repo.analysis[flow.origin.path].sourceHash,
 					},
 					signal,
@@ -87,7 +90,11 @@ export function StepExplanation({
 				if (e.currentTarget.open && !endpoint && !busy) void run("settings");
 			}}
 		>
-			<summary>Explain step with AI</summary>
+			<summary>
+				{workflow === undefined
+					? "Explain step with AI"
+					: "Interpret workflow with AI"}
+			</summary>
 			{endpoint && (
 				<>
 					<code>{endpoint}</code>
@@ -109,8 +116,10 @@ export function StepExplanation({
 								</select>
 							</label>
 							<p>
-								Shares nearby source, enclosing conditions, paths and a target
-								excerpt when available. Check for secrets first.
+								{workflow === undefined
+									? "Shares nearby source, enclosing conditions, paths and a target excerpt when available."
+									: "Shares sampled source lines, paths, inferred roles and workflow labels."}{" "}
+								Check for secrets first.
 							</p>
 							{!busy && !result && (
 								<button
@@ -121,7 +130,9 @@ export function StepExplanation({
 								>
 									{running
 										? "Repository analysis running"
-										: "Share and explain step"}
+										: workflow === undefined
+											? "Share and explain step"
+											: "Share and interpret workflow"}
 								</button>
 							)}
 						</>
