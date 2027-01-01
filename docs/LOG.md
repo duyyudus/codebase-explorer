@@ -496,3 +496,7 @@ The simple example and server both reach a probable llama_process destination. T
 Qwen4-35B-A3B initially generalized the unmatched switch fallback to all non-DECODE inputs. Revised instructions distinguish ENCODE from unmatched values. Fresh step generation for simple.cpp:186, llama-context.cpp:5304 and server-context.cpp:4669 took 12,795, 6,986 and 12,016 ms. Cached repeats took 5, 4 and 5 ms after preparing the flow. Each result cited the selected line. One still used numeric references in prose. Probable targets remain static inferences regardless of model wording.
 
 With warm semantic cache on yllama.cpp 5a76ebf81, first Flow switch during Architecture load improved from 5.66 s to 2.95 s after sharing work. Following the call took 155 ms in Edge. Direct service measured 3.03 s on first use, 11–58 ms for subsequent functions and 493 MiB parent peak before model requests. Measurements are individual runs. Edge verified filters, caller history, cached interpretation, source navigation and 390px width. The Phase 9 graph digest and 67 semantic checks matched. Lint, build, 129 unit tests and 34 browser tests passed.
+
+### 12.5.1 Resolve Python CLI declarations and route entry points
+
+Prefer unambiguous project scripts and directly decorated Python functions. Leave methods named main out of CLI discovery.

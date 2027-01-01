@@ -170,7 +170,24 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 - [x] 12.1 Follow a feature across components with inputs, outputs, branches and loops.
 - [x] 12.2 Link each step to its owner, calls and source. Distinguish inferred paths from runtime observations.
 
+### 12.5. Shared discovery for Architecture and Flow
+
+Prototype both views together on yudus-chat before implementation. Keep the discovery results usable without a model and distinguish observed declarations, inferred connections and AI interpretations.
+
+- [x] **12.5.1** Share a discovery model with source evidence and ranking reasons. Recognize manifest targets, framework registrations and executable roots. Avoid selecting helpers by name alone.
+- [ ] **12.5.2** Identify logical components from interfaces, dependencies and responsibilities beyond directory boundaries.
+- [ ] **12.5.3** Match HTTP clients to routes across process boundaries, including prefixes, parameters and SSE responses. Surface ambiguous matches.
+- [ ] **12.5.4** Discover and rank workflows by user action and entry evidence. Retain manual function search.
+- [ ] **12.5.5** Offer optional AI grouping, naming, explanations and reading recommendations grounded in source citations.
+- [ ] **12.5.6** Redesign Architecture around purpose, component relationships and progressive drill-down.
+- [ ] **12.5.7** Open Flow on a workflow catalog with cross-function overviews and detailed step navigation.
+- [ ] **12.5.8** Preserve context across Architecture, Flow and Code. Validate on yudus-chat and yllama.cpp with and without AI.
+
+Measure source accuracy, missing or misleading links, navigation steps, latency and memory. On yudus-chat check whether users can explain purpose, startup, frontend/backend communication, sending a message, history storage and attachment processing. Use yllama.cpp to test scale and native entry points.
+
 ### 13. Interactive Q&A
+
+Resume after validating shared discovery.
 
 - [ ] Answer questions in the current view's context with navigable evidence and explicit uncertainty.
 

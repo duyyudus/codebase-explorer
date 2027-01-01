@@ -1,6 +1,7 @@
 import type { Guide, Location } from "../guide";
 import type { Snapshot } from "../index-model";
 import { componentMap } from "./component-map";
+import { declared, sources } from "./discovery/roots";
 import { overviewText } from "./intelligence/architecture";
 import { filesFor } from "./intelligence/context";
 import type { SemanticGraph } from "./semantics";
@@ -26,7 +27,11 @@ export function description(text: string, path = "README.md") {
 		};
 	}
 }
-export function orient(repo: Snapshot, g: SemanticGraph): Guide {
+export function orient(
+	repo: Snapshot,
+	g: SemanticGraph,
+	roots: Location[] = [],
+): Guide {
 	const targets = new Map(
 		g.build.targets.flatMap((t) => (t.entry ? [[t.entry, t] as const] : [])),
 	);
@@ -34,7 +39,7 @@ export function orient(repo: Snapshot, g: SemanticGraph): Guide {
 		? filesFor(repo, { path: "" })
 		: [];
 	const units = new Map(g.units.map((u) => [u.path, u]));
-	const entries: Location[] = [];
+	const entries: Location[] = [...roots];
 	for (const path of files) {
 		const u = units.get(path),
 			target = targets.get(path);
@@ -108,7 +113,7 @@ export async function buildGuide(root: string, repo: Snapshot) {
 	const graph = await forView(root, repo);
 	const path = repo.files.find((p) => p.toLowerCase() === "readme.md");
 	return {
-		...orient(repo, graph),
+		...orient(repo, graph, declared(repo, await sources(root, repo))),
 		purpose: description(await overviewText(root, repo, ""), path),
 	};
 }
