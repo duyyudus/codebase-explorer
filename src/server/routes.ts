@@ -11,6 +11,7 @@ import { guideLoader } from "./guide";
 import { indexRepository, sourceAt } from "./indexer";
 import type { IndexOptions } from "./indexing/context";
 import { intelligence } from "./intelligence/handler";
+import { savedOverview } from "./intelligence/saved";
 import { navigationCache } from "./navigation/cache";
 import { query, reader } from "./navigation/query";
 import { references as findReferences } from "./references";
@@ -116,6 +117,7 @@ export function registerRoutes(
 	for (const method of [
 		"index",
 		"guide",
+		"overview",
 		"source",
 		"syntax",
 		"definition",
@@ -316,6 +318,11 @@ function workspace(
 	const ai = intelligence(root, currentSnapshot);
 	const loadGuide = guideLoader(root, currentSnapshot);
 	return {
+		overview: async () => {
+			const snapshot = currentSnapshot();
+			const saved = snapshot ? await savedOverview(root, snapshot) : null;
+			return { saved: currentSnapshot() === snapshot ? saved : null };
+		},
 		guide: async (_req: FastifyRequest, res: FastifyReply) => {
 			try {
 				return await loadGuide();

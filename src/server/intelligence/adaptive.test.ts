@@ -1,5 +1,7 @@
-import { resolve } from "node:path";
-import { expect, test } from "vitest";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { expect, onTestFinished, test } from "vitest";
 import { budgets, type Depth } from "../../intelligence";
 import { indexRepository } from "../indexer";
 import { semantics } from "../semantics";
@@ -31,6 +33,8 @@ test("rank only scoped files and order package priorities deterministically", as
 });
 test("all depth presets bound requests, count evidence and stay inside the selection", async () => {
 	const repo = await indexRepository(root, [], { workers: 1 });
+	const directory = await mkdtemp(join(tmpdir(), "adaptive-summary-"));
+	onTestFinished(() => rm(directory, { recursive: true, force: true }));
 	for (const mode of Object.keys(budgets) as Depth[]) {
 		const path = mode === "deep" ? "checkout" : "";
 		const sampled = new Set<string>();
@@ -39,6 +43,7 @@ test("all depth presets bound requests, count evidence and stay inside the selec
 			repo,
 			{ path, mode },
 			{
+				directory,
 				refresh: true,
 				url: "fixture",
 				model: "test",

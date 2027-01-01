@@ -1,5 +1,6 @@
 import { useReactFlow } from "@xyflow/react";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { workspaceHeaders } from "./api/repository";
 import { Toolbar } from "./components/Toolbar";
 import { GuideView } from "./features/architecture/GuideView";
 import {
@@ -17,7 +18,52 @@ import { useView } from "./state/view";
 export function App() {
 	const job = useAnalysisJob();
 	const [architecture, switchView] = useState(false);
-	const { find, sites } = useRepository();
+	const [visited, visit] = useState(false);
+	const { find, sites, repo } = useRepository();
+	const { remember } = job;
+	const initial = useRef(repo);
+	useEffect(() => {
+		if (architecture) visit(true);
+	}, [architecture]);
+
+	useEffect(() => {
+		const controller = new AbortController();
+		let interacted = false;
+		const touched = () => {
+			interacted = true;
+		};
+		window.addEventListener("pointerdown", touched);
+		window.addEventListener("keydown", touched);
+		window.addEventListener("wheel", touched);
+		fetch("/api/overview", {
+			headers: { ...workspaceHeaders(), "x-explorer": "overview" },
+			signal: controller.signal,
+		})
+			.then((r) => (r.ok ? r.json() : null))
+			.then((data) => {
+				if (!controller.signal.aborted && data?.saved) {
+					remember((current) => current ?? data.saved);
+					if (
+						initial.current === repo &&
+						!interacted &&
+						!useView.getState().sel &&
+						!useView.getState().source
+					)
+						switchView(true);
+				}
+			})
+			.catch(() => {})
+			.finally(cleanup);
+		function cleanup() {
+			window.removeEventListener("pointerdown", touched);
+			window.removeEventListener("keydown", touched);
+			window.removeEventListener("wheel", touched);
+		}
+		return () => {
+			controller.abort();
+			cleanup();
+		};
+	}, [repo, remember]);
 	const [dark, setDark] = useState(
 		() => localStorage.getItem("theme") !== "light",
 	);
@@ -79,7 +125,11 @@ export function App() {
 				/>
 			)}
 			<AnalysisContext.Provider value={job}>
-				{architecture && <GuideView code={() => switchView(false)} />}
+				{(visited || architecture) && (
+					<div hidden={!architecture}>
+						<GuideView code={() => switchView(false)} />
+					</div>
+				)}
 				<main className={architecture ? "underGuide" : ""}>
 					<RepositoryMap allLinks={allLinks} mode={mode} />{" "}
 					{panel && <Inspector key={sel} links={allLinks} />}

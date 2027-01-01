@@ -121,3 +121,9 @@ The React workspace owns the active adaptive request. The inspector can remount 
 ### Entry loop selection
 
 After adaptive planning, loops.ts checks indexed entry files in the selected anchors. It aligns semantic call locations with Tree-sitter nodes and ranks loops by distinct resolved or probable targets, requiring at least two. At most ten source lines from one candidate are passed up each branch, preferring the first eligible child in canonical plan order. This is a bounded sample, not a control-flow graph. Additional evidence is folded into the existing prompts and participates in their cache keys. When the same resolved caller and destination occur both before and inside a loop, prefer the in-loop call site. The semantic graph and number of generation steps remain unchanged. Unsupported parses fall back to the original plan.
+
+## Architecture view
+
+The workspace exposes a read-only overview lookup and a lazy guide endpoint. The guide derives a compact response from Phase 9 semantics and README text, memoized for the indexed snapshot. Components group semantic units by up to two directory levels. Interactions preserve direction and separate resolved calls, probable calls, imports and inferred dependencies. Representative examples link to source and destination. Structural observations remain separate from sampled model interpretations.
+
+Completed repository explanations persist a compact overview in the summary cache, including model name, text and citation locations. Its key separates demo and project scopes and fingerprints file paths, indexed source hashes and dependency sites. Changing indexed code invalidates the overview. Tree-only text edits with unchanged paths do not change this key. EXPLORER_CACHE=off disables persistence. The startup lookup is read-only and never discovers or calls a model. An explicit view choice takes precedence over a late lookup.

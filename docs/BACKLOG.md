@@ -163,7 +163,7 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 
 - [x] 11.1 Explain repository purpose, entry points and a suggested reading order.
 - [x] 11.2 Map logical responsibilities, public interfaces and why components interact. Link evidence to Code.
-- [ ] 11.3 Open Architecture by default when a summary is available.
+- [x] 11.3 Open Architecture by default when a summary is available.
 
 ### 12. Flow view
 

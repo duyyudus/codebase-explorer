@@ -1,5 +1,5 @@
-import type { Overview } from "../../guide";
-import type { Explanation } from "../../intelligence";
+import type { Overview } from "./guide";
+import type { Explanation } from "./intelligence";
 export function overview(result: Explanation, model: string): Overview {
 	const compact = (e: Explanation) => ({
 		summary: e.summary,

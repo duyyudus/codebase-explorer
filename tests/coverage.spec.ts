@@ -517,3 +517,54 @@ test("AI explanations require explicit sharing and open source citations", async
 	await page.locator(".explain button").filter({ hasText: "L1" }).click();
 	await expect(page.locator(".drawer")).toBeVisible();
 });
+
+test("Architecture opens for an available summary, follows source and preserves component context", async ({
+	page,
+}) => {
+	let outbound = 0;
+	await page.route("**/api/explain", (route) => {
+		outbound++;
+		return route.abort();
+	});
+	await page.route("**/api/overview", (route) =>
+		route.fulfill({
+			json: {
+				saved: {
+					model: "local",
+					summary: "A miniature checkout.",
+					packages: [],
+					citations: [
+						{ path: "api/routes/orders.py", line: 8, label: "source" },
+					],
+				},
+			},
+		}),
+	);
+	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	await expect(
+		page.getByRole("button", { name: "Architecture", exact: true }),
+	).toHaveAttribute("aria-pressed", "true");
+	await expect(page.locator(".guideIntro")).toContainText(
+		"A miniature checkout.",
+	);
+	await page.getByLabel("Filter components").fill("api/routes");
+	await page.locator(".groupList button").first().click();
+	await page
+		.locator(".lane button")
+		.filter({ hasText: "checkout/services" })
+		.first()
+		.click();
+	await page
+		.locator(".connectionRow button")
+		.filter({ hasText: "submit" })
+		.first()
+		.click();
+	await expect(page.locator(".drawer")).toBeVisible();
+	await page.keyboard.press("Escape");
+	await page.getByRole("button", { name: "Architecture", exact: true }).click();
+	await expect(page.getByLabel("Filter components")).toHaveValue("api/routes");
+	await page.locator(".guideRefs button").first().click();
+	await expect(page.locator(".drawer")).toContainText("orders.py");
+	expect(outbound).toBe(0);
+});

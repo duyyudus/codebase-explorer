@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import { indexRepository } from "../indexer";
 import { generate } from "./generate";
+import { savedOverview } from "./saved";
 
 test("persistent reuse invalidates edited branches, model changes and ancestors", async () => {
 	const root = await mkdtemp(join(tmpdir(), "explain-test-"));
@@ -32,7 +33,18 @@ test("persistent reuse invalidates edited branches, model changes and ancestors"
 			);
 		expect(await run()).toMatchObject({ hits: 0, total: 5 });
 		expect(await run()).toMatchObject({ hits: 5, total: 5 });
+		const read = async () =>
+			savedOverview(
+				root,
+				await indexRepository(root, [], { workers: 1 }),
+				directory,
+			);
+		expect(await read()).toMatchObject({
+			model: "local",
+			summary: "Returns a number.",
+		});
 		await write("b.py", 3);
+		expect(await read()).toBeNull();
 		expect(await run()).toMatchObject({ hits: 2, total: 5 });
 		options.model = "other";
 		expect((await run()).hits).toBe(0);

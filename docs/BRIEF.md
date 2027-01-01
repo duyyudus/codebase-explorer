@@ -213,3 +213,9 @@ The inspector reports sampled groups, unique files supplying evidence, direct fi
 ### 10.6f — Sampling entry-point loops
 
 Adaptive analysis can include an entry loop's header, linked calls, exit checks and input updates in existing summaries. The inspector labels the additional excerpts **loop source**. An inferred target may help locate code to read. Only resolved links count toward the static call path. Standard keeps the same request cap.
+
+## Phase 11 — Architecture view
+
+Use Architecture beside Code for a local README excerpt, suggested reading order, entry points and a directional component map. Inspect public interface candidates, call confidence and source links. Code retains its viewport and the guide retains its filters when switching views. Repository explanations add model interpretations and sampled package responsibilities.
+
+A matching saved repository overview opens Architecture by default. Without one, Code opens first. Older per-step cache entries can be reused by running Explain with AI at repository scope to create an overview. Opening a saved guide sends no requests to the model.

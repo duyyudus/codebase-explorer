@@ -67,6 +67,9 @@ export function GuideView({ code }: { code: () => void }) {
 								Model interpretation <small>{summary.model}</small>
 							</h3>
 							<p>{summary.summary}</p>
+							<span>
+								Based on sampled code. Verify details against the linked lines.
+							</span>
 							<div className="guideRefs">
 								{summary.citations.map((s) => (
 									<button

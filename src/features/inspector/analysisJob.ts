@@ -2,9 +2,9 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
 import type { Overview } from "../../guide";
 import type { Depth, Explanation } from "../../intelligence";
+import { overview } from "../../overview";
 import { useRepository } from "../../state/repository";
 import { useView } from "../../state/view";
-import { overview } from "../architecture/overview";
 
 type Request = { path: string; mode: Depth; model: string; endpoint: string };
 type Job = Request & {

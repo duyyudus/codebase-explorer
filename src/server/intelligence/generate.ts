@@ -1,11 +1,13 @@
 import type { Snapshot } from "../../index-model";
 import type { Selection } from "../../intelligence";
+import { overview } from "../../overview";
 import { digest } from "../indexing/source";
 import { adaptive, adaptiveMode } from "./adaptive";
 import { summaryCache } from "./cache";
 import { type Client, ModelError } from "./client";
 import { explain, format, prompt, system, validate } from "./explain";
 import { type Plan, plan, summarize } from "./hierarchy";
+import { overviewKey } from "./saved";
 import type { Schedule } from "./schedule";
 
 function size(n: Plan): number {
@@ -96,6 +98,8 @@ export async function generate(
 			options.queue,
 		);
 		check();
+		if (!selection.path && selection.symbol === undefined)
+			cache?.put(overviewKey(repo), JSON.stringify(overview(result, model)));
 		return {
 			...result,
 			hits,

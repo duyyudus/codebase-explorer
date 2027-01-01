@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
 import { budgets, type Depth, type Explanation } from "../../intelligence";
+import { overview } from "../../overview";
 import { useRepository } from "../../state/repository";
-import { overview } from "../architecture/overview";
 import { Answer } from "./AnalysisStatus";
 import { useJob } from "./analysisJob";
 
