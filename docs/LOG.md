@@ -520,3 +520,7 @@ Rebuild bounded evidence server-side, reuse consent and caching, and keep sugges
 ### 12.5.6 Lead Architecture with component relationships and inspectable HTTP evidence
 
 Surface inferred roles, member files, client sites and competing route handlers before the reading list. Extract reusable guide loading.
+
+### 12.5.7 Open Flow on a searchable workflow catalog and support step drill-down
+
+Remove the automatic main-name fallback. Show source and call sites separately, retain distinct calls to the same destination and prioritize processing and streaming paths.

@@ -225,3 +225,7 @@ A matching saved repository overview opens Architecture by default. Without one,
 Open Flow alongside Code and Architecture. Choose a function by name or path, or start from the current source selection. Filter by step kind, including linked calls, branches and loops. Inspect argument expressions, assignments, guards, callbacks, exits and call confidence. Follow a target to another function and use Caller to return to your selection and filters. Owner, step, guard, destination and citation links open Code.
 
 Flow shows static source order. It cannot establish runtime order, concrete values, callback timing or which branches ran. Steps are limited to 1,500 per function. Explain step with AI is optional and sends bounded source context to the confirmed endpoint. Model interpretations can be wrong. Use the linked evidence to verify them.
+
+### Phase 12.5 – Shared discovery
+
+Architecture shows inferred responsibilities and HTTP evidence. Flow starts with searchable workflows, sampled calls and source links. Function search and detailed static steps remain available. Optional AI interpretations use the configured compatible endpoint and require sharing consent.

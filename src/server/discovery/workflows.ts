@@ -70,7 +70,7 @@ export function workflows(g: SemanticGraph, guide: Guide) {
 		const seen = new Set<string>();
 		function visit(at: Location, depth: number) {
 			const u = units.get(at.path);
-			if (!u || depth > 5 || steps.length >= 12) return;
+			if (!u || depth > 5 || steps.length >= 16) return;
 			const index = u.symbols.findIndex((s) => s.line === at.line);
 			if (index < 0) return;
 			const owner = u.symbols[index];
@@ -92,6 +92,9 @@ export function workflows(g: SemanticGraph, guide: Guide) {
 						call.name,
 					);
 				return (
+					(/(^|_)(process|decode|stream|run|start)(_|$)/i.test(call.name)
+						? 50
+						: 0) +
 					(action ? 100 : 0) +
 					(call.caller !== index ? 30 : 0) +
 					(e.target?.path !== at.path ? 10 : 0) +
@@ -99,15 +102,22 @@ export function workflows(g: SemanticGraph, guide: Guide) {
 				);
 			};
 			const ranked = edges.sort((a, b) => relevance(b) - relevance(a));
-			const shortlist = ranked.slice(0, depth === 0 ? 7 : 2);
+			const shortlist = ranked.slice(0, depth === 0 ? 8 : 2);
 			const follow = ranked[0];
 			for (const e of shortlist.sort(
 				(a, b) => u.calls[a.call].line - u.calls[b.call].line,
 			)) {
-				if (!e.target || steps.length >= 12) continue;
+				if (!e.target || steps.length >= 16) continue;
 				const symbol = units.get(e.target.path)?.symbols[e.target.index];
 				if (!symbol) continue;
-				const id = e.target.path + ":" + symbol.line;
+				const id =
+					at.path +
+					":" +
+					u.calls[e.call].line +
+					":" +
+					e.target.path +
+					":" +
+					symbol.line;
 				if (seen.has(id)) continue;
 				seen.add(id);
 				const call = u.calls[e.call];

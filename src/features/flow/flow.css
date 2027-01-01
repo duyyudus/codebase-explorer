@@ -212,3 +212,32 @@
 	margin-top: 6px;
 	overflow-wrap: anywhere;
 }
+.workflowList {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+	gap: 10px;
+	margin-top: 16px;
+}
+.workflowList button {
+	display: block;
+	border: 1px solid var(--line);
+	background: var(--paper);
+	padding: 16px;
+}
+.workflowList button:hover,
+.flowView .guideLink[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--out) 10%, var(--paper));
+	color: var(--out);
+}
+.flowView.guide {
+	padding: 0;
+}
+.flowView .guidePair {
+	align-items: start;
+}
+.flowView .guideLink span {
+	min-width: 0;
+}
+.flowView .guidePair section {
+	overflow-wrap: anywhere;
+}

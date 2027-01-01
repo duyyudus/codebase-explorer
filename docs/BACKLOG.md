@@ -180,7 +180,7 @@ Prototype both views together on yudus-chat before implementation. Keep the disc
 - [x] **12.5.4** Discover and rank workflows by user action and entry evidence. Retain manual function search.
 - [x] **12.5.5** Offer optional AI grouping, naming, explanations and reading recommendations grounded in source citations.
 - [x] **12.5.6** Redesign Architecture around purpose, component relationships and progressive drill-down.
-- [ ] **12.5.7** Open Flow on a workflow catalog with cross-function overviews and detailed step navigation.
+- [x] **12.5.7** Open Flow on a workflow catalog with cross-function overviews and detailed step navigation.
 - [ ] **12.5.8** Preserve context across Architecture, Flow and Code. Validate on yudus-chat and yllama.cpp with and without AI.
 
 Measure source accuracy, missing or misleading links, navigation steps, latency and memory. On yudus-chat check whether users can explain purpose, startup, frontend/backend communication, sending a message, history storage and attachment processing. Use yllama.cpp to test scale and native entry points.

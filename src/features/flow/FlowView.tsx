@@ -4,6 +4,7 @@ import { workspaceHeaders } from "../../api/repository";
 import type { Flow, Origin } from "../../flow";
 import { useRepository } from "../../state/repository";
 import { useView } from "../../state/view";
+import { Catalog } from "./Catalog";
 import { StepDetails } from "./StepDetails";
 import "./flow.css";
 
@@ -38,11 +39,7 @@ export function FlowView({
 					)
 				: [],
 		);
-		const rank = (f: (typeof list)[number]) =>
-			Number(f.name === "main") * 4 +
-			Number(/\/(simple|minimal|basic)\./.test(f.path)) * 3 -
-			Number(/(^|\/)(vendor|tests?)\//.test(f.path)) * 6;
-		return list.sort((a, b) => rank(b) - rank(a));
+		return list;
 	}, [repo]);
 	const start =
 		options.find(
@@ -50,10 +47,12 @@ export function FlowView({
 				f.path === source?.path &&
 				f.line <= source.line &&
 				f.end >= source.line,
-		) ??
-		options.find((f) => f.path === sel) ??
-		options[0];
-	const [state, save] = useState({ repo, frames: start ? [frame(start)] : [] });
+		) ?? options.find((f) => f.path === sel);
+	const [index, select] = useState(-1);
+	const [state, save] = useState<{ repo: typeof repo; frames: Frame[] }>({
+		repo,
+		frames: [],
+	});
 	const [query, search] = useState("");
 	const [choosing, choose] = useState(false);
 	const [result, show] = useState<Flow>();
@@ -75,11 +74,12 @@ export function FlowView({
 	);
 	useEffect(() => {
 		if (state.repo !== repo) {
-			save({ repo, frames: start ? [frame(start)] : [] });
+			save({ repo, frames: [] });
+			select(-1);
 			show(undefined);
 			choose(false);
 		}
-	}, [repo, state.repo, start]);
+	}, [repo, state.repo]);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: retry refreshes the request.
 	useEffect(() => {
 		if (!origin || !hash || state.repo !== repo) return;
@@ -107,17 +107,7 @@ export function FlowView({
 			});
 		return () => ctrl.abort();
 	}, [origin, hash, repo, state.repo, retry]);
-	if (!current || !origin || !path)
-		return (
-			<article className="flowView">
-				<h2>Flow</h2>No indexed functions or methods.
-			</article>
-		);
-	const data =
-		result?.origin.path === path && result.origin.symbol === origin.symbol
-			? result
-			: undefined;
-	const step = data?.steps[current.index];
+
 	function replace(next: Frame[]) {
 		save({ repo, frames: next });
 		choose(false);
@@ -126,6 +116,69 @@ export function FlowView({
 		replace([frame({ path: f.path, symbol: f.symbol })]);
 		search("");
 	}
+	const picker = (
+		<div className="flowStart">
+			<button
+				className="guideAction"
+				type="button"
+				onClick={() => choose(!choosing)}
+				aria-expanded={choosing}
+			>
+				Choose function
+			</button>
+			{choosing && (
+				<section>
+					<input
+						aria-label="Find a function"
+						placeholder="Function name or path…"
+						value={query}
+						onChange={(e) => search(e.target.value)}
+					/>
+					{start && (
+						<button type="button" onClick={() => pick(start)}>
+							Start from {start.name} · {start.path}
+						</button>
+					)}
+					{choices.map((f) => (
+						<button
+							key={`${f.path}:${f.symbol}`}
+							type="button"
+							onClick={() => pick(f)}
+						>
+							{f.name}
+							<code>
+								{f.path} · L{f.line}
+							</code>
+						</button>
+					))}
+					{!choices.length && <p>No matching functions</p>}
+				</section>
+			)}
+		</div>
+	);
+	if (!current || !origin || !path)
+		return (
+			<article className="flowView guide" aria-label="Workflow catalog">
+				<div className="guideBody">
+					<div className="flowHead">
+						<h1>Workflows</h1>
+						{picker}
+					</div>
+					<Catalog
+						active={active}
+						index={index}
+						select={select}
+						code={code}
+						pick={pick}
+					/>
+				</div>
+			</article>
+		);
+	const data =
+		result?.origin.path === path && result.origin.symbol === origin.symbol
+			? result
+			: undefined;
+	const step = data?.steps[current.index];
 	const update = (
 		index: number,
 		filter = current.filter,
@@ -148,6 +201,9 @@ export function FlowView({
 			) ?? [];
 	return (
 		<article className="flowView" aria-label="Flow explorer">
+			<button type="button" className="guideAction" onClick={() => replace([])}>
+				← {index >= 0 ? "Workflow overview" : "All workflows"}
+			</button>
 			<div className="flowHead">
 				<div>
 					<div className="guideCaption">
@@ -159,44 +215,7 @@ export function FlowView({
 					</h1>
 					<code>{path}</code>
 				</div>
-				<div className="flowStart">
-					<button
-						className="guideAction"
-						type="button"
-						onClick={() => choose(!choosing)}
-						aria-expanded={choosing}
-					>
-						Choose function
-					</button>
-					{choosing && (
-						<section>
-							<input
-								aria-label="Find a function"
-								placeholder="Function name or path…"
-								value={query}
-								onChange={(e) => search(e.target.value)}
-							/>
-							{start && (
-								<button type="button" onClick={() => pick(start)}>
-									Start from {start.name} · {start.path}
-								</button>
-							)}
-							{choices.map((f) => (
-								<button
-									key={`${f.path}:${f.symbol}`}
-									type="button"
-									onClick={() => pick(f)}
-								>
-									{f.name}
-									<code>
-										{f.path} · L{f.line}
-									</code>
-								</button>
-							))}
-							{!choices.length && <p>No matching functions</p>}
-						</section>
-					)}
-				</div>
+				{picker}
 			</div>
 			<p>
 				Source order · Branches, callbacks and loops show possible paths. No
