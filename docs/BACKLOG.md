@@ -188,7 +188,7 @@ Measure source accuracy, missing or misleading links, navigation steps, latency 
 ### 12.6. Semantic workflow discovery and prioritization
 
 - [x] **12.6.1** Group candidates by capability and surface linked operations inside larger workflows.
-- [ ] **12.6.2** Score, diversify and explain recommendations while preserving all original entry points.
+- [x] **12.6.2** Score, diversify and explain recommendations while preserving all original entry points.
 - [ ] **12.6.3** Add opt-in, bounded repository-level AI curation with validated evidence references and caching.
 - [ ] **12.6.4** Connect the catalog and Architecture, verify navigation and compare discovery quality and performance.
 

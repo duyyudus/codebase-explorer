@@ -31,7 +31,15 @@ export type Workflow = {
 	reason: string;
 	steps: (Location & { via?: Location })[];
 };
+export type PickedWorkflow = {
+	index: number;
+	title: string;
+	capability: string;
+	why: string;
+};
 export type Guide = {
+	recommendations?: PickedWorkflow[];
+
 	workflows?: Workflow[];
 	boundaries?: Boundary[];
 	roles?: Record<string, string>;

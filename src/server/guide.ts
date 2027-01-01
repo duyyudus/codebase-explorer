@@ -2,6 +2,7 @@ import type { Guide, Location } from "../guide";
 import type { Snapshot } from "../index-model";
 import { componentMap } from "./component-map";
 import { boundaries } from "./discovery/http";
+import { rank } from "./discovery/ranking";
 import { responsibilities } from "./discovery/roles";
 import { declared, sources } from "./discovery/roots";
 import { workflows } from "./discovery/workflows";
@@ -124,6 +125,7 @@ export async function buildGuide(root: string, repo: Snapshot) {
 		purpose: description(await overviewText(root, repo, ""), path),
 	};
 	guide.workflows = workflows(graph, guide);
+	guide.recommendations = rank(guide);
 	if (roots.length)
 		guide.reading = guide.workflows.slice(0, 4).map((w) => ({
 			...w.entry,

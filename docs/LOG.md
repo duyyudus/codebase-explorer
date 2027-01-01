@@ -543,3 +543,7 @@ Reproduce with pnpm exec tsx scripts/discovery.ts ../yudus-chat --check=chat or 
 ### 12.6.1 Identify capabilities and promote linked internal operations
 
 Freeze eight source anchors per repository for coverage and top-eight comparisons. Baselines are 8 found / 4 top for chat and 5 found / 2 top for native. Keep existing entry indices and attach call-site evidence to promoted functions.
+
+### 12.6.2 Rank and diversify eight evidence-backed starting points
+
+Score purpose (25), user entry (20), component reach (20), call significance (15), evidence (10) and novelty (10). Penalize maintenance, generic helpers, repeated groups and overlapping peers. Avoid counting project names shared by most candidates. Keep raw entry order for navigation.
