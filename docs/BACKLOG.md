@@ -172,7 +172,7 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 
 ### 12.5. Shared discovery for Architecture and Flow
 
-Prototype both views together on yudus-chat before implementation. Keep the discovery results usable without a model and distinguish observed declarations, inferred connections and AI interpretations.
+Both views were prototyped together on yudus-chat. Keep the discovery results usable without a model and distinguish observed declarations, inferred connections and AI interpretations.
 
 - [x] **12.5.1** Share a discovery model with source evidence and ranking reasons. Recognize manifest targets, framework registrations and executable roots. Avoid selecting helpers by name alone.
 - [x] **12.5.2** Identify logical components from interfaces, dependencies and responsibilities beyond directory boundaries.
@@ -181,7 +181,7 @@ Prototype both views together on yudus-chat before implementation. Keep the disc
 - [x] **12.5.5** Offer optional AI grouping, naming, explanations and reading recommendations grounded in source citations.
 - [x] **12.5.6** Redesign Architecture around purpose, component relationships and progressive drill-down.
 - [x] **12.5.7** Open Flow on a workflow catalog with cross-function overviews and detailed step navigation.
-- [ ] **12.5.8** Preserve context across Architecture, Flow and Code. Validate on yudus-chat and yllama.cpp with and without AI.
+- [x] **12.5.8** Preserve context across Architecture, Flow and Code. Validate on yudus-chat and yllama.cpp with and without AI.
 
 Measure source accuracy, missing or misleading links, navigation steps, latency and memory. On yudus-chat check whether users can explain purpose, startup, frontend/backend communication, sending a message, history storage and attachment processing. Use yllama.cpp to test scale and native entry points.
 
@@ -192,6 +192,10 @@ Resume after validating shared discovery.
 - [ ] Answer questions in the current view's context with navigable evidence and explicit uncertainty.
 
 ## Later
+
+- [ ] Expand discovery beyond literal routes and simple client wrappers. Distinguish per-request SSE evidence from module-level hints and test dynamic prefixes and multiple routers.
+- [ ] Evaluate multiple roles per file and dependency-based clustering in native libraries. Compare against manually labeled workflows beyond the regression examples.
+- [ ] Evaluate workflow ranking with users and measure time to answer the six discovery questions. Track model misclassification and inline evidence numbering.
 
 ### Execution path sampling follow-ups (10.6f)
 

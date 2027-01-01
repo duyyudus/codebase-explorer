@@ -251,3 +251,35 @@ test("a pushed edit during an in-flight refresh triggers one follow-up", async (
 		await rm(root, { recursive: true, force: true });
 	}
 });
+
+test("workflow catalog links a request to its component, handler and source", async ({
+	page,
+}) => {
+	await page.goto("/local");
+	await page
+		.getByLabel("Project folder")
+		.fill(resolve("tests/fixtures/workflows"));
+	const click = (name: string) =>
+		page.getByRole("button", { name, exact: true }).click();
+	await click("Open folder");
+	await click("Flow");
+	await expect(page.locator(".workflowList button")).toHaveCount(2);
+	await page.getByLabel("Find workflows").fill("send");
+	await page.locator(".workflowList button").click();
+	await page.getByText("View HTTP client in Architecture").click();
+	await expect(page.locator(".componentNode")).toContainText("HTTP client");
+	await page.locator(".componentFocus").getByText("Send message →").click();
+	await page
+		.locator(".flowView .guideLink")
+		.filter({ hasText: "POST /rooms/{room}" })
+		.first()
+		.click();
+	await click("Explore function steps →");
+	await expect(page.locator(".flowHead")).toContainText("send_message");
+	await click("← Workflow overview");
+	await page
+		.locator(".flowView .guideLink")
+		.filter({ hasText: "Open source" })
+		.click();
+	await expect(page.locator(".drawer")).toContainText("server.py");
+});

@@ -524,3 +524,18 @@ Surface inferred roles, member files, client sites and competing route handlers 
 ### 12.5.7 Open Flow on a searchable workflow catalog and support step drill-down
 
 Remove the automatic main-name fallback. Show source and call sites separately, retain distinct calls to the same destination and prioritize processing and streaming paths.
+
+### 12.5.8 Cross-view navigation and validation
+
+Select a workflow, open its component, return through related workflows and inspect the call or source. From the catalog, Send message takes one selection to show the inferred client, another to select the backend handler and one more to open its function steps. Function drill-down preserves the selected overview row. Snapshot changes reset the active workflow.
+
+Ran pnpm lint, test (131), build and e2e (35). Two additional Edge runs on both local projects passed cross-view navigation, model consent, citations, source return and 390px width checks. The build still warns about bundle size.
+
+Warm cache comparison using separate Node processes and the previous guide implementation. Times exclude indexing. Peak process RSS includes the index and excludes the model. Single paired samples are indicative.
+
+| Repository | Guide before → after | Peak MiB | Entries | Workflows | Checks | Qwen fresh / cached |
+| --- | --- | --- | --- | --- | --- | --- |
+| yudus-chat 9a0fe6c | 501 → 584 ms | 267 → 271 | 5 → 76 | 74 | 14/14 | 8436 / 7 ms |
+| yllama.cpp 5a76ebf81 | 2979 → 3335 ms | 442 → 453 | 189 → 196 | 73 | 8/8 | 8940 / 10 ms |
+
+Reproduce with pnpm exec tsx scripts/discovery.ts ../yudus-chat --check=chat or ../yllama.cpp --check=native. Append --share to send one sampled workflow and verify cached replay. Qwen4-35B-A3B at http://127.0.0.1:8001/v1 identified the message handler and generation path, and differentiated encode, decode and sampling. It can overstate ordering and include inline IDs. The 42 inferred HTTP matches were only spot checked. These regression checks cover selected locations and exclusions, not repository-wide precision or usability. Native roles still rely mainly on directories. Both repositories remained clean.

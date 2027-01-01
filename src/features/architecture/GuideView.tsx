@@ -8,7 +8,15 @@ import { useJob } from "../inspector/analysisJob";
 import { ComponentMap } from "./ComponentMap";
 import { useGuide } from "./useGuide";
 import "./guide.css";
-export function GuideView({ code }: { code: () => void }) {
+export function GuideView({
+	code,
+	workflow,
+	focus,
+}: {
+	code: () => void;
+	workflow: (index: number) => void;
+	focus: { role: string; version: number };
+}) {
 	const { repo } = useRepository();
 	const { summary, running } = useJob();
 	const { guide, error, reload } = useGuide();
@@ -84,7 +92,13 @@ export function GuideView({ code }: { code: () => void }) {
 					<p role="status">Finding entry points and interfaces…</p>
 				) : (
 					<>
-						<ComponentMap guide={guide} jump={jump} />
+						<ComponentMap
+							key={focus.version}
+							initial={focus.role}
+							workflow={workflow}
+							guide={guide}
+							jump={jump}
+						/>
 						<div className="guidePair">
 							<section>
 								<h2>Suggested reading order</h2>

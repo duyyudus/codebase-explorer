@@ -38,7 +38,7 @@ export function boundaries(texts: Sources, roots: Location[]) {
 	for (const [path, s] of texts) {
 		if (!/\.[cm]?[jt]sx?$/.test(path)) continue;
 		const lines = s.split(/\r?\n/);
-		const base = s.includes("fetch(\u0060/api${path}") ? "/api" : "";
+		const base = /fetch\(\x60\/api\$\{path\}/.test(s) ? "/api" : "";
 		lines.forEach((line, i) => {
 			const m = line.match(
 				/(?:(apiPost|apiGet|apiDelete|fetch)(?:<[^>]+>)?\(\s*)?["'\x60](\/[^"'\x60\s]*)["'\x60]/,

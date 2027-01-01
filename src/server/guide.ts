@@ -125,15 +125,13 @@ export async function buildGuide(root: string, repo: Snapshot) {
 	};
 	guide.workflows = workflows(graph, guide);
 	if (roots.length)
-		guide.reading = guide.workflows
-			.slice(0, 4)
-			.map((w) => ({
-				...w.entry,
-				label:
-					w.title.toLowerCase() === w.reason.toLowerCase()
-						? w.title
-						: w.title + " · " + w.reason,
-			}));
+		guide.reading = guide.workflows.slice(0, 4).map((w) => ({
+			...w.entry,
+			label:
+				w.title.toLowerCase() === w.reason.toLowerCase()
+					? w.title
+					: w.title + " · " + w.reason,
+		}));
 	return guide;
 }
 export function guideLoader(root: string, current: () => Snapshot | undefined) {

@@ -5,6 +5,7 @@ import { buildGuide } from "../src/server/guide";
 import { indexRepository } from "../src/server/indexer";
 import { client, endpoint } from "../src/server/intelligence/client";
 import { generate } from "../src/server/intelligence/generate";
+import { checkDiscovery } from "./discovery-checks";
 
 const root = process.argv[2];
 const start = performance.now();
@@ -31,6 +32,8 @@ console.log(
 		)
 		?.steps.map((s) => s.label),
 );
+const check = process.argv.find((arg) => arg.startsWith("--check="));
+if (check) checkDiscovery(guide, check.split("=")[1]);
 if (process.argv.includes("--share")) {
 	const config = endpoint(),
 		api = client(config),

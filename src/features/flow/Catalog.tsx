@@ -13,18 +13,22 @@ export function Catalog({
 	index,
 	select,
 	architecture,
+	position,
+	focus,
 }: {
 	active: boolean;
 	code: () => void;
 	pick: (f: Origin) => void;
 	index: number;
 	select: (i: number) => void;
+	position: number;
+	focus: (position: number) => void;
 	architecture?: (role: string) => void;
 }) {
 	const { repo } = useRepository();
 	const { guide, error, reload } = useGuide();
 	const [query, search] = useState("");
-	const [position, focus] = useState(0);
+
 	const jump = (path: string, line: number) => {
 		code();
 		reveal(path, line);
@@ -113,7 +117,7 @@ export function Catalog({
 					{workflow.steps.map((s, i) => (
 						<button
 							type="button"
-							key={s.path + s.line + ":" + i}
+							key={s.path + s.line + ":" + s.via?.path + ":" + s.via?.line}
 							className="guideLink"
 							aria-pressed={s === step}
 							onClick={() => focus(i)}

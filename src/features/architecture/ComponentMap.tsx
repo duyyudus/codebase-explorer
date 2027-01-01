@@ -15,19 +15,24 @@ const weight = (e: Interaction) =>
 const display = (name: string) => (name === "." ? "Root files" : name);
 export function ComponentMap({
 	guide,
+	initial,
+	workflow,
 	jump,
 }: {
 	guide: Guide;
+	initial: string;
+	workflow: (index: number) => void;
 	jump: (s: Location) => void;
 }) {
 	const sel = useView((s) => s.sel);
 	const { summary } = useJob();
 	const [selected, choose] = useState(
-		sel
-			? (guide.components.find((c) => c.name === sel)?.name ??
+		initial ||
+			(sel
+				? (guide.components.find((c) => c.name === sel)?.name ??
 					guide.roles?.[sel] ??
 					componentName(sel))
-			: "",
+				: ""),
 	);
 	const [query, search] = useState("");
 	const [connection, inspect] = useState<Interaction>();
@@ -49,6 +54,10 @@ export function ComponentMap({
 	const members = Object.keys(guide.roles ?? {}).filter(
 		(p) => group(p) === name,
 	);
+	const relatedFlows =
+		guide.workflows?.filter((w) =>
+			w.steps.some((s) => group(s.path) === name),
+		) ?? [];
 	const inferred = summary?.packages.find((p) => p.name === name);
 	const related = guide.links
 		.filter((e) => e.from === name || e.to === name)
@@ -143,6 +152,27 @@ export function ComponentMap({
 						</div>
 						{lane("Depends on", outgoing)}
 					</div>
+					{relatedFlows.length > 0 && (
+						<>
+							<h3>Related workflows</h3>
+							<div className="guideRefs">
+								{relatedFlows.slice(0, 5).map((w) => (
+									<button
+										type="button"
+										key={w.entry.path + w.entry.line + w.title}
+										onClick={() => workflow(guide.workflows?.indexOf(w) ?? -1)}
+									>
+										{w.title} →
+									</button>
+								))}
+								{relatedFlows.length > 5 && (
+									<button type="button" onClick={() => workflow(-1)}>
+										All workflows →
+									</button>
+								)}
+							</div>
+						</>
+					)}
 					{members.length > 0 && (
 						<details className="apiList">
 							<summary>Inferred role · {members.length} source files</summary>

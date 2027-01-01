@@ -124,7 +124,7 @@ After adaptive planning, loops.ts checks indexed entry files in the selected anc
 
 ## Architecture view
 
-The workspace exposes a read-only overview lookup and a lazy guide endpoint. The guide derives a compact response from Phase 9 semantics and README text, memoized for the indexed snapshot. Components group semantic units by up to two directory levels. Interactions preserve direction and separate resolved calls, probable calls, imports and inferred dependencies. Representative examples link to source and destination. Structural observations remain separate from sampled model interpretations.
+The workspace exposes a read-only overview lookup and a lazy guide endpoint. The guide derives a compact response from Phase 9 semantics and README text, memoized for the indexed snapshot. Components use source-based role hints with a fallback to the first two directory levels. A file belongs to one group. Interactions preserve direction and separate resolved calls, probable calls, imports and inferred dependencies. Representative examples link to source and destination. Structural observations remain separate from sampled model interpretations.
 
 Completed repository explanations persist a compact overview in the summary cache, including model name, text and citation locations. Its key separates demo and project scopes and fingerprints file paths, indexed source hashes and dependency sites. Changing indexed code invalidates the overview. Tree-only text edits with unchanged paths do not change this key. EXPLORER_CACHE=off disables persistence. The startup lookup is read-only and never discovers or calls a model. An explicit view choice takes precedence over a late lookup.
 
@@ -134,4 +134,10 @@ The workspace GET /api/flow accepts an indexed path, symbol index and source has
 
 Architecture and Flow share concurrent semantic work per snapshot. After linking, the full graph is weakly referenced and Flow retains a location lookup for that snapshot. The POST /api/explain step option uses the existing sharing, cancellation and cache mechanisms. The server reconstructs step evidence from verified caller and target lines, including nearby guards and exits. The model cannot set navigable targets. It returns evidence IDs checked against the prepared context.
 
+## Shared discovery
+
 Discovery runs on the server as part of the snapshot guide. Architecture and Flow consume the same projection. Indexed Python and JS/TS sources are hash checked before inspection. Python script declarations are read from project manifests.
+
+The discovery modules rank entry declarations, join normalized client and router paths, and follow a bounded sample of linked calls. The catalog shows up to 16 locations per workflow with separate caller and target evidence. Nested calls may belong to callbacks. These samples are neither exhaustive nor runtime traces. HTTP inference supports simple literal Python decorators, router mounts and common JS/TS request shapes. The SSE hint is based on client source.
+
+Architecture and Flow share workflow indices only within the current snapshot. A workflow interpretation request includes an index and an indexed definition. The server checks their correspondence, reconstructs evidence under a 9,000-byte context budget and validates citation IDs. Suggested names and groupings remain interpretation text.

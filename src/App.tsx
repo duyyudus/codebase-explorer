@@ -20,6 +20,11 @@ export function App() {
 	const job = useAnalysisJob();
 	const [view, switchView] = useState<"code" | "architecture" | "flow">("code");
 	const architecture = view === "architecture";
+	const [destination, openWorkflow] = useState({
+		index: -1,
+		version: 0,
+	});
+	const [focus, focusRole] = useState({ role: "", version: 0 });
 	const [seenFlow, markFlow] = useState(false);
 	const [visited, visit] = useState(false);
 	const { find, sites, repo } = useRepository();
@@ -131,12 +136,25 @@ export function App() {
 			<AnalysisContext.Provider value={job}>
 				{(visited || architecture) && (
 					<div hidden={!architecture}>
-						<GuideView code={() => switchView("code")} />
+						<GuideView
+							focus={focus}
+							workflow={(index) => {
+								openWorkflow({ index, version: destination.version + 1 });
+								switchView("flow");
+							}}
+							code={() => switchView("code")}
+						/>
 					</div>
 				)}
 				{(seenFlow || view === "flow") && (
 					<div hidden={view !== "flow"}>
 						<FlowView
+							key={destination.version}
+							initial={destination.index}
+							architecture={(role) => {
+								focusRole({ role, version: focus.version + 1 });
+								switchView("architecture");
+							}}
 							active={view === "flow"}
 							code={() => switchView("code")}
 						/>

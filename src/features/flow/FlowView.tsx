@@ -22,9 +22,13 @@ const frame = (origin: Origin): Frame => ({
 });
 export function FlowView({
 	active,
+	architecture,
+	initial,
 	code,
 }: {
 	active: boolean;
+	initial: number;
+	architecture: (role: string) => void;
 	code: () => void;
 }) {
 	const { repo } = useRepository();
@@ -48,7 +52,8 @@ export function FlowView({
 				f.line <= source.line &&
 				f.end >= source.line,
 		) ?? options.find((f) => f.path === sel);
-	const [index, select] = useState(-1);
+	const [index, select] = useState(initial);
+	const [position, focus] = useState(0);
 	const [state, save] = useState<{ repo: typeof repo; frames: Frame[] }>({
 		repo,
 		frames: [],
@@ -165,6 +170,9 @@ export function FlowView({
 						{picker}
 					</div>
 					<Catalog
+						position={position}
+						focus={focus}
+						architecture={architecture}
 						active={active}
 						index={index}
 						select={select}
