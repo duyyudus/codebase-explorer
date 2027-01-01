@@ -141,3 +141,9 @@ Discovery runs on the server as part of the snapshot guide. Architecture and Flo
 The discovery modules rank entry declarations, join normalized client and router paths, and follow a bounded sample of linked calls. The catalog shows up to 16 locations per workflow with separate caller and target evidence. Nested calls may belong to callbacks. These samples are neither exhaustive nor runtime traces. HTTP inference supports simple literal Python decorators, router mounts and common JS/TS request shapes. The SSE hint is based on client source.
 
 Architecture and Flow share workflow indices only within the current snapshot. A workflow interpretation request includes an index and an indexed definition. The server checks their correspondence, reconstructs evidence under a 9,000-byte context budget and validates citation IDs. Suggested names and groupings remain interpretation text.
+
+## Workflow prioritization
+
+The guide preserves its original workflow indices, appends up to 64 distinct cross-file operation definitions and ranks references to those records separately. Operations retain a call site and the original resolution confidence. Static ranking combines README term overlap and action hints, entry evidence, component reach, call depth proxies and diversity. Capability labels use rules and resource or directory fallback. Recommendations and operations are heuristic.
+
+The curate action on /api/explain requires explicit consent, matching endpoint, model and catalog fingerprint. One request contains a bounded purpose excerpt and at most 128 rows with IDs, titles, file locations and step counts. Static recommendations get first access to the budget. The summary cache keys the prompt, instructions, endpoint and model. Only offered indices can be navigated. Labels and reasons remain model interpretations. The alternative ranking stays local to Flow.

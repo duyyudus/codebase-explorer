@@ -551,3 +551,18 @@ Score purpose (25), user entry (20), component reach (20), call significance (15
 ### 12.6.3 Curate workflow recommendations with one consented and cached model request
 
 Share purpose and up to 128 bounded candidate rows. Verify snapshot fingerprint, consent and destination. Discard unknown and duplicate IDs. Keep model names separate from source labels. Qwen selected useful alternate tasks but fewer exact target locations than static ranking.
+
+### 12.6.4 Catalog, cross-view ranking and benchmark
+
+The static list is the default. Expand all original entries separately or search capabilities including linked operations. Model curation is an optional comparison. Architecture prioritizes related workflows using the static ordering. Verified in Edge on both repositories including consent, cached suggestions, switching back, raw entry counts, function navigation, source citations and 390px layouts. Lint and build passed along with 133 unit tests and 35 browser tests.
+
+Compared 7f28a36 with the final guide using three warm-cache samples per version per repository, fresh Node processes in alternating order. Times exclude indexing. Peak RSS includes indexing, excludes the model. Values below are medians. The target set in scripts/workflow-quality.ts counts eight exact entry locations per repository, not semantic equivalents. The ranking was tuned on these projects. Results measure regression cases, not overall precision.
+
+| Repository | Direct targets | First eight before / static / Qwen | Guide ms | Peak MiB |
+| --- | --- | --- | --- | --- |
+| yudus-chat 9a0fe6c | 8 → 8 | 4 / 5 / 4 | 590 → 571 | 254 → 255 |
+| yllama.cpp 5a76ebf81 | 5 → 8 | 2 / 5 / 3 | 3320 → 3419 | 452 → 453 |
+
+Upload attachment moved from 11 to 5, Send message from 2 to 1. Native model loading, sampling and context initialization gained direct entries at ranks 2, 3 and 6. The model surfaced the main server and alternative quantization and sampling implementations. Exact-match evaluation misses these alternatives. Static ranking missed the main server in its first eight. Original navigation checks passed 14/14 and 8/8 before and after.
+
+Qwen4-35B-A3B at 127.0.0.1:8001/v1 ranked 76 and 95 candidates in one request each, taking 14132 and 15350 ms fresh and 3 ms each cached. The previous version had no model ranking. The separate Send message and llama-simple interpretation calls took 7673 → 7197 ms and 8252 → 7934 ms respectively, single runs. Run pnpm exec tsx scripts/discovery.ts ../yudus-chat --check=chat or ../yllama.cpp --check=native. Append --curate to benchmark model ranking and --share to benchmark workflow explanation. Each option shares its corresponding data with the configured endpoint.

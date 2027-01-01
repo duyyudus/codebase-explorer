@@ -152,7 +152,7 @@ export function rank(guide: Guide) {
 			})
 			.sort((a, b) => b.score - a.score || a.item.index - b.item.index);
 		const { item, score } = scored[0];
-		if (score < 25 && chosen.length) break;
+		if (score < 25 && chosen.length >= 5) break;
 		chosen.push(item);
 		pool.splice(pool.indexOf(item), 1);
 		output.push({

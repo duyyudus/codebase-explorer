@@ -229,3 +229,7 @@ Flow shows static source order. It cannot establish runtime order, concrete valu
 ### Phase 12.5 – Shared discovery
 
 Architecture shows inferred responsibilities and HTTP evidence. Flow starts with searchable workflows, sampled calls and source links. Function search and detailed static steps remain available. Optional AI interpretations use the configured compatible endpoint and require sharing consent.
+
+### Phase 12.6 – Workflow recommendations
+
+Flow opens with up to eight recommended actions. Expand capability groups or search all entry points and linked operations. Architecture uses the same static priorities. Compare with AI requests an optional alternative list and retains each indexed name next to the suggested one. Static ranking works offline.

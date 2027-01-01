@@ -190,7 +190,7 @@ Measure source accuracy, missing or misleading links, navigation steps, latency 
 - [x] **12.6.1** Group candidates by capability and surface linked operations inside larger workflows.
 - [x] **12.6.2** Score, diversify and explain recommendations while preserving all original entry points.
 - [x] **12.6.3** Add opt-in, bounded repository-level AI curation with validated evidence references and caching.
-- [ ] **12.6.4** Connect the catalog and Architecture, verify navigation and compare discovery quality and performance.
+- [x] **12.6.4** Connect the catalog and Architecture, verify navigation and compare discovery quality and performance.
 
 ### 13. Interactive Q&A
 
@@ -199,6 +199,8 @@ Resume after validating shared discovery.
 - [ ] Answer questions in the current view's context with navigable evidence and explicit uncertainty.
 
 ## Later
+
+- [ ] Evaluate recommendation quality on held-out repositories. Include equivalent task implementations, framework-specific entry points and usefulness judgments. Check whether model suggestions improve task completion over static ranking.
 
 - [ ] Expand discovery beyond literal routes and simple client wrappers. Distinguish per-request SSE evidence from module-level hints and test dynamic prefixes and multiple routers.
 - [ ] Evaluate multiple roles per file and dependency-based clustering in native libraries. Compare against manually labeled workflows beyond the regression examples.

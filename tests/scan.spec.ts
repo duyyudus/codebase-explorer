@@ -264,6 +264,40 @@ test("workflow catalog links a request to its component, handler and source", as
 	await click("Open folder");
 	await click("Flow");
 	await expect(page.locator(".workflowList button")).toHaveCount(2);
+	let shares = 0;
+	await page.route("**/api/explain", (route) => {
+		const body = route.request().postDataJSON();
+		if (body.action === "settings")
+			return route.fulfill({
+				json: { url: "http://localhost:8001/v1", model: "test" },
+			});
+		expect(body.action).toBe("curate");
+		expect(body.catalogKey).toBeTruthy();
+		expect(body.consent).toBe(true);
+		shares++;
+		return route.fulfill({
+			json: {
+				count: 2,
+				cached: false,
+				picks: [
+					{
+						index: 1,
+						capability: "Chat",
+						title: "Post to room",
+						why: "Send a message",
+					},
+				],
+			},
+		});
+	});
+	await page.getByText("Compare with AI").click();
+	await expect(page.getByText("Share and rank workflows")).toBeVisible();
+	expect(shares).toBe(0);
+	await click("Share and rank workflows");
+	await expect(page.locator(".workflowList")).toContainText("Post to room");
+	expect(shares).toBe(1);
+	await click("Show static ranking");
+	await expect(page.locator(".workflowList button")).toHaveCount(2);
 	await page.getByLabel("Find workflows").fill("send");
 	await page.locator(".workflowList button").click();
 	await page.getByText("View HTTP client in Architecture").click();

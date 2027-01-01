@@ -130,13 +130,17 @@ export async function buildGuide(root: string, repo: Snapshot) {
 	guide.recommendations = rank(guide);
 	guide.catalogKey = digest(shortlist(guide).prompt);
 	if (roots.length)
-		guide.reading = guide.workflows.slice(0, 4).map((w) => ({
-			...w.entry,
-			label:
-				w.title.toLowerCase() === w.reason.toLowerCase()
-					? w.title
-					: w.title + " · " + w.reason,
-		}));
+		guide.reading = guide.recommendations
+			.slice(0, 4)
+			.map((p) => guide.workflows?.[p.index])
+			.filter((w): w is NonNullable<typeof w> => !!w)
+			.map((w) => ({
+				...w.entry,
+				label:
+					w.title.toLowerCase() === w.reason.toLowerCase()
+						? w.title
+						: w.title + " · " + w.reason,
+			}));
 	return guide;
 }
 export function guideLoader(root: string, current: () => Snapshot | undefined) {

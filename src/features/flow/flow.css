@@ -241,3 +241,36 @@
 .flowView .guidePair section {
 	overflow-wrap: anywhere;
 }
+.flowView .workflowList {
+	margin-bottom: 24px;
+}
+.workflowList .guideCaption {
+	margin-bottom: 8px;
+}
+.workflowList small {
+	display: block;
+	color: var(--mut);
+	line-height: 1.5;
+	margin-top: 6px;
+}
+.flowView .capability,
+.flowView .curate {
+	border-bottom: 1px solid var(--line);
+	padding: 12px 0;
+}
+.flowView .curate {
+	margin-bottom: 18px;
+}
+.flowView summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+.flowView .curate select {
+	max-width: 100%;
+	margin: 6px;
+}
+.flowView .curate button {
+	margin: 8px 0;
+	padding: 8px;
+	color: var(--out);
+}

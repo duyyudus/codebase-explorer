@@ -1,9 +1,9 @@
-import { useState } from "react";
 import type { Origin } from "../../flow";
 import { componentName, type Location } from "../../guide";
 import { reveal } from "../../state/actions";
 import { useRepository } from "../../state/repository";
 import { useGuide } from "../architecture/useGuide";
+import { Recommendations } from "./Recommendations";
 import { StepExplanation } from "./StepExplanation";
 
 export function Catalog({
@@ -27,7 +27,6 @@ export function Catalog({
 }) {
 	const { repo } = useRepository();
 	const { guide, error, reload } = useGuide();
-	const [query, search] = useState("");
 
 	const jump = (path: string, line: number) => {
 		code();
@@ -48,62 +47,26 @@ export function Catalog({
 	if (!guide) return <p role="status">Finding workflows…</p>;
 	const list = guide.workflows ?? [];
 	const workflow = list[index];
-	if (!workflow) {
-		const hits = list.filter((w) =>
-			[w.title, w.reason, w.entry.path]
-				.join(" ")
-				.toLowerCase()
-				.includes(query.toLowerCase()),
-		);
-		return (
-			<>
-				<p>
-					Start with a declared command, a client request or an indexed entry
-					point.
-				</p>
-				<input
-					aria-label="Find workflows"
-					type="search"
-					value={query}
-					onChange={(e) => search(e.target.value)}
-					placeholder="Search by action, route or file…"
-				/>
-				{!hits.length && (
-					<p>
-						{list.length
-							? "No matching workflows."
-							: "No recognized workflows. Choose a function to explore its steps."}
-					</p>
-				)}
-				<div className="workflowList">
-					{hits.map((w) => (
-						<button
-							type="button"
-							key={w.entry.path + w.entry.line + w.title}
-							onClick={() => {
-								focus(0);
-								select(list.indexOf(w));
-							}}
-						>
-							<strong>{w.title}</strong>
-							<code>
-								{w.reason === w.entry.label &&
-								w.title.toLowerCase() === w.reason.toLowerCase()
-									? w.entry.path
-									: w.reason}
-							</code>
-						</button>
-					))}
-				</div>
-			</>
-		);
-	}
+	const catalog = (
+		<div hidden={!!workflow}>
+			<Recommendations
+				guide={guide}
+				active={active && !workflow}
+				open={(i) => {
+					focus(0);
+					select(i);
+				}}
+			/>
+		</div>
+	);
+	if (!workflow) return catalog;
 	const step = workflow.steps[position] ?? workflow.steps[0];
 	const target = origin(step),
 		entry = origin(workflow.entry);
 	const role = guide.roles?.[step.path] ?? componentName(step.path);
 	return (
 		<>
+			{catalog}
 			<button className="guideAction" type="button" onClick={() => select(-1)}>
 				← All workflows
 			</button>

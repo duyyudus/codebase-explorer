@@ -54,10 +54,15 @@ export function ComponentMap({
 	const members = Object.keys(guide.roles ?? {}).filter(
 		(p) => group(p) === name,
 	);
-	const relatedFlows =
-		guide.workflows?.filter((w) =>
-			w.steps.some((s) => group(s.path) === name),
-		) ?? [];
+	const relatedFlows = [
+		...new Set([
+			...(guide.recommendations ?? []).map((p) => guide.workflows?.[p.index]),
+			...(guide.workflows ?? []),
+		]),
+	].filter(
+		(w): w is NonNullable<typeof w> =>
+			!!w && w.steps.some((s) => group(s.path) === name),
+	);
 	const inferred = summary?.packages.find((p) => p.name === name);
 	const related = guide.links
 		.filter((e) => e.from === name || e.to === name)
