@@ -23,7 +23,14 @@ export type Component = {
 	example: Location;
 };
 export type Boundary = { client: Location; handlers: Location[]; sse: boolean };
+export type Workflow = {
+	title: string;
+	entry: Location;
+	reason: string;
+	steps: (Location & { via?: Location })[];
+};
 export type Guide = {
+	workflows?: Workflow[];
 	boundaries?: Boundary[];
 	roles?: Record<string, string>;
 	components: Component[];

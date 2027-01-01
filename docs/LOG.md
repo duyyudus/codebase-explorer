@@ -508,3 +508,7 @@ Use interface and implementation signals for role groups with directory fallback
 ### 12.5.3 Match HTTP clients to mounted routes and flag SSE evidence
 
 Group candidate handlers by method and normalized path. Keep ambiguity visible. SSE is a client module signal, not proof of runtime delivery.
+
+### 12.5.4 Rank workflows and sample cross-function call evidence
+
+Prefer declared scripts, matched streaming routes and small native executable examples. Sample direct calls and a bounded branch using action verbs, scope and target size. Public interfaces replace arbitrary function fallback.

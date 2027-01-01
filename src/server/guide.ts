@@ -4,6 +4,7 @@ import { componentMap } from "./component-map";
 import { boundaries } from "./discovery/http";
 import { responsibilities } from "./discovery/roles";
 import { declared, sources } from "./discovery/roots";
+import { workflows } from "./discovery/workflows";
 import { overviewText } from "./intelligence/architecture";
 import { filesFor } from "./intelligence/context";
 import type { SemanticGraph } from "./semantics";
@@ -103,13 +104,13 @@ export function orient(
 				add(edge.target.path, fn.line, `${edge.confidence} call · ${fn.name}`);
 		}
 	}
-	for (const p of files) {
-		if (reading.length >= 4) break;
-		const d = repo.analysis[p].definitions.find(
-			(s) => s.kind === "function" && s.endLine > s.line,
-		);
-		if (d) add(p, d.line, `Explore ${d.name}`);
-	}
+	if (!reading.length)
+		for (const api of g.api) {
+			const symbol = units.get(api.path)?.symbols[api.index];
+			if (symbol)
+				add(api.path, symbol.line, "Public interface · " + symbol.name);
+			if (reading.length >= 4) break;
+		}
 	return { entries, reading, roles, ...componentMap(repo, g, roles) };
 }
 export async function buildGuide(root: string, repo: Snapshot) {
@@ -117,11 +118,23 @@ export async function buildGuide(root: string, repo: Snapshot) {
 	const path = repo.files.find((p) => p.toLowerCase() === "readme.md");
 	const texts = await sources(root, repo),
 		roots = declared(repo, texts);
-	return {
+	const guide: Guide = {
 		...orient(repo, graph, roots, responsibilities(texts, roots)),
 		boundaries: boundaries(texts, roots),
 		purpose: description(await overviewText(root, repo, ""), path),
 	};
+	guide.workflows = workflows(graph, guide);
+	if (roots.length)
+		guide.reading = guide.workflows
+			.slice(0, 4)
+			.map((w) => ({
+				...w.entry,
+				label:
+					w.title.toLowerCase() === w.reason.toLowerCase()
+						? w.title
+						: w.title + " · " + w.reason,
+			}));
+	return guide;
 }
 export function guideLoader(root: string, current: () => Snapshot | undefined) {
 	let last: Snapshot | undefined, pending: Promise<Guide> | undefined;
