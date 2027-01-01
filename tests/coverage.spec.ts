@@ -596,3 +596,40 @@ test("Architecture hides Code nodes and preserves the map when returning", async
 		.poll(() => camera.evaluate((el) => el.style.transform))
 		.toBe(transform);
 });
+
+test("Flow follows a call across packages and restores the caller", async ({
+	page,
+}) => {
+	await page.goto("/local");
+	await page.getByText("Storefront demo", { exact: true }).click();
+	const click = (name: string) =>
+		page.getByRole("button", { name, exact: true }).click();
+	await click("Flow");
+	await expect(page.locator(".react-flow__node:visible")).toHaveCount(0);
+	await click("Choose function");
+	await page.getByLabel("Find a function").fill("place_order");
+	await page
+		.locator(".flowStart section button")
+		.filter({ hasText: "place_order" })
+		.last()
+		.click();
+	const filter = page.getByLabel("Filter flow steps");
+	await filter.fill("submit");
+	await page
+		.locator(".flowList button")
+		.filter({ hasText: "Call" })
+		.first()
+		.click();
+	await expect(page.locator(".stepDetails")).toContainText(
+		"Returned to caller",
+	);
+	await page.getByRole("button", { name: /Follow submit/ }).click();
+	await expect(page.locator(".flowHead")).toContainText(
+		"checkout/services/order.py",
+	);
+	await click("Caller");
+	await expect(filter).toHaveValue("submit");
+	await expect(page.locator(".stepDetails")).toContainText(
+		"Returned to caller",
+	);
+});

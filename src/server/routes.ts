@@ -6,6 +6,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { ScanProgress } from "../index-model";
 import { syntax } from "./analyzers/syntax";
 import { localCache } from "./cache/sqlite";
+import { flows } from "./flow/service";
 import { directory, folders } from "./folders";
 import { guideLoader } from "./guide";
 import { indexRepository, sourceAt } from "./indexer";
@@ -117,6 +118,7 @@ export function registerRoutes(
 	for (const method of [
 		"index",
 		"guide",
+		"flow",
 		"overview",
 		"source",
 		"syntax",
@@ -315,9 +317,21 @@ function workspace(
 		pending || (monitor && published !== monitor.current())
 			? undefined
 			: cached;
+	const loadFlow = flows(root, currentSnapshot);
 	const ai = intelligence(root, currentSnapshot);
 	const loadGuide = guideLoader(root, currentSnapshot);
 	return {
+		flow: async (req: FastifyRequest, res: FastifyReply) => {
+			const { path, symbol, hash } = req.query as Record<string, string>;
+			try {
+				return await loadFlow({ path, symbol: Number(symbol) }, hash);
+			} catch {
+				return res.code(409).send({
+					message:
+						"Unable to load this function. Refresh the project or choose another function.",
+				});
+			}
+		},
 		overview: async () => {
 			const snapshot = currentSnapshot();
 			const saved = snapshot ? await savedOverview(root, snapshot) : null;

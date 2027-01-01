@@ -1,0 +1,159 @@
+.flowView {
+	height: calc(100dvh - 106px);
+	overflow: auto;
+	padding: 24px clamp(12px, 4vw, 64px);
+	background: light-dark(#f6f8fc, #0d1118);
+}
+.flowView h1,
+.flowView h2 {
+	margin: 6px 0;
+	overflow-wrap: anywhere;
+}
+.flowView p,
+.flowView em {
+	color: var(--mut);
+	font-size: 13px;
+	font-style: normal;
+}
+.flowView code {
+	display: block;
+	overflow-wrap: anywhere;
+	font-size: 12px;
+	line-height: 1.6;
+}
+.flowHead,
+.flowTrail {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.flowHead {
+	justify-content: space-between;
+}
+.flowHead > div:where(:first-child) {
+	min-width: 0;
+}
+.flowTrail {
+	flex-wrap: wrap;
+	margin-bottom: 10px;
+}
+.flowStart {
+	position: relative;
+	flex: none;
+}
+.flowStart section {
+	position: absolute;
+	top: 100%;
+	right: 0;
+	z-index: 2;
+	max-height: 50vh;
+	overflow: auto;
+	width: min(460px, 90vw);
+	box-shadow: 0 15px 50px #0004;
+}
+.flowStart :where(section) button {
+	display: block;
+	text-align: left;
+	width: 100%;
+	overflow-wrap: anywhere;
+}
+.flowView input {
+	width: 100%;
+	padding: 10px;
+	border: 1px solid var(--line);
+	background: transparent;
+	border-radius: 7px;
+	color: inherit;
+}
+.flowGrid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+	gap: 18px;
+	align-items: start;
+}
+.flowView section {
+	padding: 16px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	background: var(--paper);
+}
+.flowList > div {
+	max-height: calc(100dvh - 375px);
+	min-height: 200px;
+	overflow: auto;
+	margin-top: 10px;
+}
+.flowList button {
+	width: 100%;
+	text-align: left;
+	justify-content: flex-start;
+	gap: 12px;
+	padding: 12px 8px;
+	border-bottom: 1px solid var(--line);
+}
+.flowList small {
+	flex: none;
+	min-width: 30px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+.flowList span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.flowList em {
+	margin-left: auto;
+	white-space: nowrap;
+	font-size: 12px;
+}
+.flowList code {
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	overflow: hidden;
+	color: var(--mut);
+}
+.flowList [aria-pressed="true"] {
+	color: var(--out);
+	background: color-mix(in srgb, var(--out) 10%, var(--paper));
+	box-shadow: inset 3px 0 var(--out);
+}
+.stepDetails pre,
+.stepDetails dd {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	line-height: 1.6;
+}
+.stepDetails pre {
+	padding: 14px;
+	background: light-dark(#f6f8fc, #0d1118);
+	border-radius: 8px;
+	color: var(--out);
+}
+.stepDetails dd {
+	margin: 4px 0 14px;
+	font-family: monospace;
+}
+.stepDetails dt {
+	color: var(--mut);
+	font-size: 13px;
+}
+.stepDetails code {
+	padding: 5px 0;
+}
+@media (max-width: 780px) {
+	.flowGrid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.flowList > div {
+		max-height: 28vh;
+	}
+	.flowView section {
+		padding: 10px;
+	}
+	.flowList em {
+		white-space: normal;
+	}
+	.flowList span {
+		flex: 1;
+	}
+}

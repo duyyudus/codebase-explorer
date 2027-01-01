@@ -17,14 +17,14 @@ import { useRepository } from "../state/repository";
 import { fitOptions, useView } from "../state/view";
 import { RefreshIndex } from "./RefreshIndex";
 export function Toolbar({
-	architecture,
+	view,
 	switchView,
 	dark,
 	setDark,
 	search,
 }: {
-	architecture: boolean;
-	switchView: (v: boolean) => void;
+	view: "code" | "architecture" | "flow";
+	switchView: (v: "code" | "architecture" | "flow") => void;
 	dark: boolean;
 	setDark: (v: boolean) => void;
 	search: (v: boolean) => void;
@@ -57,8 +57,8 @@ export function Toolbar({
 					type="button"
 					title="Toggle inspector"
 					onClick={() => {
-						switchView(false);
-						set({ panel: architecture || !panel });
+						switchView("code");
+						set({ panel: view !== "code" || !panel });
 					}}
 				>
 					<PanelRight size={18} />
@@ -77,20 +77,27 @@ export function Toolbar({
 				<div className="viewTabs">
 					<button
 						type="button"
-						aria-pressed={!architecture}
-						onClick={() => switchView(false)}
+						aria-pressed={view === "code"}
+						onClick={() => switchView("code")}
 					>
 						Code
 					</button>
 					<button
 						type="button"
-						aria-pressed={architecture}
-						onClick={() => switchView(true)}
+						aria-pressed={view === "architecture"}
+						onClick={() => switchView("architecture")}
 					>
 						Architecture
 					</button>
+					<button
+						type="button"
+						aria-pressed={view === "flow"}
+						onClick={() => switchView("flow")}
+					>
+						Flow
+					</button>
 				</div>
-				{!architecture && (
+				{view === "code" && (
 					<>
 						<button
 							type="button"

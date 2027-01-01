@@ -167,8 +167,8 @@ Prototype Architecture and Flow on yllama.cpp with manually verified explanation
 
 ### 12. Flow view
 
-- [ ] Follow a feature across components with inputs, outputs, branches and loops.
-- [ ] Link each step to its owner, calls and source. Distinguish inferred paths from runtime observations.
+- [x] 12.1 Follow a feature across components with inputs, outputs, branches and loops.
+- [ ] 12.2 Link each step to its owner, calls and source. Distinguish inferred paths from runtime observations.
 
 ### 13. Interactive Q&A
 

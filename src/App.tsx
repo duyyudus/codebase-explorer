@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { workspaceHeaders } from "./api/repository";
 import { Toolbar } from "./components/Toolbar";
 import { GuideView } from "./features/architecture/GuideView";
+import { FlowView } from "./features/flow/FlowView";
 import {
 	AnalysisContext,
 	useAnalysisJob,
@@ -17,14 +18,17 @@ import { useRepository } from "./state/repository";
 import { useView } from "./state/view";
 export function App() {
 	const job = useAnalysisJob();
-	const [architecture, switchView] = useState(false);
+	const [view, switchView] = useState<"code" | "architecture" | "flow">("code");
+	const architecture = view === "architecture";
+	const [seenFlow, markFlow] = useState(false);
 	const [visited, visit] = useState(false);
 	const { find, sites, repo } = useRepository();
 	const { remember } = job;
 	const initial = useRef(repo);
 	useEffect(() => {
 		if (architecture) visit(true);
-	}, [architecture]);
+		if (view === "flow") markFlow(true);
+	}, [architecture, view]);
 
 	useEffect(() => {
 		const controller = new AbortController();
@@ -49,7 +53,7 @@ export function App() {
 						!useView.getState().sel &&
 						!useView.getState().source
 					)
-						switchView(true);
+						switchView("architecture");
 				}
 			})
 			.catch(() => {})
@@ -88,8 +92,8 @@ export function App() {
 				return;
 			}
 			if (searching) return;
-			if (architecture) {
-				if (e.key === "Escape") switchView(false);
+			if (view !== "code") {
+				if (e.key === "Escape") switchView("code");
 				return;
 			}
 			if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
@@ -103,11 +107,11 @@ export function App() {
 		}
 		window.addEventListener("keydown", key);
 		return () => window.removeEventListener("keydown", key);
-	}, [searching, source, architecture]);
+	}, [searching, source, view]);
 	return (
 		<>
 			<Toolbar
-				architecture={architecture}
+				view={view}
 				switchView={switchView}
 				dark={dark}
 				setDark={setDark}
@@ -119,7 +123,7 @@ export function App() {
 					close={() => search(false)}
 					choose={(path, line) => {
 						search(false);
-						switchView(false);
+						switchView("code");
 						reveal(path, line);
 					}}
 				/>
@@ -127,10 +131,18 @@ export function App() {
 			<AnalysisContext.Provider value={job}>
 				{(visited || architecture) && (
 					<div hidden={!architecture}>
-						<GuideView code={() => switchView(false)} />
+						<GuideView code={() => switchView("code")} />
 					</div>
 				)}
-				<main className={architecture ? "underGuide" : ""}>
+				{(seenFlow || view === "flow") && (
+					<div hidden={view !== "flow"}>
+						<FlowView
+							active={view === "flow"}
+							code={() => switchView("code")}
+						/>
+					</div>
+				)}
+				<main className={view !== "code" ? "underGuide" : ""}>
 					<RepositoryMap allLinks={allLinks} mode={mode} />{" "}
 					{panel && <Inspector key={sel} links={allLinks} />}
 				</main>
