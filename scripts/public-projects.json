@@ -1,0 +1,63 @@
+[
+	{
+		"repo": "jqlang/jq",
+		"revision": "bde101ec37e5f5cd918c3ef33b99577f356ba341",
+		"goals": ["src/main.c"]
+	},
+	{
+		"repo": "facebook/zstd",
+		"revision": "9943ea1f2693dc150750b9b90ab728544431091d",
+		"goals": [
+			"programs/zstdcli.c",
+			"examples/simple_compression.c",
+			"examples/simple_decompression.c"
+		]
+	},
+	{
+		"repo": "ninja-build/ninja",
+		"revision": "c81aa3f9d4656974ddff6fa108705dc266b7cebf",
+		"goals": ["src/ninja.cc"]
+	},
+	{
+		"repo": "yt-dlp/yt-dlp",
+		"revision": "526601c4a3910b18638c9def33cb677dfa901317",
+		"goals": ["yt_dlp/__main__.py", "yt_dlp/__init__.py:1077"]
+	},
+	{
+		"repo": "httpie/cli",
+		"revision": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+		"goals": ["httpie/__main__.py"]
+	},
+	{
+		"repo": "prettier/prettier",
+		"revision": "395fd1869d7207d88155f2176247fb44aced48e1",
+		"goals": ["bin/prettier.cjs", "src/index.cjs"]
+	},
+	{
+		"repo": "expressjs/express",
+		"revision": "2b40687138943154feb41dbf378b3c795db54c72",
+		"goals": ["index.js"]
+	},
+	{
+		"repo": "fastapi/full-stack-fastapi-template",
+		"revision": "72214c573fb2cdf3d234382ca0a0890c00b8234c",
+		"goals": [
+			"backend/app/api/routes/login.py:24",
+			"backend/app/api/routes/users.py:147",
+			"backend/app/api/routes/users.py:125",
+			"backend/app/api/routes/items.py:14",
+			"backend/app/api/routes/items.py:62",
+			"backend/app/api/routes/items.py:76"
+		]
+	},
+	{
+		"repo": "valkey-io/valkey",
+		"revision": "e8741abf9d0e225fd24a7c2a54980e70f608b82e",
+		"goals": ["src/server.c", "src/valkey-cli.c", "src/valkey-benchmark.c"]
+	},
+	{
+		"repo": "eslint/eslint",
+		"revision": "5cf99e8431c060b154f13697ce2008e76da3d285",
+		"goals": ["bin/eslint.js", "lib/api.js"]
+	}
+]

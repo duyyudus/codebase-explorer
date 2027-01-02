@@ -1,0 +1,108 @@
+[
+	{
+		"repo": "qdrant/qdrant-client",
+		"revision": "b8069bf3c1fd6166cabde57a4e55a0de6114d6f6",
+		"goals": [
+			"qdrant_client/qdrant_client.py:276",
+			"qdrant_client/qdrant_client.py:717",
+			"qdrant_client/qdrant_client.py:879",
+			"qdrant_client/qdrant_client.py:1090",
+			"qdrant_client/qdrant_client.py:1148",
+			"qdrant_client/qdrant_client.py:1705"
+		]
+	},
+	{
+		"repo": "anthropics/anthropic-sdk-python",
+		"revision": "d95e7cfb36b3e0096bb969283ec6e069e849c8b1",
+		"goals": [
+			"src/anthropic/resources/messages/messages.py:1266",
+			"src/anthropic/resources/messages/messages.py:1358",
+			"src/anthropic/resources/messages/messages.py:2184"
+		]
+	},
+	{
+		"repo": "redis/redis-py",
+		"revision": "c1cf11f90790154ce94d09da017d3a52b89c7615",
+		"goals": [
+			"redis/client.py:737",
+			"redis/client.py:749",
+			"redis/client.py:854",
+			"redis/client.py:1016"
+		]
+	},
+	{
+		"repo": "pallets/quart",
+		"revision": "f60ff61dfa6011e2a43e3693256d737ffae6cfba",
+		"goals": [
+			"src/quart/app.py:758",
+			"src/quart/app.py:1471",
+			"src/quart/app.py:1582",
+			"src/quart/app.py:1728"
+		]
+	},
+	{
+		"repo": "psf/black",
+		"revision": "ab2792e1fbb62ee29ab252e3078f192ef77e3903",
+		"goals": [
+			"src/black/__init__.py:603",
+			"src/black/__init__.py:1076",
+			"src/black/__init__.py:1154",
+			"src/black/__init__.py:1465",
+			"src/black/__init__.py:1614"
+		]
+	},
+	{
+		"repo": "python-telegram-bot/python-telegram-bot",
+		"revision": "f18620c6bf891df0da4c7b01b65abdc023ef0599",
+		"goals": [
+			"src/telegram/_bot.py:987",
+			"src/telegram/_bot.py:1014",
+			"src/telegram/_bot.py:1474",
+			"src/telegram/_bot.py:4672",
+			"src/telegram/_bot.py:4788"
+		]
+	},
+	{
+		"repo": "influxdata/influxdb-client-python",
+		"revision": "af36df1f2e69162b0c0deebe2f05bada873b4df4",
+		"goals": [
+			"influxdb_client/client/influxdb_client.py:213",
+			"influxdb_client/client/influxdb_client.py:298",
+			"influxdb_client/client/influxdb_client.py:388",
+			"influxdb_client/client/influxdb_client.py:434"
+		]
+	},
+	{
+		"repo": "encode/orm",
+		"revision": "062f7e03d62d7b30bd1d7ae68152c7b0a6b3535e",
+		"goals": [
+			"orm/models.py:178",
+			"orm/models.py:372",
+			"orm/models.py:383",
+			"orm/models.py:415",
+			"orm/models.py:433",
+			"orm/models.py:440"
+		]
+	},
+	{
+		"repo": "agno-agi/agno",
+		"revision": "a08f1e73c7bd85886561a8eb87201522bc06aab2",
+		"goals": [
+			"libs/agno/agno/agent/agent.py:1306",
+			"libs/agno/agno/agent/agent.py:1542",
+			"libs/agno/agno/agent/agent.py:1649"
+		]
+	},
+	{
+		"repo": "airweave-ai/airweave",
+		"revision": "1ebe1af2dbfb90f3334410721e69997e4f02b320",
+		"goals": [
+			"backend/airweave/api/v1/endpoints/source_connections.py:179",
+			"backend/airweave/api/v1/endpoints/source_connections.py:424",
+			"backend/airweave/api/v1/endpoints/collections.py:110",
+			"backend/airweave/api/v1/endpoints/search.py:54",
+			"backend/airweave/api/v1/endpoints/search.py:115",
+			"backend/airweave/api/v1/endpoints/search.py:153"
+		]
+	}
+]

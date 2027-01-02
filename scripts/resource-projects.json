@@ -1,0 +1,60 @@
+[
+	{
+		"repo": "docling-project/docling-serve",
+		"revision": "0c53a1ab393384cf8911b1b1cbe92bff5b0e4a81",
+		"goals": [
+			"docling_serve/app.py:1025",
+			"docling_serve/app.py:1083",
+			"docling_serve/app.py:1160",
+			"docling_serve/app.py:1243",
+			"docling_serve/app.py:1624",
+			"docling_serve/app.py:1791"
+		]
+	},
+	{
+		"repo": "khoj-ai/khoj",
+		"revision": "df727c9994dabfe12139b5bbcb55bf05280306e9",
+		"goals": [
+			"src/khoj/routers/api.py:48",
+			"src/khoj/routers/api_chat.py:241",
+			"src/khoj/routers/api_chat.py:510",
+			"src/khoj/routers/api_chat.py:561",
+			"src/khoj/routers/api_chat.py:1758"
+		]
+	},
+	{
+		"repo": "unclecode/crawl4ai",
+		"revision": "ae5bf8403c68688cd2893b5890d32d4dda7cfb19",
+		"goals": [
+			"deploy/docker/server.py:619",
+			"deploy/docker/server.py:657",
+			"deploy/docker/server.py:746",
+			"deploy/docker/server.py:792",
+			"deploy/docker/server.py:965",
+			"deploy/docker/server.py:1015"
+		]
+	},
+	{
+		"repo": "fastapi-practices/fastapi_best_architecture",
+		"revision": "a6f3b7624b5de5fc67c33e045c8fccbf4173a452",
+		"goals": [
+			"backend/app/admin/api/v1/auth/auth.py:34",
+			"backend/app/admin/api/v1/auth/auth.py:51",
+			"backend/app/admin/api/v1/sys/user.py:57",
+			"backend/app/admin/api/v1/sys/user.py:72",
+			"backend/app/admin/api/v1/sys/user.py:81",
+			"backend/app/admin/api/v1/sys/role.py:82"
+		]
+	},
+	{
+		"repo": "onyx-dot-app/onyx",
+		"revision": "b1dbc035605a0771b93d0a25d8d207e6313b2c97",
+		"goals": [
+			"backend/onyx/server/features/search/api.py:117",
+			"backend/onyx/server/query_and_chat/chat_backend.py:477",
+			"backend/onyx/server/query_and_chat/chat_backend.py:677",
+			"backend/onyx/server/query_and_chat/chat_backend.py:859",
+			"backend/onyx/server/query_and_chat/chat_backend.py:1253"
+		]
+	}
+]

@@ -1,0 +1,133 @@
+[
+	{
+		"repo": "miguelgrinberg/microblog",
+		"revision": "a975ef64864354867c88e0ed3a17ba7d17dca752",
+		"goals": [
+			"app/main/routes.py:28",
+			"app/main/routes.py:56",
+			"app/main/routes.py:116",
+			"app/main/routes.py:183",
+			"app/main/routes.py:158",
+			"app/auth/routes.py:15"
+		]
+	},
+	{
+		"repo": "CTFd/CTFd",
+		"revision": "177ba66725994b20b470f11370f35f1454a64427",
+		"goals": [
+			"CTFd/api/v1/challenges.py:153",
+			"CTFd/api/v1/challenges.py:297",
+			"CTFd/api/v1/challenges.py:673",
+			"CTFd/auth.py:236",
+			"CTFd/teams.py:191",
+			"CTFd/scoreboard.py:19"
+		]
+	},
+	{
+		"repo": "bottlepy/bottle",
+		"revision": "19c42de886f69dafe27f46cf4b0e60c61206277b",
+		"goals": [
+			"bottle.py:3872",
+			"bottle.py:849",
+			"bottle.py:4448",
+			"bottle.py:2770",
+			"bottle.py:2747",
+			"bottle.py:2742"
+		]
+	},
+	{
+		"repo": "msiemens/tinydb",
+		"revision": "378f4af53c4f02fa70228fc21e2658fc2ec7c2db",
+		"goals": [
+			"tinydb/table.py:140",
+			"tinydb/table.py:250",
+			"tinydb/table.py:463",
+			"tinydb/table.py:663",
+			"tinydb/table.py:621",
+			"tinydb/database.py:111"
+		]
+	},
+	{
+		"repo": "hynek/structlog",
+		"revision": "3403c4e52671e1945ba2cd354f5b69589c17ef38",
+		"goals": [
+			"src/structlog/_config.py:117",
+			"src/structlog/_config.py:205",
+			"src/structlog/_config.py:158"
+		]
+	},
+	{
+		"repo": "dbader/schedule",
+		"revision": "82a43db1b938d8fdf60103bd41f329e06c8d3651",
+		"goals": [
+			"schedule/__init__.py:843",
+			"schedule/__init__.py:850",
+			"schedule/__init__.py:644",
+			"schedule/__init__.py:471",
+			"schedule/__init__.py:871"
+		]
+	},
+	{
+		"repo": "stripe/stripe-python",
+		"revision": "5cf9510ea9185b7de432a446f798707e8fa7d475",
+		"goals": [
+			"stripe/_customer_service.py:327",
+			"stripe/_customer_service.py:289",
+			"stripe/_customer_service.py:147",
+			"stripe/_payment_intent_service.py:119",
+			"stripe/_stripe_client.py:229"
+		]
+	},
+	{
+		"repo": "more-itertools/more-itertools",
+		"revision": "a49d0c5db3087f8788b0c0c9cf11769e1240850d",
+		"goals": [
+			"more_itertools/more.py:215",
+			"more_itertools/more.py:1039",
+			"more_itertools/more.py:253",
+			"more_itertools/more.py:626"
+		]
+	},
+	{
+		"repo": "aio-libs/yarl",
+		"revision": "b262cbb805b5120e139fdb6675368bc2ac5c7a22",
+		"goals": [
+			"yarl/_url.py:1162",
+			"yarl/_url.py:2798",
+			"yarl/_url.py:2455",
+			"yarl/_url.py:2532",
+			"yarl/_url.py:2414"
+		]
+	},
+	{
+		"repo": "pallets-eco/flask-sqlalchemy",
+		"revision": "80ac6ef26bd12a6b5472a494d541a7d2442a38a4",
+		"goals": [
+			"src/flask_sqlalchemy/extension.py:293",
+			"src/flask_sqlalchemy/extension.py:885",
+			"src/flask_sqlalchemy/extension.py:804",
+			"src/flask_sqlalchemy/extension.py:741"
+		]
+	},
+	{
+		"repo": "dpgaspar/Flask-AppBuilder",
+		"revision": "7c0f7ccae1afc300f12144c9df9eddfb1df2f775",
+		"goals": [
+			"flask_appbuilder/base.py:342",
+			"flask_appbuilder/base.py:142",
+			"flask_appbuilder/base.py:552",
+			"flask_appbuilder/cli.py:66"
+		]
+	},
+	{
+		"repo": "fastapiutils/fastapi-utils",
+		"revision": "e9e7e2c834d703503a3bf5d5605db6232dd853b9",
+		"goals": [
+			"fastapi_utils/cbv.py:32",
+			"fastapi_utils/tasks.py:36",
+			"fastapi_utils/session.py:70",
+			"fastapi_utils/timing.py:29",
+			"fastapi_utils/openapi.py:7"
+		]
+	}
+]

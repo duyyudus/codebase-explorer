@@ -1,0 +1,137 @@
+[
+	{
+		"repo": "danny-avila/rag_api",
+		"revision": "1630f48ad8f925ba362bf5e60dc6ee45d8c1d289",
+		"goals": [
+			"app/routes/document_routes.py:1276",
+			"app/routes/document_routes.py:1455",
+			"app/routes/document_routes.py:556",
+			"app/routes/document_routes.py:1551",
+			"app/routes/document_routes.py:496"
+		]
+	},
+	{
+		"repo": "HKUDS/LightRAG",
+		"revision": "df498b73c5f8717f5ec8dcc4adbc1c680a918d17",
+		"goals": [
+			"lightrag/lightrag.py:3406",
+			"lightrag/lightrag.py:6797",
+			"lightrag/api/routers/query_routes.py:599",
+			"lightrag/api/routers/query_routes.py:914",
+			"lightrag/api/routers/document_routes.py:5803",
+			"lightrag/api/routers/document_routes.py:6194"
+		]
+	},
+	{
+		"repo": "invoke-ai/InvokeAI",
+		"revision": "2eda40d7bb34df9e69d83697e2f475587ce9baee",
+		"goals": [
+			"invokeai/app/api/routers/session_queue.py:275",
+			"invokeai/app/api/routers/images.py:112",
+			"invokeai/app/api/routers/images.py:624",
+			"invokeai/app/api/routers/workflows.py:196",
+			"invokeai/app/api/routers/model_manager.py:1133"
+		]
+	},
+	{
+		"repo": "Chainlit/chainlit",
+		"revision": "190ea74239d9e84b26e7c91bc2882dd038942564",
+		"goals": [
+			"backend/chainlit/cli/__init__.py:176",
+			"backend/chainlit/callbacks.py:145",
+			"backend/chainlit/callbacks.py:194",
+			"backend/chainlit/message.py:335",
+			"backend/chainlit/message.py:177"
+		]
+	},
+	{
+		"repo": "dgtlmoon/changedetection.io",
+		"revision": "1100968e9abaffc98df47efcf6005b6b87d5717c",
+		"goals": [
+			"changedetectionio/blueprint/watchlist/__init__.py:50",
+			"changedetectionio/blueprint/ui/edit.py:137",
+			"changedetectionio/blueprint/ui/diff.py:95",
+			"changedetectionio/api/Watch.py:412",
+			"changedetectionio/api/Watch.py:87"
+		]
+	},
+	{
+		"repo": "jd/tenacity",
+		"revision": "c3d8c5d4e54d2a2e9a05ee2e712cd924b9a3e4e8",
+		"goals": [
+			"tenacity/__init__.py:773",
+			"tenacity/__init__.py:381",
+			"tenacity/__init__.py:436",
+			"tenacity/__init__.py:288"
+		]
+	},
+	{
+		"repo": "arrow-py/arrow",
+		"revision": "2224255c4acc594d734cef0bbc83360452a67983",
+		"goals": [
+			"arrow/api.py:83",
+			"arrow/api.py:92",
+			"arrow/arrow.py:1057",
+			"arrow/arrow.py:996",
+			"arrow/arrow.py:1133",
+			"arrow/arrow.py:1105"
+		]
+	},
+	{
+		"repo": "marshmallow-code/marshmallow",
+		"revision": "af53a62edab7ae500662c3fcd0d624c8cb1dbfca",
+		"goals": [
+			"src/marshmallow/schema.py:548",
+			"src/marshmallow/schema.py:581",
+			"src/marshmallow/schema.py:707",
+			"src/marshmallow/schema.py:738",
+			"src/marshmallow/schema.py:815",
+			"src/marshmallow/schema.py:454"
+		]
+	},
+	{
+		"repo": "paramiko/paramiko",
+		"revision": "e93073265bd7d3347ccf9f04fc1d37708edf5ea2",
+		"goals": [
+			"paramiko/client.py:214",
+			"paramiko/client.py:506",
+			"paramiko/client.py:588",
+			"paramiko/sftp_client.py:729",
+			"paramiko/sftp_client.py:803"
+		]
+	},
+	{
+		"repo": "pyinvoke/invoke",
+		"revision": "c196410b623a18e3d62692ad23c348b7963dda34",
+		"goals": [
+			"invoke/tasks.py:289",
+			"invoke/context.py:108",
+			"invoke/context.py:131",
+			"invoke/program.py:355",
+			"invoke/__init__.py:36"
+		]
+	},
+	{
+		"repo": "coleifer/peewee",
+		"revision": "9f39aa8de6bbcac21e4ff93e3e2a5844585428aa",
+		"goals": [
+			"peewee.py:3802",
+			"peewee.py:4137",
+			"peewee.py:7848",
+			"peewee.py:7778",
+			"peewee.py:8024",
+			"peewee.py:7926"
+		]
+	},
+	{
+		"repo": "beetbox/beets",
+		"revision": "06292a248efad2a4b1e7312068311743f7212589",
+		"goals": [
+			"beets/ui/__init__.py:1056",
+			"beets/ui/commands/import_/__init__.py:118",
+			"beets/ui/commands/list.py:34",
+			"beets/ui/commands/modify.py:203",
+			"beets/ui/commands/update.py:175"
+		]
+	}
+]

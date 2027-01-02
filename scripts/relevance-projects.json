@@ -1,0 +1,72 @@
+[
+	{
+		"repo": "PrefectHQ/prefect",
+		"revision": "5415af5af2a916faf8cec1514e42f95af41a7dd2",
+		"goals": [
+			"src/prefect/server/api/flows.py:26",
+			"src/prefect/server/api/flows.py:109",
+			"src/prefect/server/api/flow_runs.py:117",
+			"src/prefect/server/api/flow_runs.py:383",
+			"src/prefect/server/api/flow_runs.py:835",
+			"src/prefect/server/api/deployments.py:116",
+			"src/prefect/server/api/deployments.py:980"
+		]
+	},
+	{
+		"repo": "chroma-core/chroma",
+		"revision": "de23e66316caa9edbc571427c9d9e617a8abf458",
+		"goals": [
+			"chromadb/server/fastapi/__init__.py:742",
+			"chromadb/server/fastapi/__init__.py:812",
+			"chromadb/server/fastapi/__init__.py:873",
+			"chromadb/server/fastapi/__init__.py:1173",
+			"chromadb/server/fastapi/__init__.py:1455"
+		]
+	},
+	{
+		"repo": "huggingface/text-generation-inference",
+		"revision": "b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed",
+		"goals": [
+			"server/text_generation_server/cli.py:42",
+			"server/text_generation_server/cli.py:135",
+			"server/text_generation_server/cli.py:339"
+		]
+	},
+	{
+		"repo": "freqtrade/freqtrade",
+		"revision": "c09558cf2dedba07e7b8baed327f86dce0eee35f",
+		"goals": [
+			"freqtrade/main.py:32",
+			"freqtrade/rpc/api_server/api_trading.py:47",
+			"freqtrade/rpc/api_server/api_trading.py:81",
+			"freqtrade/rpc/api_server/api_trading.py:158",
+			"freqtrade/rpc/api_server/api_trading.py:168",
+			"freqtrade/rpc/api_server/api_trading.py:323",
+			"freqtrade/rpc/api_server/api_trading.py:328"
+		]
+	},
+	{
+		"repo": "argilla-io/argilla",
+		"revision": "5338519accb13ae422f8bf9c0642651c249c49af",
+		"goals": [
+			"argilla-server/src/argilla_server/api/handlers/v1/datasets/datasets.py:76",
+			"argilla-server/src/argilla_server/api/handlers/v1/datasets/datasets.py:137",
+			"argilla-server/src/argilla_server/api/handlers/v1/datasets/datasets.py:198",
+			"argilla-server/src/argilla_server/api/handlers/v1/datasets/records.py:212",
+			"argilla-server/src/argilla_server/api/handlers/v1/datasets/records.py:345",
+			"argilla-server/src/argilla_server/api/handlers/v1/records.py:95"
+		]
+	},
+	{
+		"repo": "langflow-ai/langflow",
+		"revision": "f34206cffebd6b63451631dd6329fe91d1ca3a6f",
+		"goals": [
+			"src/backend/base/langflow/api/v1/flows.py:376",
+			"src/backend/base/langflow/api/v1/flows.py:453",
+			"src/backend/base/langflow/api/v1/flows.py:622",
+			"src/backend/base/langflow/api/v1/flows.py:713",
+			"src/backend/base/langflow/api/v1/endpoints.py:1297",
+			"src/backend/base/langflow/api/v1/endpoints.py:1362"
+		]
+	}
+]

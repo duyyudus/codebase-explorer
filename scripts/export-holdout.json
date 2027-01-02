@@ -1,0 +1,94 @@
+[
+	{
+		"repo": "postmanlabs/httpbin",
+		"revision": "d6828c353b94f8a8408b1963c6c568fb4709f3f7",
+		"goals": [
+			"httpbin/core.py:442",
+			"httpbin/core.py:520",
+			"httpbin/core.py:370",
+			"httpbin/core.py:402",
+			"httpbin/core.py:492",
+			"httpbin/core.py:698"
+		]
+	},
+	{
+		"repo": "pytoolz/toolz",
+		"revision": "451af60dec590a6010e2babdbf391ea8f815122f",
+		"goals": [
+			"toolz/itertoolz.py:71",
+			"toolz/itertoolz.py:662",
+			"toolz/functoolz.py:699",
+			"toolz/functoolz.py:652",
+			"toolz/dicttoolz.py:19",
+			"toolz/dicttoolz.py:303"
+		]
+	},
+	{
+		"repo": "pyparsing/pyparsing",
+		"revision": "0c614e2d8a1d0d15e7b88b577dc71d0280210b0e",
+		"goals": [
+			"pyparsing/core.py:1301",
+			"pyparsing/core.py:2263",
+			"pyparsing/core.py:1377",
+			"pyparsing/core.py:1540",
+			"pyparsing/helpers.py:211",
+			"pyparsing/helpers.py:991"
+		]
+	},
+	{
+		"repo": "pudo/dataset",
+		"revision": "db592cc041014762bba55fd544e982170831f227",
+		"goals": [
+			"dataset/__init__.py:27",
+			"dataset/table.py:134",
+			"dataset/table.py:718",
+			"dataset/table.py:323",
+			"dataset/database.py:349"
+		]
+	},
+	{
+		"repo": "frol/flask-restplus-server-example",
+		"revision": "53a3a156cc9df414537860ed677bd0cc98dd2271",
+		"goals": [
+			"app/modules/teams/resources.py:36",
+			"app/modules/teams/resources.py:49",
+			"app/modules/teams/resources.py:162",
+			"app/modules/users/resources.py:48"
+		]
+	},
+	{
+		"repo": "simonw/sqlite-utils",
+		"revision": "ede1f8ff4d8b0c3de3559bebe92ee57c2d2bc564",
+		"goals": [
+			"sqlite_utils/cli.py:1405",
+			"sqlite_utils/cli.py:2050",
+			"sqlite_utils/cli.py:2166",
+			"sqlite_utils/cli.py:2405",
+			"sqlite_utils/cli.py:2789",
+			"sqlite_utils/db.py:4838"
+		]
+	},
+	{
+		"repo": "python-humanize/humanize",
+		"revision": "7eb13c93afd33ad312d379383308c93bbd44bd1e",
+		"goals": [
+			"src/humanize/time.py:260",
+			"src/humanize/time.py:476",
+			"src/humanize/filesize.py:39",
+			"src/humanize/number.py:144",
+			"src/humanize/number.py:224"
+		]
+	},
+	{
+		"repo": "Netflix/lemur",
+		"revision": "3a3c2c201d42db0eed06e79297eb8dc252c39288",
+		"goals": [
+			"lemur/certificates/views.py:268",
+			"lemur/certificates/views.py:391",
+			"lemur/certificates/views.py:555",
+			"lemur/certificates/views.py:1538",
+			"lemur/certificates/views.py:1672",
+			"lemur/auth/views.py:410"
+		]
+	}
+]

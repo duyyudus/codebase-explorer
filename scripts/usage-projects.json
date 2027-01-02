@@ -1,0 +1,73 @@
+[
+	{
+		"repo": "fastapi/fastapi",
+		"revision": "f36b866a78e6593d2d29ea61cf679a543ea81cb7",
+		"goals": [
+			"fastapi/applications.py:1207",
+			"fastapi/applications.py:1239",
+			"fastapi/applications.py:1593",
+			"fastapi/routing.py:438",
+			"fastapi/dependencies/utils.py:775"
+		]
+	},
+	{
+		"repo": "Healthchecks/healthchecks",
+		"revision": "5be35706cf0a054fab1aff4d52ec3aa1e9a97ebc",
+		"goals": [
+			"hc/api/views.py:199",
+			"hc/api/views.py:266",
+			"hc/api/views.py:462",
+			"hc/api/views.py:487",
+			"hc/api/views.py:570",
+			"hc/api/views.py:597"
+		]
+	},
+	{
+		"repo": "abetlen/llama-cpp-python",
+		"revision": "c4efd1b38fdf97a6c6c132ae5fa8c80f6bfbd400",
+		"goals": [
+			"llama_cpp/server/app.py:303",
+			"llama_cpp/server/app.py:366",
+			"llama_cpp/server/app.py:408",
+			"llama_cpp/server/app.py:535"
+		]
+	},
+	{
+		"repo": "PrefectHQ/marvin",
+		"revision": "aff2d3e3d4805aeb7e02600863b88b41b8ecd5f2",
+		"goals": [
+			"src/marvin/fns/run.py:144",
+			"src/marvin/fns/extract.py:87",
+			"src/marvin/fns/generate.py:95",
+			"src/marvin/fns/classify.py:203"
+		]
+	},
+	{
+		"repo": "BerriAI/litellm",
+		"revision": "3a9adf2d93c410b4872e6293d731121d0e5ae83b",
+		"goals": [
+			"litellm/proxy/proxy_server.py:14601",
+			"litellm/proxy/proxy_server.py:15110",
+			"litellm/proxy/proxy_server.py:15245",
+			"litellm/proxy/proxy_server.py:15410",
+			"litellm/proxy/proxy_server.py:15896"
+		]
+	},
+	{
+		"repo": "remsky/Kokoro-FastAPI",
+		"revision": "1f1f67f5e61cae42f90a90651779d773defe88ac",
+		"goals": [
+			"api/src/routers/openai_compatible.py:305",
+			"api/src/routers/openai_compatible.py:584",
+			"api/src/routers/openai_compatible.py:734",
+			"api/src/routers/openai_compatible.py:770",
+			"api/src/routers/development.py:91",
+			"api/src/routers/development.py:211"
+		]
+	},
+	{
+		"repo": "matatonic/openedai-speech",
+		"revision": "31f033595a814cdde0f2c08952a17c5f0935f296",
+		"goals": ["speech.py:179"]
+	}
+]

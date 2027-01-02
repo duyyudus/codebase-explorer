@@ -1,0 +1,94 @@
+[
+	{
+		"repo": "mealie-recipes/mealie",
+		"revision": "082bf51b9bbb419ac75a3b7f94abbd7e2182564e",
+		"goals": [
+			"mealie/routes/recipe/recipe_crud_routes.py:247",
+			"mealie/routes/recipe/recipe_crud_routes.py:687",
+			"mealie/routes/recipe/recipe_crud_routes.py:601",
+			"mealie/routes/households/controller_mealplan.py:145",
+			"mealie/routes/households/controller_shopping_lists.py:189",
+			"mealie/routes/households/controller_shopping_lists.py:267"
+		]
+	},
+	{
+		"repo": "lnbits/lnbits",
+		"revision": "6c6e68640d0960972a6a6cdda5a1be8f5042427f",
+		"goals": [
+			"lnbits/core/views/payment_api.py:296",
+			"lnbits/core/views/payment_api.py:112",
+			"lnbits/core/views/payment_api.py:513",
+			"lnbits/core/views/wallet_api.py:259",
+			"lnbits/core/views/lnurl_api.py:155"
+		]
+	},
+	{
+		"repo": "Skyvern-AI/skyvern",
+		"revision": "f8075bdc39663d5f6e30a2aea7fa22d37805cf2d",
+		"goals": [
+			"skyvern/forge/sdk/routes/agent_protocol.py:528",
+			"skyvern/forge/sdk/routes/agent_protocol.py:924",
+			"skyvern/forge/sdk/routes/agent_protocol.py:1096",
+			"skyvern/forge/sdk/routes/agent_protocol.py:1502",
+			"skyvern/forge/sdk/routes/browser_sessions.py:353",
+			"skyvern/forge/sdk/routes/run_blocks.py:175"
+		]
+	},
+	{
+		"repo": "cookiecutter/cookiecutter",
+		"revision": "c88fbe921c97c58b65f1883ba90a0ab53cc91b34",
+		"goals": [
+			"cookiecutter/cli.py:171",
+			"cookiecutter/main.py:29",
+			"cookiecutter/generate.py:126",
+			"cookiecutter/generate.py:327"
+		]
+	},
+	{
+		"repo": "locustio/locust",
+		"revision": "d8b5f7ebeb5d4246448a16ddd407661886975575",
+		"goals": [
+			"locust/main.py:154",
+			"locust/clients.py:141",
+			"locust/env.py:132",
+			"locust/env.py:168",
+			"locust/user/task.py:53"
+		]
+	},
+	{
+		"repo": "simonw/llm",
+		"revision": "57caccaf48cd7cac0db6b8c20d38d2d24bb1e077",
+		"goals": [
+			"llm/cli.py:714",
+			"llm/cli.py:1251",
+			"llm/cli.py:1601",
+			"llm/cli.py:3423",
+			"llm/cli.py:1888",
+			"llm/cli.py:3341"
+		]
+	},
+	{
+		"repo": "celery/celery",
+		"revision": "a81ddb86eb84ee395cc776ee18caa4b226ffcfc5",
+		"goals": [
+			"celery/app/base.py:652",
+			"celery/app/base.py:1040",
+			"celery/app/task.py:575",
+			"celery/app/task.py:588",
+			"celery/result.py:191",
+			"celery/bin/worker.py:340"
+		]
+	},
+	{
+		"repo": "tortoise/tortoise-orm",
+		"revision": "031aaead664effde827f4f98307b6f7f8c4f39e1",
+		"goals": [
+			"tortoise/__init__.py:283",
+			"tortoise/__init__.py:501",
+			"tortoise/models.py:1171",
+			"tortoise/models.py:1421",
+			"tortoise/models.py:1564",
+			"tortoise/models.py:1618"
+		]
+	}
+]

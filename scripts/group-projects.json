@@ -1,0 +1,48 @@
+[
+	{
+		"repo": "fastapi-users/fastapi-users",
+		"revision": "e9c57ff7ff2fd385bb0f6f795b524e9736b64290",
+		"goals": [
+			"fastapi_users/router/auth.py:49",
+			"fastapi_users/router/auth.py:83",
+			"fastapi_users/router/register.py:49",
+			"fastapi_users/router/users.py:46",
+			"fastapi_users/router/users.py:87",
+			"fastapi_users/router/users.py:217"
+		]
+	},
+	{
+		"repo": "Netflix/dispatch",
+		"revision": "dd2837e82a0bf5565b1b4b4b91ea30b7262d4061",
+		"goals": [
+			"src/dispatch/incident/views.py:77",
+			"src/dispatch/incident/views.py:118",
+			"src/dispatch/incident/views.py:189",
+			"src/dispatch/incident/views.py:257",
+			"src/dispatch/task/views.py:53",
+			"src/dispatch/project/views.py:40",
+			"src/dispatch/service/views.py:38"
+		]
+	},
+	{
+		"repo": "fastapi/sqlmodel",
+		"revision": "7122aa77a962fe9d24364888511e07685f17798d",
+		"goals": [
+			"docs_src/tutorial/fastapi/delete/tutorial001.py:51",
+			"docs_src/tutorial/fastapi/delete/tutorial001.py:61",
+			"docs_src/tutorial/fastapi/delete/tutorial001.py:68",
+			"docs_src/tutorial/fastapi/delete/tutorial001.py:77",
+			"docs_src/tutorial/fastapi/delete/tutorial001.py:91"
+		]
+	},
+	{
+		"repo": "pypa/pip",
+		"revision": "40ddf7f6968f121bc7289485127048ec9d6fc74a",
+		"goals": ["src/pip/__main__.py", "src/pip/_internal/cli/main.py:46"]
+	},
+	{
+		"repo": "libuv/libuv",
+		"revision": "5c835737a164b853ab290ba3aa33ae3a5be6e898",
+		"goals": ["docs/code/helloworld/main.c", "docs/code/tcp-echo-server/main.c"]
+	}
+]

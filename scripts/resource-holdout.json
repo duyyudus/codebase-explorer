@@ -1,0 +1,42 @@
+[
+	{
+		"repo": "mem0ai/mem0",
+		"revision": "2b62faba6575f8a100f380e42c2011c6121cbdef",
+		"goals": [
+			"server/main.py:368",
+			"server/main.py:412",
+			"server/main.py:444",
+			"server/main.py:453",
+			"server/main.py:488",
+			"server/main.py:516"
+		]
+	},
+	{
+		"repo": "deepset-ai/hayhooks",
+		"revision": "8e24a3ad67fdbab5f46d3e5abb1f3cc6aaec2504",
+		"goals": [
+			"src/hayhooks/server/routers/deploy.py:112",
+			"src/hayhooks/server/routers/deploy.py:151",
+			"src/hayhooks/server/routers/status.py:62",
+			"src/hayhooks/server/routers/status.py:133",
+			"src/hayhooks/server/routers/undeploy.py:26"
+		]
+	},
+	{
+		"repo": "assafelovic/gpt-researcher",
+		"revision": "4ba90d3d7280a5696f562b0bb24da476171c432f",
+		"goals": [
+			"backend/server/app.py:187",
+			"backend/server/app.py:194",
+			"backend/server/app.py:338",
+			"backend/server/app.py:382",
+			"backend/server/app.py:409",
+			"backend/server/app.py:438"
+		]
+	},
+	{
+		"repo": "Unstructured-IO/unstructured-api",
+		"revision": "0526fee1aa294e435d91a188f5070681b874e913",
+		"goals": ["prepline_general/api/general.py:655"]
+	}
+]

@@ -1,0 +1,84 @@
+[
+	{
+		"repo": "fastapi/typer",
+		"revision": "a5823002313021dc32e2848a6e69e5703dbd82da",
+		"goals": [
+			"typer/main.py:742",
+			"typer/main.py:904",
+			"typer/main.py:1122",
+			"typer/main.py:1162",
+			"typer/main.py:1645"
+		]
+	},
+	{
+		"repo": "encode/databases",
+		"revision": "ae3fb16f40201d9ed0ed31bea31a289127169568",
+		"goals": [
+			"databases/core.py:104",
+			"databases/core.py:129",
+			"databases/core.py:168",
+			"databases/core.py:193",
+			"databases/core.py:225"
+		]
+	},
+	{
+		"repo": "mkdocs/mkdocs",
+		"revision": "2862536793b3c67d9d83c33e0dd6d50a791928f8",
+		"goals": [
+			"mkdocs/commands/build.py:249",
+			"mkdocs/commands/serve.py:20",
+			"mkdocs/commands/gh_deploy.py:100",
+			"mkdocs/commands/new.py:29"
+		]
+	},
+	{
+		"repo": "Textualize/rich",
+		"revision": "7d1483398facc2a90e7dd247cf5a355980fb2d97",
+		"goals": [
+			"rich/console.py:1090",
+			"rich/console.py:1288",
+			"rich/console.py:1646",
+			"rich/console.py:1941"
+		]
+	},
+	{
+		"repo": "simonw/datasette",
+		"revision": "fa8ff0888421c6a68da33ac223072d0afbbc7462",
+		"goals": [
+			"datasette/app.py:890",
+			"datasette/app.py:1041",
+			"datasette/app.py:2549",
+			"datasette/app.py:2943",
+			"datasette/app.py:3686"
+		]
+	},
+	{
+		"repo": "LibreTranslate/LibreTranslate",
+		"revision": "f449fcf0f20d73f2faa67093b556a1841e010d97",
+		"goals": [
+			"libretranslate/app.py:578",
+			"libretranslate/app.py:908",
+			"libretranslate/app.py:1100"
+		]
+	},
+	{
+		"repo": "PrefectHQ/fastmcp",
+		"revision": "93c8fc229b8c7e851835d70669ee66aa693537d5",
+		"goals": [
+			"fastmcp_slim/fastmcp/server/server.py:1778",
+			"fastmcp_slim/fastmcp/server/server.py:2392",
+			"fastmcp_slim/fastmcp/server/server.py:2508",
+			"fastmcp_slim/fastmcp/server/server.py:2668"
+		]
+	},
+	{
+		"repo": "UKPLab/sentence-transformers",
+		"revision": "a664e91a001764b7ec2e9cc5fe90d0f3d7a4c0ea",
+		"goals": [
+			"sentence_transformers/sentence_transformer/model.py:348",
+			"sentence_transformers/sentence_transformer/model.py:511",
+			"sentence_transformers/sentence_transformer/model.py:770",
+			"sentence_transformers/sentence_transformer/model.py:1070"
+		]
+	}
+]

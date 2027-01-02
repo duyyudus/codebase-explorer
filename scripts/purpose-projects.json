@@ -1,0 +1,64 @@
+[
+	{
+		"repo": "pallets/markupsafe",
+		"revision": "4e111271b1494995708a9e878a10829b5e10c7ba",
+		"goals": [
+			"src/markupsafe/__init__.py:24",
+			"src/markupsafe/__init__.py:48",
+			"src/markupsafe/__init__.py:64"
+		]
+	},
+	{
+		"repo": "pydantic/pydantic",
+		"revision": "d256529ea16f1bc3baf881d61d1838e50be341cb",
+		"goals": [
+			"pydantic/main.py:432",
+			"pydantic/main.py:498",
+			"pydantic/main.py:567",
+			"pydantic/main.py:709",
+			"pydantic/main.py:763"
+		]
+	},
+	{
+		"repo": "encode/httpcore",
+		"revision": "10a658221deb38a4c5b16db55ab554b0bf731707",
+		"goals": [
+			"httpcore/_api.py:10",
+			"httpcore/_api.py:51",
+			"httpcore/_sync/connection_pool.py:199",
+			"httpcore/_async/connection_pool.py:199"
+		]
+	},
+	{
+		"repo": "roboflow/supervision",
+		"revision": "e69d216baf851376737a9d07c71ab37942a226c0",
+		"goals": [
+			"src/supervision/detection/core.py:394",
+			"src/supervision/detection/core.py:850",
+			"src/supervision/detection/core.py:2552",
+			"src/supervision/detection/core.py:3665",
+			"src/supervision/annotators/core.py:531"
+		]
+	},
+	{
+		"repo": "ahmetoner/whisper-asr-webservice",
+		"revision": "6624142707e1772727e9f97bbd9b3912fcfe9cd7",
+		"goals": [
+			"app/openai_api.py:173",
+			"app/openai_api.py:217",
+			"app/webservice.py:181",
+			"app/webservice.py:246"
+		]
+	},
+	{
+		"repo": "speaches-ai/speaches",
+		"revision": "993994f7984bf3fe9655b267448328cf66fccb42",
+		"goals": [
+			"src/speaches/routers/stt.py:63",
+			"src/speaches/routers/stt.py:124",
+			"src/speaches/routers/speech.py:86",
+			"src/speaches/routers/models.py:84",
+			"src/speaches/routers/models.py:28"
+		]
+	}
+]

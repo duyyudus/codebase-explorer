@@ -1,0 +1,79 @@
+[
+	{
+		"repo": "encode/starlette",
+		"revision": "a82d6354056b4a4e6454d95868677077b7fbb60d",
+		"goals": [
+			"starlette/applications.py:89",
+			"starlette/applications.py:92",
+			"starlette/applications.py:98",
+			"starlette/applications.py:116"
+		]
+	},
+	{
+		"repo": "pallets/click",
+		"revision": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
+		"goals": [
+			"src/click/core.py:1345",
+			"src/click/core.py:1382",
+			"src/click/core.py:1847",
+			"src/click/core.py:1930"
+		]
+	},
+	{
+		"repo": "django/djangoproject.com",
+		"revision": "c3b014683d670f4834d68d854455e7d9bd92b52b",
+		"goals": [
+			"accounts/views.py:30",
+			"accounts/views.py:40",
+			"aggregator/views.py:11",
+			"aggregator/views.py:46",
+			"aggregator/views.py:59",
+			"aggregator/views.py:88",
+			"contact/views.py:13"
+		]
+	},
+	{
+		"repo": "pallets/itsdangerous",
+		"revision": "672971d66a2ef9f85151e53283113f33d642dabd",
+		"goals": [
+			"src/itsdangerous/serializer.py:309",
+			"src/itsdangerous/serializer.py:328",
+			"src/itsdangerous/signer.py:222",
+			"src/itsdangerous/signer.py:244"
+		]
+	},
+	{
+		"repo": "psf/requests",
+		"revision": "c184a0aa7339f34552864ca8adcd1b9b5191e9ea",
+		"goals": [
+			"src/requests/api.py:24",
+			"src/requests/api.py:74",
+			"src/requests/api.py:117",
+			"src/requests/sessions.py:557",
+			"src/requests/sessions.py:752"
+		]
+	},
+	{
+		"repo": "pallets/jinja",
+		"revision": "b09c8735acaa4c2672efd24a254c417c161c0ded",
+		"goals": [
+			"src/jinja2/environment.py:731",
+			"src/jinja2/environment.py:981",
+			"src/jinja2/environment.py:1089",
+			"src/jinja2/environment.py:1272",
+			"src/jinja2/environment.py:1323"
+		]
+	},
+	{
+		"repo": "encode/uvicorn",
+		"revision": "2a9369d442e16d565f51f70d3520dfd7cfcbc87b",
+		"goals": [
+			"uvicorn/main.py:421",
+			"uvicorn/main.py:533",
+			"uvicorn/server.py:86",
+			"uvicorn/server.py:89",
+			"uvicorn/server.py:116",
+			"uvicorn/server.py:285"
+		]
+	}
+]

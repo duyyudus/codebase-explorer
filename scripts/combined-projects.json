@@ -1,0 +1,114 @@
+[
+	{
+		"repo": "ollama/ollama-python",
+		"revision": "93430ada283e8ea069ee157c749fd3985a6cda34",
+		"goals": [
+			"ollama/_client.py:260",
+			"ollama/_client.py:351",
+			"ollama/_client.py:444",
+			"ollama/_client.py:507",
+			"ollama/_client.py:613",
+			"ollama/_client.py:675"
+		]
+	},
+	{
+		"repo": "fastapi/asyncer",
+		"revision": "b20005fba3713e3b46792540983db3bc061456a2",
+		"goals": [
+			"asyncer/_main.py:77",
+			"asyncer/_main.py:173",
+			"asyncer/_main.py:192",
+			"asyncer/_main.py:246",
+			"asyncer/_main.py:317"
+		]
+	},
+	{
+		"repo": "encode/broadcaster",
+		"revision": "6b3ea71d4f8fb038fa7d357a1fb3750d58ac614d",
+		"goals": [
+			"broadcaster/_base.py:69",
+			"broadcaster/_base.py:73",
+			"broadcaster/_base.py:86",
+			"broadcaster/_base.py:90"
+		]
+	},
+	{
+		"repo": "Delgan/loguru",
+		"revision": "cc5d4bf3583700004683b552faa60cda9252bf47",
+		"goals": [
+			"loguru/_logger.py:279",
+			"loguru/_logger.py:1085",
+			"loguru/_logger.py:1503",
+			"loguru/_logger.py:2227",
+			"loguru/_logger.py:2257"
+		]
+	},
+	{
+		"repo": "python-pillow/Pillow",
+		"revision": "06a430c08c6c034cce001f96347f5a3b1500f5a7",
+		"goals": [
+			"src/PIL/Image.py:1035",
+			"src/PIL/Image.py:2393",
+			"src/PIL/Image.py:2657",
+			"src/PIL/Image.py:3310",
+			"src/PIL/Image.py:3693"
+		]
+	},
+	{
+		"repo": "aio-libs/aiohttp",
+		"revision": "92a37d0da5b23ec0afdba474e18e09e54d00bc5f",
+		"goals": [
+			"aiohttp/client.py:503",
+			"aiohttp/client.py:1012",
+			"aiohttp/client.py:1376",
+			"aiohttp/client.py:1406",
+			"aiohttp/web.py:429",
+			"aiohttp/web_urldispatcher.py:1136"
+		]
+	},
+	{
+		"repo": "elastic/elasticsearch-py",
+		"revision": "731e43f9a2e4dd8f82db419cdb740611ea56126d",
+		"goals": [
+			"elasticsearch/_sync/client/__init__.py:577",
+			"elasticsearch/_sync/client/__init__.py:1378",
+			"elasticsearch/_sync/client/__init__.py:2520",
+			"elasticsearch/_sync/client/__init__.py:3075",
+			"elasticsearch/_sync/client/__init__.py:4981"
+		]
+	},
+	{
+		"repo": "gradio-app/gradio",
+		"revision": "9482133f6e64dfa87af9af30e16c01a877c60395",
+		"goals": [
+			"gradio/blocks.py:2593",
+			"gradio/blocks.py:2942",
+			"gradio/blocks.py:3043",
+			"gradio/interface.py:84"
+		]
+	},
+	{
+		"repo": "open-webui/pipelines",
+		"revision": "c7121bd904c15954b458eb2184ba77c379936284",
+		"goals": [
+			"main.py:332",
+			"main.py:389",
+			"main.py:419",
+			"main.py:597",
+			"main.py:629",
+			"main.py:661"
+		]
+	},
+	{
+		"repo": "TransformerOptimus/SuperAGI",
+		"revision": "c3c1982e7bd6a11cfed53c5a193ea502f924b1b6",
+		"goals": [
+			"superagi/controllers/agent.py:61",
+			"superagi/controllers/agent.py:168",
+			"superagi/controllers/agent.py:333",
+			"superagi/controllers/agent_execution.py:66",
+			"superagi/controllers/agent_execution.py:153",
+			"superagi/controllers/agent_execution.py:297"
+		]
+	}
+]

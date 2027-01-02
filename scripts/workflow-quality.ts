@@ -24,6 +24,13 @@ const targets = {
 		"src/llama-sampler.cpp:904",
 	],
 };
+// Alternative implementations verified separately. Preserve the original exact score.
+const equivalent: Record<string, string[]> = {
+	"main.py:186": ["backend/yudus_chat/main.py:299"],
+	"convert_hf_to_gguf.py:192": ["convert_hf_to_gguf.py:341"],
+	"tools/quantize/main.cpp:3": ["tools/quantize/quantize.cpp:607"],
+	"src/llama-sampler.cpp:904": ["common/sampling.cpp:616"],
+};
 export function quality(guide: Guide, project: string, order: number[]) {
 	if (project !== "native" && project !== "chat")
 		throw Error("Expected native or chat");
@@ -37,7 +44,19 @@ export function quality(guide: Guide, project: string, order: number[]) {
 	);
 	return {
 		ranks,
-		found: ranks.filter(Boolean).length,
+		found: targets[project].filter((t) =>
+			list.some(({ entry: e }) =>
+				("/" + e.path + ":" + e.line).endsWith("/" + t),
+			),
+		).length,
+		taskHits: targets[project].filter((t) =>
+			order.slice(0, 8).some((i) => {
+				const e = list[i].entry;
+				return [t, ...(equivalent[t] ?? [])].some((site) =>
+					("/" + e.path + ":" + e.line).endsWith("/" + site),
+				);
+			}),
+		).length,
 		top8: ranks.filter((n) => n > 0 && n <= 8).length,
 		first: order.slice(0, 8).map((i) => list[i].title),
 	};

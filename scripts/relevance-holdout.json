@@ -1,0 +1,50 @@
+[
+	{
+		"repo": "open-webui/open-webui",
+		"revision": "8f8ff29b4c6e869049ccc915b2d73ab5ff3f03d4",
+		"goals": [
+			"backend/open_webui/main.py:1100",
+			"backend/open_webui/routers/chats.py:394",
+			"backend/open_webui/routers/chats.py:927",
+			"backend/open_webui/routers/chats.py:1613",
+			"backend/open_webui/routers/chats.py:1652",
+			"backend/open_webui/routers/files.py:394",
+			"backend/open_webui/routers/models.py:276"
+		]
+	},
+	{
+		"repo": "langchain-ai/langserve",
+		"revision": "27e57afeda13007a7f4e007c5d1f5e8489963aa4",
+		"goals": [
+			"langserve/server.py:248",
+			"langserve/api_handler.py:846",
+			"langserve/api_handler.py:1089"
+		]
+	},
+	{
+		"repo": "Giskard-AI/giskard",
+		"revision": "175b15fb75f88da8e06629f1bbfb55c130447918",
+		"goals": [
+			"libs/giskard-checks/src/giskard/checks/testing/runner.py:61",
+			"libs/giskard-checks/src/giskard/checks/scenarios/runner.py:371"
+		]
+	},
+	{
+		"repo": "ludwig-ai/ludwig",
+		"revision": "2d7a4e10b464e1729b626cf704cd8d042fb10188",
+		"goals": ["ludwig/cli.py:195", "ludwig/api.py:292", "ludwig/api.py:1022"]
+	},
+	{
+		"repo": "polarsource/polar",
+		"revision": "6b957e51bd9955aba2f19aa449f6505271bbf530",
+		"goals": [
+			"server/polar/product/endpoints.py:71",
+			"server/polar/product/endpoints.py:202",
+			"server/polar/checkout/endpoints.py:180",
+			"server/polar/order/endpoints.py:97",
+			"server/polar/order/endpoints.py:189",
+			"server/polar/subscription/endpoints.py:81",
+			"server/polar/customer/endpoints.py:87"
+		]
+	}
+]

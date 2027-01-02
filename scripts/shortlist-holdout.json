@@ -1,0 +1,106 @@
+[
+	{
+		"repo": "PyGithub/PyGithub",
+		"revision": "c46b5024eb09a44294ebb16cd710b4d814d0af02",
+		"goals": [
+			"github/MainClass.py:444",
+			"github/MainClass.py:521",
+			"github/MainClass.py:718",
+			"github/Repository.py:1707",
+			"github/Repository.py:1856",
+			"github/Repository.py:2484"
+		]
+	},
+	{
+		"repo": "python-gitlab/python-gitlab",
+		"revision": "c6bb4aa07aacedfefa4a715a655723f98286c9c6",
+		"goals": [
+			"gitlab/client.py:386",
+			"gitlab/client.py:637",
+			"gitlab/client.py:849",
+			"gitlab/client.py:260",
+			"gitlab/mixins.py:232"
+		]
+	},
+	{
+		"repo": "slackapi/python-slack-sdk",
+		"revision": "dd545e585b1f92280a0da786009b6d2afce51b6d",
+		"goals": [
+			"slack_sdk/web/client.py:4704",
+			"slack_sdk/web/client.py:6095",
+			"slack_sdk/web/client.py:5326",
+			"slack_sdk/web/client.py:5186",
+			"slack_sdk/webhook/client.py:80"
+		]
+	},
+	{
+		"repo": "docker/docker-py",
+		"revision": "5eb575b01de0dee1e72294b4f70e02056eef331c",
+		"goals": [
+			"docker/client.py:51",
+			"docker/models/containers.py:535",
+			"docker/models/containers.py:958",
+			"docker/models/images.py:220",
+			"docker/models/images.py:415"
+		]
+	},
+	{
+		"repo": "Textualize/textual",
+		"revision": "f69e7d783f28bea326823a6a8d03ac7c2f4e6a18",
+		"goals": [
+			"src/textual/app.py:2308",
+			"src/textual/app.py:2895",
+			"src/textual/app.py:2525",
+			"src/textual/dom.py:1462",
+			"src/textual/widget.py:1679"
+		]
+	},
+	{
+		"repo": "networkx/networkx",
+		"revision": "765acb5e0700103a91c051556346a6a3dc7a0623",
+		"goals": [
+			"networkx/classes/graph.py:916",
+			"networkx/classes/graph.py:534",
+			"networkx/algorithms/shortest_paths/generic.py:43",
+			"networkx/algorithms/link_analysis/pagerank_alg.py:9",
+			"networkx/algorithms/components/connected.py:16",
+			"networkx/drawing/nx_pylab.py:1129"
+		]
+	},
+	{
+		"repo": "mongodb/mongo-python-driver",
+		"revision": "2bb3f0dfc202c391e0c77cbc55f9d79e1b03bd43",
+		"goals": [
+			"pymongo/synchronous/collection.py:844",
+			"pymongo/synchronous/collection.py:1748",
+			"pymongo/synchronous/collection.py:1713",
+			"pymongo/synchronous/collection.py:1233",
+			"pymongo/synchronous/collection.py:2941",
+			"pymongo/synchronous/collection.py:2273"
+		]
+	},
+	{
+		"repo": "getredash/redash",
+		"revision": "ddcd45005c3cb00d82fefb3919e26bb44dc76e97",
+		"goals": [
+			"redash/handlers/queries.py:194",
+			"redash/handlers/queries.py:459",
+			"redash/handlers/query_results.py:149",
+			"redash/handlers/query_results.py:295",
+			"redash/handlers/dashboards.py:89",
+			"redash/handlers/alerts.py:94",
+			"redash/handlers/data_sources.py:137"
+		]
+	},
+	{
+		"repo": "nats-io/nats.py",
+		"revision": "99003c7f1714e1c7ccfe49370f3deb26944b5be2",
+		"goals": [
+			"nats/src/nats/aio/client.py:419",
+			"nats/src/nats/aio/client.py:984",
+			"nats/src/nats/aio/client.py:1108",
+			"nats/src/nats/aio/client.py:1192",
+			"nats/src/nats/aio/client.py:2559"
+		]
+	}
+]

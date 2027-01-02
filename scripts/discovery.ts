@@ -24,48 +24,39 @@ console.log({
 	reading: guide.reading,
 	components: guide.components.length,
 });
-console.log(
-	guide.workflows?.length,
-	guide.boundaries?.length,
-	guide.workflows?.slice(0, 6).map((w) => w.title),
-	guide.workflows
-		?.find(
-			(w) => w.title === "Send message" || w.entry.path.endsWith("simple.cpp"),
-		)
-		?.steps.map((s) => s.label),
-);
-const check = process.argv.find((arg) => arg.startsWith("--check="));
-if (check) {
-	const project = check.split("=")[1];
-	checkDiscovery(guide, project);
-	const order = guide.recommendations?.map((r) => r.index) ?? [];
-	const all = guide.workflows?.map((_, i) => i) ?? [];
-	const report = (ids: number[]) =>
-		quality(guide, project, [...new Set([...ids, ...all])]);
-	console.log("Static", report(order));
-	if (process.argv.includes("--curate")) {
-		const config = endpoint(),
-			api = client(config),
-			signal = new AbortController().signal,
-			model = (await api.models(signal))[0];
-		const ask = (fresh: boolean) =>
-			curate(root, guide, api, config.url, model, signal, fresh);
-		const start = performance.now(),
-			result = await ask(true),
-			end = performance.now(),
-			cached = await ask(false);
-		console.log(
-			"Curated",
-			model,
-			result.count,
-			Math.round(end - start),
-			Math.round(performance.now() - end),
-			report(result.picks.map((p) => p.index)),
-			result.picks.map((p) => [p.index, p.title]),
-		);
-		assert(cached.cached);
-		assert.deepEqual(cached.picks, result.picks);
-	}
+const project = process.argv
+	.find((arg) => arg.startsWith("--check="))
+	?.split("=")[1];
+if (project) checkDiscovery(guide, project);
+const order = guide.recommendations?.map((r) => r.index) ?? [];
+
+const report = (ids: number[]) =>
+	project
+		? quality(guide, project, ids)
+		: ids.map((i) => guide.workflows?.[i].entry);
+console.log("Static", report(order));
+if (process.argv.includes("--curate")) {
+	const config = endpoint(),
+		api = client(config),
+		signal = new AbortController().signal,
+		model = (await api.models(signal))[0];
+	const ask = (fresh: boolean) =>
+		curate(root, guide, api, config.url, model, signal, fresh);
+	const start = performance.now(),
+		result = await ask(true),
+		end = performance.now(),
+		cached = await ask(false);
+	console.log(
+		"Curated",
+		model,
+		result.count,
+		Math.round(end - start),
+		Math.round(performance.now() - end),
+		report(result.picks.map((p) => p.index)),
+		result.picks.map((p) => [p.index, p.title]),
+	);
+	assert(cached.cached);
+	assert.deepEqual(cached.picks, result.picks);
 }
 if (process.argv.includes("--share")) {
 	const config = endpoint(),
@@ -78,7 +69,9 @@ if (process.argv.includes("--share")) {
 			w.title === "Send message" ||
 			w.entry.path === "examples/simple/simple.cpp",
 	);
-	const { path, line } = list[i].entry;
+	const selected = list[i];
+	if (!selected) throw Error("No workflow to explain.");
+	const { path, line } = selected.entry;
 	const selection = {
 		path,
 		symbol: repo.analysis[path].definitions.findIndex((d) => d.line === line),

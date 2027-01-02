@@ -1,0 +1,41 @@
+[
+	{
+		"repo": "nsidnev/fastapi-realworld-example-app",
+		"revision": "029eb7781c60d5f563ee8990a0cbfb79b244538c",
+		"goals": [
+			"app/api/routes/authentication.py:23",
+			"app/api/routes/authentication.py:62",
+			"app/api/routes/users.py:19",
+			"app/api/routes/articles/articles_resource.py:31",
+			"app/api/routes/articles/articles_resource.py:59",
+			"app/api/routes/articles/articles_resource.py:83",
+			"app/api/routes/comments.py:46",
+			"app/api/routes/profiles.py:32"
+		]
+	},
+	{
+		"repo": "fastapi/fastapi-cli",
+		"revision": "8bdafa1efe50cda270c924a469be3a3f12dbed34",
+		"goals": ["src/fastapi_cli/__main__.py"]
+	},
+	{
+		"repo": "redis/redis",
+		"revision": "2c5cf6da318c4f6ba4d9ad4528ce8f401c336ec0",
+		"goals": ["src/server.c", "src/redis-cli.c", "src/redis-benchmark.c"]
+	},
+	{
+		"repo": "pallets/flask",
+		"revision": "49943b5a94413a530761350f04e896f76e8d620e",
+		"goals": ["src/flask/__main__.py", "src/flask/cli.py:1121"]
+	},
+	{
+		"repo": "encode/httpx",
+		"revision": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+		"goals": ["httpx/_main.py:452"]
+	},
+	{
+		"repo": "curl/curl",
+		"revision": "8674ee4e3d3400052d8e54c16910639597a7c774",
+		"goals": ["src/tool_main.c", "lib/easy.c"]
+	}
+]
