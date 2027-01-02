@@ -233,3 +233,27 @@ Architecture shows inferred responsibilities and HTTP evidence. Flow starts with
 ### Phase 12.6 – Workflow recommendations
 
 Flow opens with up to eight recommended actions. Expand capability groups or search all entry points and linked operations. Architecture uses the same static priorities. Compare with AI requests an optional alternative list and retains each indexed name next to the suggested one. Static ranking works offline.
+
+Workflow ranking now uses repository-relative evidence. Compare with AI includes README mentions, route and call relationships, and exact workflow keys to preserve navigation. The benchmark reports exact anchors and verified task alternatives separately.
+
+Static recommendations give more weight to declared package launches, documented commands and reusable interfaces. The public benchmark checks 22 targets across ten pinned repositories. See LOG.md for separate discovery and ranking results.
+
+Static recommendations now spread suggestions across entry files and reduce repeated names and internal helpers. For routes without linked calls, distinct calls in the handler provide additional context. Python route discovery supports multiline decorators and empty literal router paths. Validation now spans 18 local and GitHub checkouts.
+
+Flow now shows one recommended workflow per detected action pair. Expand Related actions to open the other handler. Individual source locations remain available in search and capability lists. Grouping runs locally for static and AI suggestions.
+
+Flow can recover the subject of router-relative GET / and POST / handlers when the README, handler name and source module agree. Recommendations show the supporting README and method evidence. This adds no model requests.
+
+Flow groups HTTP operations by resource and shows mounted paths where available. Resource-first recommendations covered 64/133 labeled actions across 34 existing projects, 3/28 on five additional development projects and 9/18 on four independent holdouts. See LOG.md for displaced actions and costs.
+
+Workflow ranking now uses exact README request examples, nested collection routers and first-action evidence from multiple clients. Top-eight coverage improved from 76 to 84 of 179 existing targets and from 6 to 9 of 31 fresh targets. See LOG.md for two displaced actions and discovery gaps.
+
+Python workflow discovery now follows Django URL tables, explicit API registrations, command decorators, package imports and README imports. It surfaces public methods of exposed classes. The 50-project benchmark discovered 202/210 targets, up from 176, with 98/210 visible in eight recommendations. Seven additional projects reached 31/35 discovered and 11/35 visible. See LOG.md for independent validation stages, costs and caveats.
+
+Static ranking uses README examples, repeated overview concepts and application entry points to distinguish primary workflows from supporting APIs. The recommendation explanation names matching evidence. Top-eight hits increased from 109 to 122 of 245 across 57 existing repositories and from 9 to 11 of 26 across six fresh projects. No discovery or model changes.
+
+Flow → Compare with AI now infers application purpose, ranks primary workflows and separates supporting actions in one opt-in request. The UI uses indexed names, shows source locations and compares AI selections with static ranks. Static remains the default. With Qwen4-35B-A3B on 63 existing and eight fresh repositories, top-three hits rose from 83 to 105 and top-eight hits from 145 to 155. Both local projects lost one top-eight target. See LOG.md for caveats.
+
+Flow now offers Static, AI and Combined rankings after an opt-in model comparison. Combined reuses the same response. Static picks now count only when the README or, for applications, a declared entry supports them. Across 81 projects Combined covers 198 labeled actions in the top eight, up from 195, versus 185 for AI. It matched AI at 30 on 12 repositories labeled after the rule was frozen, where the earlier rule scored 25. AI still leads the top three there, 17 to 14.
+
+Python discovery now covers class-based FastAPI controllers, Flask routes, blueprints and resource classes, single-module libraries, re-exported, inherited and instance methods, and README.rst files. On eight untouched repositories it found 39 of 44 labeled actions, up from 15. Combined top-eight hits across 111 repositories rose from 263 to 296. Large catalogs are now grouped by file and class, so the model can compare up to 256 actions instead of 128 in the same prompt budget. This widens coverage but has not clearly improved the final picks. See LOG.md.

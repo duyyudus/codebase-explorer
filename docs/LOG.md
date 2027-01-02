@@ -566,3 +566,698 @@ Compared 7f28a36 with the final guide using three warm-cache samples per version
 Upload attachment moved from 11 to 5, Send message from 2 to 1. Native model loading, sampling and context initialization gained direct entries at ranks 2, 3 and 6. The model surfaced the main server and alternative quantization and sampling implementations. Exact-match evaluation misses these alternatives. Static ranking missed the main server in its first eight. Original navigation checks passed 14/14 and 8/8 before and after.
 
 Qwen4-35B-A3B at 127.0.0.1:8001/v1 ranked 76 and 95 candidates in one request each, taking 14132 and 15350 ms fresh and 3 ms each cached. The previous version had no model ranking. The separate Send message and llama-simple interpretation calls took 7673 → 7197 ms and 8252 → 7934 ms respectively, single runs. Run pnpm exec tsx scripts/discovery.ts ../yudus-chat --check=chat or ../yllama.cpp --check=native. Append --curate to benchmark model ranking and --share to benchmark workflow explanation. Each option shares its corresponding data with the configured endpoint.
+
+### Workflow ranking investigation after 12.6
+
+Compared 5f6130a with the revised ranker on identical captured candidate lists, using Qwen4-35B-A3B at 127.0.0.1:8001/v1, temperature zero, one generation per ranking. Three fresh runs per configuration including a paired repeat in reverse order. Local summary cache bypassed for each fresh call. The model server itself may reuse prompt state. Times are median model ranking wall times including validation. All three runs returned the same ordered indices within each configuration.
+
+| Project | Candidates | Static exact before → after | AI exact before → after | AI task alternatives before → after | Fresh median before → after |
+| --- | --- | --- | --- | --- | --- |
+| yudus-chat 9a0fe6c | 76 | 5 → 4 | 4 → 6 | 4 → 6 | 12372 → 6624 ms |
+| yllama.cpp 5a76ebf81 | 95 | 5 → 2 | 3 → 5 | 5 → 6 | 13562 → 6079 ms |
+
+All scores are out of eight. Frozen source anchors remained unchanged. Alternative paths were reviewed after the baseline, so task-level results are supplementary. The two additional native baseline matches are the quantization implementation and common sampler. The revised native list still misses quantization and tokenization. The revised chat list misses upload and stopping a reply. Cached replays took 2–4 ms.
+
+Original input had a name, location and length. Step count did not tell the model whether it was seeing an application command, an external request or a shared operation. A trial adding evidence with numeric indices returned plausible reasons attached to sequential IDs. The final protocol uses unique exact keys. A verbose schema experiment hit the output limit. Shortened instructions and allowed 4096 tokens for curation only. One comparison cannot isolate the contribution of each change.
+
+The recommendation score no longer gives selected action verbs, capability names or sample filenames bonuses. This removed an advantage on the two development repositories and reduced static exact matches. Kept candidate extraction fixed for comparison. Earlier extraction and grouping heuristics still limit which paths are available. Ranking uses README and within-catalog evidence, independent of the source anchors in scripts/workflow-quality.ts. Checks now count only actual picks, with no padding from the raw list. For arbitrary repositories run pnpm exec tsx scripts/discovery.ts <root> --curate to share bounded metadata with the configured endpoint. The two benchmark projects also accept --check=chat or --check=native.
+
+Separate startup checks on installed Python 3.13 idlelib and turtledemo catalogs (120 and 20 candidates) put __main__.py first in AI before and after. Static improved from outside the first eight to first for idlelib, and remained first for turtledemo. These are narrow transfer checks. Both main benchmarks were used during development. No claim of repository-wide accuracy or universal transfer.
+
+Verified lint, build, 136 unit tests, 35 browser tests, 22 discovery checks and two real-project Edge tests for AI ranking, toggling views and opening the expected source. Tests also exercise domain renaming, input order, same-name candidates, repeated calls, unoffered keys and bounded context.
+
+### Static workflow ranking and independent validation
+
+Baseline is the repository-relative static implementation following the AI comparison. Earlier verb and filename bonuses were not restored. Long samples could collect a high score from breadth and shared calls alone. Bounded those contributions, reduced incidental description overlap and incorporated package launches, documentation links, interface density, caller reach and HTTP resource structure. No benchmark vocabulary or identities are required by the scorer.
+
+Exact top-eight hits on unchanged local catalogs were 4 → 6 of 8 for yudus-chat (76 candidates) and 2 → 4 of 8 for yllama.cpp (95 candidates). Counting verified alternatives separately gives 4 → 6 and 2 → 5. The earlier pre-regression version reached 5 exact hits on each. Native exact recovery remains incomplete.
+
+Public goals were fixed in scripts/public-projects.json before inspecting scores. Each goal measures an entry file or an exact function line in the first eight suggestions. The six holdouts remained unexamined until scoring was frozen. The middle column of results restricts revised recommendations to entry locations present in the prior catalog.
+
+| GitHub project | Split | Goals | Before | Existing entries | After | Catalog size |
+|---|---|---:|---:|---:|---:|---:|
+| jqlang/jq | exploratory | 1 | 1 | 1 | 1 | 1 |
+| facebook/zstd | exploratory | 3 | 0 | 1 | 1 | 34 |
+| httpie/cli | exploratory | 1 | 1 | 1 | 1 | 8 |
+| prettier/prettier | exploratory | 2 | 2 | 2 | 2 | 3 |
+| ninja-build/ninja | holdout | 1 | 1 | 1 | 1 | 18 |
+| yt-dlp/yt-dlp | holdout | 2 | 1 | 1 | 2 | 14 → 16 |
+| expressjs/express | holdout | 1 | 0 | 0 | 1 | 1 → 2 |
+| fastapi/full-stack-fastapi-template | holdout | 6 | 3 | 2 | 2 | 19 |
+| valkey-io/valkey | holdout | 3 | 1 | 1 | 1 | 46 |
+| eslint/eslint | holdout | 2 | 1 | 2 | 2 | 16 |
+
+Catalog recall rose from 20 to 22 of 22. Top-eight hits went from 11 to 14, including 7 to 9 of 15 held out. On old entry locations alone the public result was 12 and the holdout result was unchanged at 7. Four catalogs fit entirely within eight slots. The primary goal was first on six projects in both runs. The additional Python script and implicit Node package target explain the yt-dlp and Express gains. ESLint gained its API and zstd gained its CLI. FastAPI surfaced several account actions but lost login and item creation. These are selected navigation targets, not a comprehensive relevance judgment.
+
+Reproduce with clean checkouts at the pinned revisions in .benchmarks/public/<repo basename> and run `pnpm exec tsx scripts/static-benchmark.ts`. Optional arguments after the checkout directory are current and previous guide JSON path prefixes. A null rank indicates absent, zero indicates outside the recommendations. Warm median rank() time on identical final guide inputs, 21 batches of 20 after five warmups, alternating implementations, was 0.836 → 0.883 ms for all ten combined, 0.462 → 0.546 ms for chat and 0.691 → 0.696 ms for native. Excludes indexing, metadata extraction, guide construction and model work.
+
+Vitest initially collected three unrelated Prettier test files and failed on missing runFormatTest. Changed the test command to constrain discovery to src.
+
+Validation passed lint, production build, 138 unit tests, 35 Edge tests and 22 local discovery checks.
+
+### Action relevance and diversity
+
+Compared the immediately preceding static ranker with the revised one. The original 12 catalogs used the existing frozen targets. Six additional checkouts and 17 targets were pinned in scripts/action-projects.json before viewing their rankings. Redis and Valkey share lineage, so the fresh set is not six independent code families. No benchmark identifiers, file paths, expected verbs or capability labels were added to scoring. The optional AI comparison was not run.
+
+Hits count target entry files or exact definition lines present in the first eight. The middle score restricts the new catalog to original entry locations. Files and titles count distinct values in the picks. Runtime is median microseconds for rank() alone, both implementations on identical revised guides, 15 alternating batches of 15 following four warmups. It excludes route extraction, indexing and annotation.
+
+| Repository | Targets | Before | Same locations | After | Files | Titles | µs |
+|---|---:|---:|---:|---:|---|---|---|
+| yudus-chat | 8 | 6 | 6 | 6 | 5→5 | 8→8 | 860→892 |
+| yllama.cpp | 8 | 4 | 4 | 4 | 7→8 | 8→8 | 1136→1161 |
+| jq | 1 | 1 | 1 | 1 | 1→1 | 1→1 | 11→11 |
+| zstd | 3 | 1 | 1 | 1 | 8→8 | 8→8 | 545→574 |
+| Ninja | 1 | 1 | 1 | 1 | 8→8 | 8→8 | 152→156 |
+| yt-dlp | 2 | 2 | 2 | 2 | 8→8 | 8→8 | 59→61 |
+| HTTPie | 1 | 1 | 1 | 1 | 8→8 | 6→6 | 36→39 |
+| Prettier | 2 | 2 | 2 | 2 | 3→3 | 3→3 | 11→11 |
+| Express | 1 | 1 | 1 | 1 | 2→2 | 2→2 | 10→10 |
+| FastAPI template | 6 | 2 | 4 | 3 | 4→4 | 8→8 | 150→155 |
+| Valkey | 3 | 1 | 2 | 2 | 8→8 | 8→8 | 361→377 |
+| ESLint | 2 | 2 | 2 | 2 | 8→8 | 5→8 | 64→79 |
+| **Fresh projects** | | | | | | | |
+| FastAPI RealWorld | 8 | 2 | 2 | 2 | 2→4 | 2→8 | 149→151 |
+| FastAPI CLI | 1 | 1 | 1 | 1 | 1→1 | 1→1 | 9→10 |
+| Redis | 3 | 2 | 3 | 3 | 8→8 | 8→8 | 367→387 |
+| Flask | 2 | 2 | 2 | 2 | 3→3 | 7→7 | 34→44 |
+| HTTPX | 1 | 0 | 0 | 0 | 1→1 | 1→1 | 6→7 |
+| curl | 2 | 1 | 1 | 1 | 8→8 | 8→8 | 2679→2919 |
+
+Original 12 combined improved from 24/38 to 26/38. Their summed distinct capability count stayed at 49. yllama.cpp gained tokenization and lost context initialization. Its external entry count grew from three to six. FastAPI template surfaced login, item creation and listing in place of signup and current user. Valkey gained a benchmark entry while capability count fell from seven to five. Fresh results were 8/17 → 9/17, all net ranking improvement from Redis. Discovery went from 9/17 to 15/17. RealWorld grew from two to 19 entries, with login displaced by follow and article retrieval retained. Opposite actions still occupy multiple slots. HTTPX's implementation and curl's library entry were absent. Small catalogs and shared lineage limit what these numbers show.
+
+Use `pnpm exec tsx scripts/static-benchmark.ts` for all 16 public projects at their pinned revisions. For this run the saved catalog prefixes were .benchmarks/action- and .benchmarks/final- in that order. Snapshot mode recomputes the current recommendations from the revised catalog and reads baseline selections verbatim. The two local projects retain scripts/workflow-quality.ts exact targets.
+
+With benchmark checkouts present two browser runs timed out on initial navigation. Scoped Vite dependency discovery to index.html and excluded .benchmarks from file watching. The final run passed all 35 browser tests in 19.3 seconds. Lint, build, 140 unit tests and 22 local discovery checks passed. Windows filesystem tests required normal host permissions.
+
+### Semantic action grouping
+
+Compared the preceding static implementation with grouping on 23 identical catalogs. Confirmed that the baseline reproduced the preceding selection indices before and after router metadata extraction. Fresh targets in scripts/group-projects.json were pinned before reviewing recommendations. The scorer was frozen before holdout evaluation. Only benchmark scripts know these projects and expected locations. No model calls were needed.
+
+Visible hits count exact entry targets in the first eight cards. Expanded includes their selectable related actions. Group count covers the whole catalog. Latencies are microseconds per rank call, alternating implementations on the same guide, median of 15 batches of 15 after four warmups. Excludes indexing, guide construction, model and render costs.
+
+| Project | Candidates | Pairs | Targets | Before | Visible | Expanded | µs before → after |
+|---|---:|---:|---:|---:|---:|---:|---|
+| jq | 1 | 0 | 1 | 1 | 1 | 1 | 6 → 7 |
+| zstd | 34 | 0 | 3 | 1 | 1 | 1 | 332 → 371 |
+| ninja | 18 | 0 | 1 | 1 | 1 | 1 | 160 → 169 |
+| yt-dlp | 16 | 0 | 2 | 2 | 2 | 2 | 58 → 67 |
+| HTTPie | 8 | 0 | 1 | 1 | 1 | 1 | 36 → 49 |
+| prettier | 3 | 0 | 2 | 2 | 2 | 2 | 6 → 8 |
+| express | 2 | 0 | 1 | 1 | 1 | 1 | 6 → 7 |
+| full-stack-fastapi-template | 24 | 0 | 6 | 3 | 3 | 3 | 90 → 128 |
+| valkey | 46 | 0 | 3 | 2 | 2 | 2 | 258 → 278 |
+| eslint | 16 | 0 | 2 | 2 | 2 | 2 | 43 → 50 |
+| fastapi-realworld-example-app | 19 | 2 | 8 | 2 | 4 | 4 | 114 → 109 |
+| fastapi-cli | 1 | 0 | 1 | 1 | 1 | 1 | 4 → 4 |
+| redis | 44 | 0 | 3 | 3 | 3 | 3 | 247 → 332 |
+| flask | 7 | 0 | 2 | 2 | 2 | 2 | 35 → 44 |
+| httpx | 1 | 0 | 1 | 0 | 0 | 0 | 4 → 4 |
+| curl | 238 | 0 | 2 | 1 | 1 | 1 | 2009 → 2010 |
+| yudus-chat | 76 | 0 | 8 | 6 | 6 | 6 | 575 → 621 |
+| yllama.cpp | 95 | 0 | 8 | 4 | 4 | 4 | 797 → 880 |
+| **Fresh validation** | | | | | | | |
+| fastapi-users | 26 | 1 | 6 | 3 | 3 | 4 | 95 → 114 |
+| dispatch | 296 | 0 | 7 | 0 | 0 | 0 | 1951 → 2187 |
+| sqlmodel | 133 | 0 | 5 | 1 | 1 | 1 | 423 → 448 |
+| pip | 64 | 0 | 2 | 1 | 1 | 1 | 298 → 320 |
+| libuv | 36 | 0 | 2 | 0 | 0 | 0 | 178 → 233 |
+
+On the existing set, visible hits rose from 35 to 37 of 55. RealWorld replaced two complementary actions with login and article creation, retaining the alternatives under their peers. The five fresh projects stayed at 5/22 visible and reached 6/22 after expansion through FastAPI Users logout. Dispatch surfaced none of seven targets even with all seven indexed. SQLModel goals concern one specific tutorial. The holdouts provided only one detected pair. This is limited evidence about wider pairing accuracy. HTTPX, curl and pip each lacked one target at discovery.
+
+Run `pnpm exec tsx scripts/static-benchmark.ts` with the pinned public checkouts. Snapshot replay needs guides with router scope for route grouping. Local exact anchors remain in scripts/workflow-quality.ts. The AI ordering path is covered with synthetic model picks. Lint, build, 143 unit tests, 36 browser tests and two additional real-project Edge navigation tests passed. Verified alternative handlers for RealWorld and FastAPI Users.
+
+### Dispatch ranking investigation
+
+All seven targets were in the 296-workflow catalog. The extracted purpose stopped at “Put simply, Dispatch is:” before the description in the blockquote. Relative collection roots supplied no resource token for the path-depth bonus. Cross-file calls, a first-of-kind bonus and a preference for named paths elevated auxiliary actions, including an internal welcome helper and an installation script.
+
+The revised ranker uses bounded README evidence for router-relative collection roots. Matching requires corroboration in both the source module and handler name. No repository names, target locations or domain terms are used in production scoring. The live Dispatch scan placed incident creation second, incident listing third and task creation fourth. Incident update and join, project creation and service creation remain outside the eight. Distinct capability labels dropped from eight to seven. The welcome helper and preinstall script remain visible.
+
+The first revision promoted incidental words and nested utilities. It lowered the first six fresh projects from 5/34 to 4/34 by displacing record submission in Argilla. Those six became regression projects after that result. A narrower rule restored 5/34. The next five were evaluated with frozen scoring. Polar was added specifically to check another mounted API. It uses short handler names that often omit the resource. A Windows checkout collision affected two Argilla frontend test files whose names differ only in case. Both runs used the same checkout and all six backend targets were indexed.
+
+The table counts exact visible hits in the first eight, excluding expandable alternatives. Latencies are warm median microseconds per catalog on identical indexed inputs, 15 alternating batches of 15 after four warmups. The revised timing includes extracting the additional evidence from in-memory README text. Neither side includes indexing, disk reads, guide construction or AI. Small timing differences vary between runs.
+
+| Project | Candidates | Targets | Indexed | Before | After | µs before → after |
+|---|---:|---:|---:|---:|---:|---:|
+| fastapi-users | 26 | 6 | 6 | 3 | 3 | 115 → 110 |
+| dispatch | 296 | 7 | 7 | 0 | 3 | 2930 → 3524 |
+| sqlmodel | 133 | 5 | 5 | 1 | 1 | 707 → 773 |
+| pip | 64 | 2 | 1 | 1 | 1 | 386 → 413 |
+| libuv | 36 | 2 | 2 | 0 | 0 | 332 → 337 |
+| jq | 1 | 1 | 1 | 1 | 1 | 8 → 8 |
+| zstd | 34 | 3 | 3 | 1 | 1 | 564 → 544 |
+| ninja | 18 | 1 | 1 | 1 | 1 | 167 → 171 |
+| yt-dlp | 16 | 2 | 2 | 2 | 2 | 110 → 106 |
+| HTTPie | 8 | 1 | 1 | 1 | 1 | 61 → 62 |
+| prettier | 3 | 2 | 2 | 2 | 2 | 17 → 19 |
+| express | 2 | 1 | 1 | 1 | 1 | 13 → 14 |
+| full-stack-fastapi-template | 24 | 6 | 6 | 3 | 3 | 201 → 248 |
+| valkey | 46 | 3 | 3 | 2 | 2 | 479 → 520 |
+| eslint | 16 | 2 | 2 | 2 | 2 | 92 → 98 |
+| fastapi-realworld-example-app | 19 | 8 | 8 | 4 | 4 | 294 → 255 |
+| fastapi-cli | 1 | 1 | 1 | 1 | 1 | 7 → 7 |
+| redis | 44 | 3 | 3 | 3 | 3 | 438 → 468 |
+| flask | 7 | 2 | 2 | 2 | 2 | 48 → 49 |
+| httpx | 1 | 1 | 0 | 0 | 0 | 10 → 11 |
+| curl | 238 | 2 | 1 | 1 | 1 | 3187 → 3191 |
+| yudus-chat | 76 | 8 | 8 | 6 | 6 | 1059 → 1119 |
+| yllama.cpp | 95 | 8 | 8 | 4 | 4 | 1322 → 1362 |
+| **First validation set** | | | | | | |
+| prefect | 230 | 7 | 7 | 2 | 2 | 2008 → 2292 |
+| chroma | 18 | 5 | 0 | 0 | 0 | 102 → 107 |
+| text-generation-inference | 10 | 3 | 0 | 0 | 0 | 62 → 60 |
+| freqtrade | 99 | 7 | 7 | 1 | 1 | 854 → 769 |
+| argilla | 114 | 6 | 6 | 2 | 2 | 559 → 529 |
+| langflow | 457 | 6 | 6 | 0 | 0 | 3585 → 3540 |
+| **Final holdouts** | | | | | | |
+| open-webui | 819 | 7 | 7 | 0 | 0 | 4977 → 5122 |
+| langserve | 36 | 3 | 0 | 0 | 0 | 105 → 103 |
+| giskard | 5 | 2 | 0 | 0 | 0 | 26 → 18 |
+| ludwig | 57 | 3 | 1 | 1 | 1 | 200 → 232 |
+| polar | 611 | 7 | 7 | 0 | 0 | 3194 → 3277 |
+
+Existing 23 projects rose from 42 to 45 of 77 visible, and from 43 to 46 including alternatives. Only Dispatch changed. The 11 new projects stayed at 6 of 56 visible. Of the 56 targets, 41 were present in their catalogs. No fresh catalog activated the final signal. No independent improvement is demonstrated. Tests also exercise renamed resources, compound names, paragraph repetition, router separation and heading boundaries.
+
+Pinned checkout manifests are scripts/relevance-projects.json and scripts/relevance-holdout.json alongside the earlier sets. Ran scripts/static-benchmark.ts on all 32 public projects using saved guide inputs. Compared the preserved previous ranker to the new code for those projects and both local catalogs. Confirmed live Dispatch output. Lint, build, 145 unit tests and 36 Edge tests passed.
+
+## Resource-first workflow ranking
+
+The existing 34 projects went from 51 to 64 visible actions out of 133, or 52 to 65 including alternatives. Nine improved by count. Four previously visible actions were displaced across fastapi-realworld-example-app (two), Argilla and SQLModel. Both local projects retained identical target ranks. The catalog contained 115 targets. Ranking cannot recover the other 18.
+
+The five additional GitHub projects in scripts/resource-projects.json had all 28 targets in the catalog. The first pass slipped from 3 to 2 by promoting a documentation app in Crawl4AI. After accounting for action-oriented route families and supporting scopes the result returned to 3. Treat these as development cases. The four additional projects in scripts/resource-holdout.json were held out until the final check. They improved from 6 to 9 visible out of 18, with 17 discovered. These small HTTP samples do not establish broad transfer. No model calls or repository-specific ranking rules.
+
+Compared the previous static ranker on prior guides with mounted route extraction and resource scoring on new guides. Replayed scripts/static-benchmark.ts against both sets for 41 pinned public repositories. Catalog sizes and discovered counts matched. Used scripts/workflow-quality.ts for local targets, including an export of yudus-chat at 9a0fe6c to preserve line anchors and yllama.cpp at 5a76ebf81. A hit counts a labeled file or file and line among eight primary recommendations. This measures target coverage, not precision over unlabeled recommendations.
+
+Warm ranking times below include resource profiling in the new version. Median of 15 alternating batches of 15 invocations after four warmup batches, excluding indexing, README extraction and I/O. Separately, the added in-memory router pass took 12 ms on Mem0, 35 ms on yudus-chat, 56 ms on Dispatch, 85 ms on Prefect and 382 ms on Open WebUI (seven trials after one warmup). These are component timings, not full scan latency.
+
+| Project | Found / targets | Visible before → after | Ranking µs before → after |
+| --- | ---: | ---: | ---: |
+| open-webui | 7/7 | 0 → 2 | 5352 → 8550 |
+| langserve | 0/3 | 0 → 0 | 105 → 360 |
+| giskard | 0/2 | 0 → 0 | 29 → 21 |
+| ludwig | 1/3 | 1 → 1 | 276 → 649 |
+| polar | 7/7 | 0 → 1 | 3455 → 5448 |
+| prefect | 7/7 | 2 → 5 | 1393 → 2441 |
+| chroma | 0/5 | 0 → 0 | 70 → 74 |
+| text-generation-inference | 0/3 | 0 → 0 | 40 → 36 |
+| freqtrade | 7/7 | 1 → 2 | 603 → 1321 |
+| argilla | 6/6 | 2 → 3 | 536 → 1089 |
+| langflow | 6/6 | 0 → 1 | 4326 → 6067 |
+| fastapi-users | 6/6 | 3 → 3 | 155 → 572 |
+| dispatch | 7/7 | 3 → 4 | 3046 → 5129 |
+| sqlmodel | 5/5 | 1 → 1 | 782 → 1496 |
+| pip | 1/2 | 1 → 1 | 416 → 489 |
+| libuv | 2/2 | 0 → 0 | 291 → 327 |
+| jq | 1/1 | 1 → 1 | 9 → 11 |
+| zstd | 3/3 | 1 → 1 | 664 → 632 |
+| ninja | 1/1 | 1 → 1 | 164 → 175 |
+| yt-dlp | 2/2 | 2 → 2 | 65 → 92 |
+| cli | 1/1 | 1 → 1 | 26 → 30 |
+| prettier | 2/2 | 2 → 2 | 16 → 21 |
+| express | 1/1 | 1 → 1 | 21 → 27 |
+| full-stack-fastapi-template | 6/6 | 3 → 5 | 143 → 550 |
+| valkey | 3/3 | 2 → 2 | 292 → 298 |
+| eslint | 2/2 | 2 → 2 | 94 → 105 |
+| fastapi-realworld-example-app | 8/8 | 4 → 5 | 156 → 362 |
+| fastapi-cli | 1/1 | 1 → 1 | 6 → 7 |
+| redis | 3/3 | 3 → 3 | 362 → 415 |
+| flask | 2/2 | 2 → 2 | 32 → 126 |
+| httpx | 0/1 | 0 → 0 | 7 → 10 |
+| curl | 1/2 | 1 → 1 | 2214 → 2979 |
+| yudus-chat | 8/8 | 6 → 6 | 804 → 1584 |
+| yllama.cpp | 8/8 | 4 → 4 | 863 → 961 |
+| docling-serve (development) | 6/6 | 2 → 2 | 262 → 749 |
+| khoj (development) | 5/5 | 0 → 0 | 1188 → 2424 |
+| crawl4ai (development) | 6/6 | 1 → 1 | 1660 → 2342 |
+| fastapi_best_architecture (development) | 6/6 | 0 → 0 | 957 → 1685 |
+| onyx (development) | 5/5 | 0 → 0 | 7375 → 10507 |
+| mem0 (holdout) | 6/6 | 0 → 2 | 609 → 1270 |
+| hayhooks (holdout) | 5/5 | 4 → 4 | 96 → 357 |
+| gpt-researcher (holdout) | 5/6 | 1 → 2 | 328 → 863 |
+| unstructured-api (holdout) | 1/1 | 1 → 1 | 27 → 204 |
+
+Validation passed lint, build, 152 unit tests and 37 browser tests. The workflow navigation test now targets the selectable step because a collapsed recommendation can also show the same URL.
+
+## HTTP request evidence and nested resources
+
+All 28 targets in the five low-scoring projects were already discovered. The old scorer rewarded long paths through code, repeated client matches and wide resource families. A CLI, probes and support handlers could win over documented operations. Exact README routes now help Docling Serve and Crawl4AI. Sibling router roots split roles and users out of a shared namespace. For README-mentioned families with several client links and operations, the first representative can earn extra weight for root or POST actions. This surfaces the primary chat handler in Khoj and session creation in Onyx. No benchmark names, action labels or model calls enter scoring.
+
+Before and after use the same indexed guides, README inputs and labels. The previous ranker and profiler were copied before edits. Compared primary top-eight actions by pinned file or file and line, with alternatives counted separately. Verified 48 clean public revisions with scripts/static-benchmark.ts plus the previous two local snapshots. yudus-chat and yllama.cpp target ranks stayed identical.
+
+Existing 43 projects gained 10 actions and lost two (Docling Serve async file conversion and Dispatch project creation, displaced by a data source). Primary coverage rose from 76 to 84 of 179, or 77 to 85 with alternatives. The five development projects rose from 3 to 12 of 28. The other 38 fell from 73 to 72 of 151. Seven independent projects in scripts/usage-projects.json rose from 6 to 9 of 31, with 16 discoverable. Initial five scored 2 to 3 of 24. Added two speech APIs after seeing missing library and Django targets, with rules unchanged, scoring 4 to 6 of 7. The small sample and shared HTTP conventions limit generalization.
+
+Times are warm profiling plus ranking in microseconds, medians of 15 alternating batches of 15 after four warmups. Excludes indexing, router extraction, README loading and model inference. Some trials overlapped separate indexing or tests, so treat small timing differences as noise. Existing suite median per project went from 536 to 575 µs. Lint, 155 unit tests, build and 37 Edge regressions passed.
+
+| Project | Discovered / labeled | Visible before → after | µs before → after |
+| --- | ---: | ---: | ---: |
+| open-webui | 7/7 | 2 → 2 | 12438 → 13267 |
+| langserve | 0/3 | 0 → 0 | 604 → 620 |
+| giskard | 0/2 | 0 → 0 | 26 → 32 |
+| ludwig | 1/3 | 1 → 1 | 938 → 1007 |
+| polar | 7/7 | 1 → 1 | 8138 → 8744 |
+| prefect | 7/7 | 5 → 5 | 3541 → 3489 |
+| chroma | 0/5 | 0 → 0 | 88 → 99 |
+| text-generation-inference | 0/3 | 0 → 0 | 42 → 54 |
+| freqtrade | 7/7 | 2 → 2 | 1507 → 1592 |
+| argilla | 6/6 | 3 → 3 | 1551 → 1733 |
+| langflow | 6/6 | 1 → 1 | 7175 → 7997 |
+| fastapi-users | 6/6 | 3 → 3 | 563 → 632 |
+| dispatch | 7/7 | 4 → 3 | 5465 → 5413 |
+| sqlmodel | 5/5 | 1 → 1 | 1428 → 1591 |
+| pip | 1/2 | 1 → 1 | 492 → 392 |
+| libuv | 2/2 | 0 → 0 | 334 → 337 |
+| jq | 1/1 | 1 → 1 | 9 → 12 |
+| zstd | 3/3 | 1 → 1 | 494 → 547 |
+| ninja | 1/1 | 1 → 1 | 149 → 157 |
+| yt-dlp | 2/2 | 2 → 2 | 108 → 156 |
+| cli | 1/1 | 1 → 1 | 34 → 45 |
+| prettier | 2/2 | 2 → 2 | 15 → 19 |
+| express | 1/1 | 1 → 1 | 16 → 25 |
+| full-stack-fastapi-template | 6/6 | 5 → 5 | 536 → 575 |
+| valkey | 3/3 | 2 → 2 | 407 → 459 |
+| eslint | 2/2 | 2 → 2 | 93 → 110 |
+| fastapi-realworld-example-app | 8/8 | 5 → 5 | 285 → 297 |
+| fastapi-cli | 1/1 | 1 → 1 | 7 → 11 |
+| redis | 3/3 | 3 → 3 | 449 → 499 |
+| flask | 2/2 | 2 → 2 | 135 → 147 |
+| httpx | 0/1 | 0 → 0 | 10 → 15 |
+| curl | 1/2 | 1 → 1 | 3148 → 3340 |
+| yudus-chat | 8/8 | 6 → 6 | 1756 → 1790 |
+| yllama.cpp | 8/8 | 4 → 4 | 1428 → 1356 |
+| docling-serve | 6/6 | 2 → 4 | 792 → 887 |
+| khoj | 5/5 | 0 → 1 | 1843 → 1923 |
+| crawl4ai | 6/6 | 1 → 4 | 1449 → 1589 |
+| fastapi_best_architecture | 6/6 | 0 → 2 | 1002 → 1086 |
+| onyx | 5/5 | 0 → 1 | 11752 → 11758 |
+| mem0 | 6/6 | 2 → 2 | 1227 → 1281 |
+| hayhooks | 5/5 | 4 → 4 | 363 → 386 |
+| gpt-researcher | 5/6 | 2 → 2 | 702 → 830 |
+| unstructured-api | 1/1 | 1 → 1 | 346 → 410 |
+| fastapi (new) | 0/5 | 0 → 0 | 3940 → 4319 |
+| healthchecks (new) | 0/6 | 0 → 0 | 6 → 19 |
+| llama-cpp-python (new) | 4/4 | 2 → 2 | 310 → 356 |
+| marvin (new) | 0/4 | 0 → 0 | 157 → 167 |
+| litellm (new) | 5/5 | 0 → 1 | 28807 → 29511 |
+| Kokoro-FastAPI (new) | 6/6 | 3 → 5 | 644 → 720 |
+| openedai-speech (new) | 1/1 | 1 → 1 | 398 → 393 |
+
+## Framework and library entry discovery
+
+The prior guide mostly offered executable targets, CLI manifests and HTTP decorators. Python URL tables, method registrations, subcommands and re-exported APIs were often present as definitions but absent as workflow roots. Added syntax-based registration and import evidence using the existing graph and source snapshot. Fixed an initial ranking regression where decorators such as run received launcher credit and a single class dominated multiple slots. No benchmark coordinates or project-name branches are used in production.
+
+Across 50 existing projects, 176 → 202 of 210 labeled actions were discovered. No target left the catalog. Visible hits rose 93 → 98, with six gains and one loss. Hayhooks exchanged status_all for status. Both local target counts held steady. The catalog expanded 6,973 → 12,109 workflows. Discovery measures recall on selected actions. It cannot certify that every inferred public method is useful or intentional.
+
+Pinned additional targets from source definitions before measuring (scripts/framework-projects.json). The first five projects scored 0 → 24 of 24 discovered, 0 → 8 visible under final scoring. Their discovery results were independent, but ranking adjustments followed the initial measurement (nine visible). Two further projects pinned after freezing those adjustments scored 1 → 7 of 11 discovered and 1 → 3 visible. Uvicorn's four missing methods depend on a second re-export hop. These are Python cases. Remaining misses in the original set include framework-internal helpers, delegated actions, non-exported methods and native entry detection.
+
+Used the previous guide builder and the new builder on the same per-project index, with the semantic graph warmed. Replayed ranking after the final scoring changes on both catalogs. Checked 55 public revisions and labels with scripts/static-benchmark.ts plus local yudus-chat (archived 9a0fe6c) and yllama.cpp via scripts/workflow-quality.ts. A target is an entry file or exact file and line, counted once. Visible means a primary top-eight recommendation. No model calls.
+
+Ranking times below are median microseconds from nine warm invocations following two warmups, excluding profiling and indexing. Across the 50 original projects median ranking rose 400 → 671 µs. LiteLLM rose 18.2 → 35.6 ms. Single guide builds during development, alternating version order by project name length, had medians of 183.5 → 184.5 ms. These noisy build samples overlapped other work and predate the final ranking replay. They are not end-to-end scan measurements.
+
+| Project | Labels | Catalog size | Discovered | Visible | Ranking µs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| open-webui | 7 | 819 → 823 | 7 → 7 | 2 → 2 | 8481 → 8319 |
+| langserve | 3 | 36 → 66 | 0 → 3 | 0 → 1 | 446 → 699 |
+| giskard | 2 | 5 → 49 | 0 → 2 | 0 → 0 | 79 → 938 |
+| ludwig | 3 | 57 → 73 | 1 → 1 | 1 → 1 | 778 → 644 |
+| polar | 7 | 611 → 1506 | 7 → 7 | 1 → 1 | 8241 → 16166 |
+| prefect | 7 | 230 → 558 | 7 → 7 | 5 → 5 | 1468 → 4233 |
+| chroma | 5 | 18 → 171 | 0 → 5 | 0 → 0 | 145 → 1261 |
+| text-generation-inference | 3 | 10 → 33 | 0 → 3 | 0 → 0 | 67 → 181 |
+| freqtrade | 7 | 99 → 182 | 7 → 7 | 2 → 2 | 909 → 2082 |
+| argilla | 6 | 114 → 114 | 6 → 6 | 3 → 3 | 768 → 617 |
+| langflow | 6 | 457 → 1222 | 6 → 6 | 1 → 1 | 4399 → 12265 |
+| fastapi-users | 6 | 26 → 59 | 6 → 6 | 3 → 3 | 282 → 676 |
+| dispatch | 7 | 296 → 396 | 7 → 7 | 3 → 3 | 3407 → 3668 |
+| sqlmodel | 5 | 133 → 165 | 5 → 5 | 1 → 1 | 1510 → 1717 |
+| pip | 2 | 64 → 74 | 1 → 1 | 1 → 1 | 851 → 982 |
+| libuv | 2 | 36 → 36 | 2 → 2 | 0 → 0 | 686 → 402 |
+| jq | 1 | 1 → 1 | 1 → 1 | 1 → 1 | 24 → 28 |
+| zstd | 3 | 34 → 34 | 3 → 3 | 1 → 1 | 675 → 639 |
+| ninja | 1 | 18 → 18 | 1 → 1 | 1 → 1 | 257 → 267 |
+| yt-dlp | 2 | 16 → 88 | 2 → 2 | 2 → 2 | 137 → 1578 |
+| cli | 1 | 8 → 14 | 1 → 1 | 1 → 1 | 69 → 139 |
+| prettier | 2 | 3 → 3 | 2 → 2 | 2 → 2 | 20 → 21 |
+| express | 1 | 2 → 2 | 1 → 1 | 1 → 1 | 17 → 18 |
+| full-stack-fastapi-template | 6 | 24 → 24 | 6 → 6 | 5 → 5 | 265 → 326 |
+| valkey | 3 | 46 → 46 | 3 → 3 | 2 → 2 | 665 → 563 |
+| eslint | 2 | 16 → 16 | 2 → 2 | 2 → 2 | 63 → 133 |
+| fastapi-realworld-example-app | 8 | 19 → 19 | 8 → 8 | 5 → 5 | 140 → 285 |
+| fastapi-cli | 1 | 1 → 3 | 1 → 1 | 1 → 1 | 10 → 31 |
+| redis | 3 | 44 → 44 | 3 → 3 | 3 → 3 | 514 → 536 |
+| flask | 2 | 7 → 81 | 2 → 2 | 2 → 2 | 49 → 540 |
+| httpx | 1 | 1 → 2 | 0 → 1 | 0 → 1 | 11 → 26 |
+| curl | 2 | 238 → 238 | 1 → 1 | 1 → 1 | 3204 → 2245 |
+| yudus-chat | 8 | 76 → 76 | 8 → 8 | 6 → 6 | 1209 → 904 |
+| yllama.cpp | 8 | 95 → 154 | 8 → 8 | 4 → 4 | 1573 → 2053 |
+| docling-serve | 6 | 31 → 34 | 6 → 6 | 4 → 4 | 423 → 330 |
+| khoj | 5 | 116 → 156 | 5 → 5 | 1 → 1 | 1983 → 1256 |
+| crawl4ai | 6 | 211 → 461 | 6 → 6 | 4 → 5 | 1357 → 5105 |
+| fastapi_best_architecture | 6 | 123 → 125 | 6 → 6 | 2 → 2 | 1040 → 1138 |
+| onyx | 5 | 917 → 941 | 5 → 5 | 1 → 1 | 6535 → 7184 |
+| mem0 | 6 | 84 → 201 | 6 → 6 | 2 → 2 | 361 → 1268 |
+| hayhooks | 5 | 16 → 28 | 5 → 5 | 4 → 4 | 72 → 350 |
+| gpt-researcher | 6 | 45 → 75 | 5 → 5 | 2 → 3 | 245 → 387 |
+| unstructured-api | 1 | 5 → 5 | 1 → 1 | 1 → 1 | 22 → 23 |
+| fastapi | 5 | 471 → 532 | 0 → 3 | 0 → 0 | 3100 → 3045 |
+| healthchecks | 6 | 1 → 134 | 0 → 5 | 0 → 1 | 7 → 874 |
+| llama-cpp-python | 4 | 26 → 36 | 4 → 4 | 2 → 2 | 282 → 316 |
+| marvin | 4 | 28 → 129 | 0 → 4 | 0 → 0 | 146 → 754 |
+| litellm | 5 | 1167 → 2761 | 5 → 5 | 1 → 1 | 18171 → 35647 |
+| Kokoro-FastAPI | 6 | 62 → 91 | 6 → 6 | 5 → 5 | 377 → 666 |
+| openedai-speech | 1 | 10 → 10 | 1 → 1 | 1 → 1 | 116 → 98 |
+| starlette (fresh) | 4 | 0 → 13 | 0 → 4 | 0 → 2 | 2 → 142 |
+| click (fresh) | 4 | 20 → 194 | 0 → 4 | 0 → 0 | 99 → 1838 |
+| djangoproject.com (fresh) | 7 | 1 → 56 | 0 → 7 | 0 → 2 | 4 → 264 |
+| itsdangerous (fresh) | 4 | 0 → 31 | 0 → 4 | 0 → 1 | 2 → 192 |
+| requests (fresh) | 5 | 2 → 51 | 0 → 5 | 0 → 3 | 12 → 583 |
+| jinja (final holdout) | 5 | 0 → 78 | 0 → 5 | 0 → 1 | 3 → 836 |
+| uvicorn (final holdout) | 6 | 3 → 14 | 1 → 2 | 1 → 2 | 11 → 150 |
+
+Lint, build, 160 unit tests and 37 browser tests passed. One initial browser run timed out opening the demo during parallel benchmark activity. The full rerun passed without browser test changes.
+
+## Application purpose in workflow ranking
+
+The previous title tokenization retained only the generic prefix of public API titles. Usage examples carried little evidence for the callable itself. Early experiments with unrestricted topic matches and call connectivity promoted secondary methods in mixed applications. The final rules distinguish real application surfaces from example trees, use simple README receiver bindings and compare named actions with repeated overview language. No repository identifiers, labels, hardcoded domain workflows or model requests enter the ranker.
+
+Replayed the previous ranker and updated ranker on identical indexed catalogs and existing targets. Measured top-three and top-eight primary hits per target using exact paths or file and line, with local workflow-quality labels for yudus-chat and yllama.cpp. Verified the 61 public revisions and results using scripts/static-benchmark.ts. Scripts/purpose-projects.json pins the six additional repositories and 26 targets selected before scoring. On the 57 prior projects top-eight hits improved from 109 to 122 of 245 across 11 projects. Top-three hits improved from 62 to 72. SQLModel lost one top-three placement. No target left the top eight. Discovery was unchanged at 233 of 245.
+
+The first independent run scored 10 versus 9 of 26, including two gains on Supervision and loss of HTTPcore stream. A unit test caught code blocks also counting as prose. After separating them the same six scored 11 versus 9, with stream restored. Treat the latter as a rerun. The gains came from one project. Only 16 of 26 targets were discovered. MarkupSafe and Pydantic had none. HTTPcore had two of four. This leaves limited evidence about transfer to new services.
+
+Timing is median warm microseconds over nine runs after two warmups. The new measurement includes README purpose extraction plus ranking, the old measurement ranking alone. Excludes disk I/O and unchanged catalog construction. Median across existing projects rose from 445 to 748 µs. Lint, 164 unit tests, build and 37 browser tests passed in the final run. An earlier concurrent browser run had three failures during edits.
+
+| Project | Found / targets | Top three | Top eight | Time µs |
+| --- | ---: | ---: | ---: | ---: |
+| open-webui | 7/7 | 1 → 1 | 2 → 2 | 8538 → 8099 |
+| langserve | 3/3 | 0 → 1 | 1 → 1 | 808 → 1815 |
+| giskard | 2/2 | 0 → 0 | 0 → 0 | 581 → 957 |
+| ludwig | 1/3 | 1 → 1 | 1 → 1 | 1088 → 1260 |
+| polar | 7/7 | 1 → 1 | 1 → 1 | 12576 → 14139 |
+| prefect | 7/7 | 3 → 3 | 5 → 5 | 4622 → 5137 |
+| chroma | 5/5 | 0 → 2 | 0 → 2 | 985 → 2542 |
+| text-generation-inference | 3/3 | 0 → 0 | 0 → 0 | 150 → 728 |
+| freqtrade | 7/7 | 2 → 2 | 2 → 3 | 2798 → 2159 |
+| argilla | 6/6 | 2 → 2 | 3 → 3 | 702 → 2522 |
+| langflow | 6/6 | 1 → 1 | 1 → 1 | 10201 → 14326 |
+| fastapi-users | 6/6 | 1 → 1 | 3 → 3 | 385 → 748 |
+| dispatch | 7/7 | 2 → 2 | 3 → 3 | 2637 → 5951 |
+| sqlmodel | 5/5 | 1 → 0 | 1 → 1 | 704 → 1282 |
+| pip | 1/2 | 1 → 1 | 1 → 1 | 436 → 433 |
+| libuv | 2/2 | 0 → 0 | 0 → 0 | 217 → 460 |
+| jq | 1/1 | 1 → 1 | 1 → 1 | 13 → 162 |
+| zstd | 3/3 | 1 → 1 | 1 → 1 | 402 → 579 |
+| ninja | 1/1 | 1 → 1 | 1 → 1 | 190 → 217 |
+| yt-dlp | 2/2 | 2 → 2 | 2 → 2 | 709 → 1775 |
+| cli | 1/1 | 1 → 1 | 1 → 1 | 131 → 214 |
+| prettier | 2/2 | 2 → 2 | 2 → 2 | 11 → 100 |
+| express | 1/1 | 1 → 1 | 1 → 1 | 8 → 160 |
+| full-stack-fastapi-template | 6/6 | 2 → 2 | 5 → 5 | 294 → 375 |
+| valkey | 3/3 | 1 → 1 | 2 → 2 | 616 → 614 |
+| eslint | 2/2 | 1 → 1 | 2 → 2 | 77 → 404 |
+| fastapi-realworld-example-app | 8/8 | 3 → 3 | 5 → 5 | 277 → 369 |
+| fastapi-cli | 1/1 | 1 → 1 | 1 → 1 | 14 → 209 |
+| redis | 3/3 | 1 → 1 | 3 → 3 | 275 → 738 |
+| flask | 2/2 | 2 → 2 | 2 → 2 | 445 → 800 |
+| httpx | 1/1 | 1 → 1 | 1 → 1 | 25 → 409 |
+| curl | 1/2 | 1 → 1 | 1 → 1 | 2106 → 2274 |
+| yudus-chat | 8/8 | 3 → 3 | 6 → 6 | 862 → 1283 |
+| yllama.cpp | 8/8 | 3 → 3 | 4 → 4 | 1303 → 1535 |
+| docling-serve | 6/6 | 1 → 1 | 4 → 4 | 308 → 668 |
+| khoj | 5/5 | 1 → 2 | 1 → 2 | 2114 → 1845 |
+| crawl4ai | 6/6 | 2 → 2 | 5 → 5 | 2929 → 3630 |
+| fastapi_best_architecture | 6/6 | 1 → 1 | 2 → 2 | 622 → 1007 |
+| onyx | 5/5 | 1 → 2 | 1 → 2 | 6347 → 8503 |
+| mem0 | 6/6 | 1 → 2 | 2 → 3 | 1095 → 2862 |
+| hayhooks | 5/5 | 0 → 0 | 4 → 4 | 189 → 423 |
+| gpt-researcher | 5/6 | 2 → 2 | 3 → 3 | 352 → 726 |
+| unstructured-api | 1/1 | 1 → 1 | 1 → 1 | 45 → 174 |
+| fastapi | 3/5 | 0 → 1 | 0 → 1 | 2787 → 4314 |
+| healthchecks | 5/6 | 0 → 0 | 1 → 2 | 765 → 1426 |
+| llama-cpp-python | 4/4 | 1 → 1 | 2 → 2 | 181 → 610 |
+| marvin | 4/4 | 0 → 2 | 0 → 2 | 726 → 1095 |
+| litellm | 5/5 | 0 → 0 | 1 → 1 | 33635 → 42796 |
+| Kokoro-FastAPI | 6/6 | 2 → 2 | 5 → 5 | 541 → 1242 |
+| openedai-speech | 1/1 | 1 → 1 | 1 → 1 | 54 → 501 |
+| starlette | 4/4 | 0 → 1 | 2 → 2 | 81 → 309 |
+| click | 4/4 | 0 → 0 | 0 → 0 | 1274 → 1786 |
+| djangoproject.com | 7/7 | 0 → 0 | 2 → 2 | 210 → 296 |
+| itsdangerous | 4/4 | 1 → 1 | 1 → 2 | 336 → 327 |
+| requests | 5/5 | 1 → 2 | 3 → 4 | 318 → 562 |
+| jinja | 5/5 | 1 → 1 | 1 → 2 | 410 → 716 |
+| uvicorn | 2/6 | 1 → 1 | 2 → 2 | 61 → 317 |
+| markupsafe (fresh) | 0/3 | 0 → 0 | 0 → 0 | 5 → 95 |
+| pydantic (fresh) | 0/5 | 0 → 0 | 0 → 0 | 30 → 157 |
+| httpcore (fresh) | 2/4 | 1 → 1 | 2 → 2 | 432 → 867 |
+| supervision (fresh) | 5/5 | 0 → 1 | 0 → 2 | 5456 → 5528 |
+| whisper-asr-webservice (fresh) | 4/4 | 1 → 1 | 4 → 4 | 146 → 488 |
+| speaches (fresh) | 5/5 | 1 → 1 | 3 → 3 | 363 → 508 |
+
+## Static versus model-assisted purpose ranking
+
+Ran Qwen4-35B-A3B via the OpenAI-compatible API at http://127.0.0.1:8001/v1 with temperature zero and structured JSON. Used frozen catalogs and identical target definitions. Verified the 69 GitHub checkout revisions and retained the pinned local yudus-chat and yllama.cpp snapshots. The eight fresh repositories and 34 target locations in scripts/purpose-ai-projects.json were pinned before scoring. Production code does not import project names, goals or benchmark manifests.
+
+Each project starts with the existing static ranking. The model receives all static suggestions first and additional evidence-weighted candidates within the prompt budget. Targets are scored by exact entry file or file and line using the same local workflow-quality anchors. The same index can have multiple registered actions. Each target counts once. Only primary picks count. Excludes supporting actions and collapsed alternatives. Scores measure recall of labeled actions, not correctness of generated summaries, precision on unlabeled actions or runtime execution.
+
+| Set | Labeled | In catalog | Offered | First static → AI | Top three | Top eight |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Existing 63 | 271 | 249 | 222 | 36 → 47 | 76 → 93 | 133 → 138 |
+| Fresh 8 | 34 | 20 | 20 | 3 → 4 | 7 → 12 | 12 → 17 |
+| All 71 | 305 | 269 | 242 | 39 → 51 | 83 → 105 | 145 → 155 |
+
+The model surfaced 44 new targets and displaced 34. Twenty-two projects improved by top-eight count, 14 regressed and 35 tied. Typer, Databases and Sentence Transformers gained five fresh hits combined. MkDocs, Datasette and FastMCP lacked labeled entries in their catalogs. Both local projects lost a hit despite reasonable summaries. On yudus-chat the model put message sending first. On yllama.cpp it emphasized model loading, initialization and sampling while missing deployment tooling. Langflow offered one of six discovered targets, illustrating shortlist loss. Keep static as the initial view.
+
+70 nonempty catalogs received one accepted uncached plan each. MarkupSafe had no candidates. Unstructured API required one retry during validation. Its five workflows split into four primary actions and one supporting health check. The original five-primary minimum rejected that answer. Validation now accepts smaller plans only when all offered entries are accounted for. The retry was scored with that fix. Accepted latency includes curation and local inference but excludes indexing, rejected attempts and browser rendering. Median 6.64 s, p95 12.18 s, maximum 16.18 s. Wall times include some overlap with other verification activity.
+
+Replayed results with `node --import tsx scripts/purpose-benchmark.ts .benchmarks/public .benchmarks/purp1- .benchmarks/qplan-`. Snapshots are local ignored inputs. Append --live to regenerate responses against the configured model. A separate Edge test through the running UI verified model discovery, consent, a real purpose response, switching, cache reuse and opening an indexed workflow. Final regression checks passed lint, 165 unit tests, build and 37 browser tests.
+
+| Project | Offered / found / labeled | Reviewed | Top three static → AI | Top eight static → AI | AI seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| jq | 1/1/1 | 1 | 1 → 1 | 1 → 1 | 2.51 |
+| zstd | 3/3/3 | 34 | 1 → 3 | 1 → 3 | 4.36 |
+| ninja | 1/1/1 | 18 | 1 → 1 | 1 → 1 | 16.18 |
+| yt-dlp | 2/2/2 | 88 | 2 → 1 | 2 → 1 | 6.11 |
+| cli | 1/1/1 | 14 | 1 → 0 | 1 → 1 | 7.25 |
+| prettier | 2/2/2 | 3 | 2 → 2 | 2 → 2 | 3.46 |
+| express | 1/1/1 | 2 | 1 → 1 | 1 → 1 | 3.34 |
+| full-stack-fastapi-template | 6/6/6 | 24 | 2 → 2 | 5 → 5 | 4.58 |
+| valkey | 3/3/3 | 46 | 1 → 3 | 2 → 3 | 8.34 |
+| eslint | 2/2/2 | 16 | 1 → 2 | 2 → 2 | 7.39 |
+| fastapi-realworld-example-app | 8/8/8 | 19 | 3 → 3 | 5 → 5 | 5.22 |
+| fastapi-cli | 1/1/1 | 3 | 1 → 1 | 1 → 1 | 4.04 |
+| redis | 3/3/3 | 44 | 1 → 3 | 3 → 3 | 15.55 |
+| flask | 2/2/2 | 81 | 2 → 0 | 2 → 0 | 5.06 |
+| httpx | 1/1/1 | 2 | 1 → 1 | 1 → 1 | 4.70 |
+| curl | 1/1/2 | 128 | 1 → 1 | 1 → 1 | 6.23 |
+| fastapi-users | 6/6/6 | 59 | 1 → 2 | 3 → 3 | 5.47 |
+| dispatch | 6/7/7 | 114 | 2 → 1 | 3 → 3 | 6.12 |
+| sqlmodel | 3/5/5 | 128 | 0 → 0 | 1 → 0 | 6.65 |
+| pip | 1/1/2 | 74 | 1 → 1 | 1 → 1 | 11.25 |
+| libuv | 2/2/2 | 36 | 0 → 1 | 0 → 1 | 8.46 |
+| prefect | 5/7/7 | 109 | 3 → 3 | 5 → 5 | 5.95 |
+| chroma | 4/5/5 | 128 | 2 → 0 | 2 → 1 | 7.56 |
+| text-generation-inference | 3/3/3 | 33 | 0 → 2 | 0 → 2 | 4.88 |
+| freqtrade | 6/7/7 | 120 | 2 → 1 | 3 → 4 | 8.31 |
+| argilla | 5/6/6 | 103 | 2 → 1 | 3 → 3 | 8.07 |
+| langflow | 1/6/6 | 109 | 1 → 1 | 1 → 1 | 9.19 |
+| open-webui | 4/7/7 | 112 | 1 → 3 | 2 → 4 | 8.90 |
+| langserve | 3/3/3 | 66 | 1 → 2 | 1 → 3 | 4.84 |
+| giskard | 2/2/2 | 49 | 0 → 0 | 0 → 1 | 8.80 |
+| ludwig | 1/1/3 | 73 | 1 → 1 | 1 → 1 | 5.73 |
+| polar | 1/7/7 | 107 | 1 → 0 | 1 → 1 | 10.11 |
+| docling-serve | 6/6/6 | 34 | 1 → 3 | 4 → 6 | 4.64 |
+| khoj | 3/5/5 | 121 | 2 → 2 | 2 → 2 | 6.72 |
+| crawl4ai | 6/6/6 | 128 | 2 → 0 | 5 → 0 | 7.42 |
+| fastapi_best_architecture | 6/6/6 | 125 | 1 → 3 | 2 → 3 | 6.00 |
+| onyx | 3/5/5 | 103 | 2 → 2 | 2 → 2 | 10.47 |
+| mem0 | 6/6/6 | 128 | 2 → 0 | 3 → 1 | 12.18 |
+| hayhooks | 5/5/5 | 28 | 0 → 0 | 4 → 1 | 9.45 |
+| gpt-researcher | 5/5/6 | 75 | 2 → 0 | 3 → 0 | 6.63 |
+| unstructured-api | 1/1/1 | 5 | 1 → 1 | 1 → 1 | 5.63 |
+| fastapi | 3/3/5 | 126 | 1 → 1 | 1 → 3 | 8.52 |
+| healthchecks | 5/5/6 | 128 | 0 → 1 | 2 → 1 | 12.14 |
+| llama-cpp-python | 4/4/4 | 36 | 1 → 3 | 2 → 3 | 8.32 |
+| marvin | 4/4/4 | 128 | 2 → 2 | 2 → 2 | 8.22 |
+| litellm | 4/5/5 | 102 | 0 → 2 | 1 → 3 | 7.96 |
+| Kokoro-FastAPI | 6/6/6 | 91 | 2 → 1 | 5 → 2 | 5.83 |
+| openedai-speech | 1/1/1 | 10 | 1 → 1 | 1 → 1 | 8.06 |
+| starlette | 4/4/4 | 13 | 1 → 1 | 2 → 3 | 5.50 |
+| click | 4/4/4 | 128 | 0 → 1 | 0 → 3 | 8.00 |
+| djangoproject.com | 7/7/7 | 56 | 0 → 1 | 2 → 1 | 9.53 |
+| itsdangerous | 4/4/4 | 31 | 1 → 3 | 2 → 4 | 5.52 |
+| requests | 5/5/5 | 51 | 2 → 2 | 4 → 3 | 4.60 |
+| jinja | 5/5/5 | 78 | 1 → 3 | 2 → 4 | 5.03 |
+| uvicorn | 2/2/6 | 14 | 1 → 2 | 2 → 2 | 4.03 |
+| markupsafe | 0/0/3 | 0 | 0 → 0 | 0 → 0 | — |
+| pydantic | 0/0/5 | 4 | 0 → 0 | 0 → 0 | 4.58 |
+| httpcore | 2/2/4 | 45 | 1 → 2 | 2 → 2 | 5.08 |
+| supervision | 5/5/5 | 123 | 1 → 3 | 2 → 3 | 7.81 |
+| whisper-asr-webservice | 4/4/4 | 11 | 1 → 3 | 4 → 4 | 6.67 |
+| speaches | 5/5/5 | 27 | 1 → 3 | 3 → 5 | 4.70 |
+| yudus-chat | 8/8/8 | 76 | 3 → 1 | 6 → 5 | 8.18 |
+| yllama.cpp | 8/8/8 | 128 | 3 → 2 | 4 → 3 | 8.64 |
+| typer (fresh) | 4/4/5 | 128 | 1 → 3 | 3 → 4 | 7.75 |
+| databases (fresh) | 5/5/5 | 25 | 3 → 1 | 3 → 4 | 3.75 |
+| mkdocs (fresh) | 0/0/4 | 10 | 0 → 0 | 0 → 0 | 4.10 |
+| rich (fresh) | 4/4/4 | 123 | 1 → 2 | 2 → 2 | 6.61 |
+| datasette (fresh) | 0/0/5 | 57 | 0 → 0 | 0 → 0 | 7.90 |
+| LibreTranslate (fresh) | 3/3/3 | 14 | 1 → 3 | 3 → 3 | 3.91 |
+| fastmcp (fresh) | 0/0/4 | 128 | 0 → 0 | 0 → 0 | 12.67 |
+| sentence-transformers (fresh) | 4/4/4 | 82 | 1 → 3 | 1 → 4 | 6.45 |
+
+## Combining static and AI workflow rankings
+
+Both local catalogs offered all eight labeled targets. In yudus-chat the AI ranked attachment and reply processing highly. CLI startup and regeneration left the primary list, with regeneration classified as supporting. Uploading an attachment was the sole newly covered target. In yllama.cpp the AI focused on one inference path, including multiple initialization and sampling steps. It lost the server, conversion and tokenizer entries while gaining context initialization and sampling. These observations describe output differences. The benchmark cannot identify the model's internal reasoning.
+
+The 71-project comparison reused the same catalogs, static recommendations and Qwen4-35B-A3B responses. Alternating the lists with AI first scored 162 top-eight hits and unweighted reciprocal rank fusion scored 167. Broad document and connectivity bonuses reduced coverage in exploratory runs. The final rule adds a single structural bonus for a relationship to an agreed entry (see ARCHITECTURE.md). No project identifiers, target names or domain-specific vocabulary enter the fusion code.
+
+The ten new GitHub checkouts and 52 action anchors in scripts/combined-projects.json were pinned before scoring. Used the same opt-in payload against http://127.0.0.1:8001/v1. The combined rule was frozen before evaluating the new cohort. Verified all 79 public revisions plus the previous yudus-chat and yllama.cpp snapshots. MarkupSafe and Loguru had empty catalogs and received no model calls. Pillow had no matching target. The metric counts primary cards covering labeled entry locations. Unlabeled actions may still be useful.
+
+| Set | Labeled | Found | Offered to model | Top three S / AI / C | Top eight S / AI / C |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Existing 71 | 305 | 269 | 242 | 83 / 105 / 104 | 145 / 155 / 169 |
+| Independent 10 | 52 | 39 | 37 | 9 / 18 / 12 | 17 / 30 / 26 |
+| Total 81 | 357 | 308 | 279 | 92 / 123 / 116 | 162 / 185 / 195 |
+
+Combined beat AI by count on 13 projects, tied on 59 and lost on nine. It gained 19 and displaced nine AI hits overall. On the independent set it displaced one hit each in Ollama Python, Elasticsearch Python, Gradio and Pipelines, gaining none over AI. Combined recovered startup and regeneration while retaining attachment upload in yudus-chat. It recovered server and conversion while retaining context initialization and sampling in yllama.cpp. The tokenizer still missed the cutoff. Keep all three choices and avoid automatically replacing AI.
+
+Replayed with `node --import tsx scripts/purpose-benchmark.ts .benchmarks/public .benchmarks/purp1- .benchmarks/qplan-`. Private snapshots remain ignored. Combined adds no model calls. Per-catalog time is the median of nine batches of 20 merges after two warmup batches, including action grouping. Median 18 µs across 81 catalogs, p95 270 µs. S means static, C means combined.
+
+| Repository | Found / labeled | Top three S / AI / C | Top eight S / AI / C | Merge µs |
+| --- | ---: | ---: | ---: | ---: |
+| jq | 1/1 | 1 / 1 / 1 | 1 / 1 / 1 | 2 |
+| zstd | 3/3 | 1 / 3 / 1 | 1 / 3 / 3 | 15 |
+| ninja | 1/1 | 1 / 1 / 1 | 1 / 1 / 1 | 8 |
+| yt-dlp | 2/2 | 2 / 1 / 1 | 2 / 1 / 2 | 12 |
+| cli | 1/1 | 1 / 0 / 1 | 1 / 1 / 1 | 4 |
+| prettier | 2/2 | 2 / 2 / 2 | 2 / 2 / 2 | 2 |
+| express | 1/1 | 1 / 1 / 1 | 1 / 1 / 1 | 2 |
+| full-stack-fastapi-template | 6/6 | 2 / 2 / 2 | 5 / 5 / 4 | 16 |
+| valkey | 3/3 | 1 / 3 / 2 | 2 / 3 / 3 | 16 |
+| eslint | 2/2 | 1 / 2 / 2 | 2 / 2 / 2 | 15 |
+| fastapi-realworld-example-app | 8/8 | 3 / 3 / 3 | 5 / 5 / 5 | 26 |
+| fastapi-cli | 1/1 | 1 / 1 / 1 | 1 / 1 / 1 | 4 |
+| redis | 3/3 | 1 / 3 / 3 | 3 / 3 / 3 | 16 |
+| flask | 2/2 | 2 / 0 / 0 | 2 / 0 / 2 | 23 |
+| httpx | 1/1 | 1 / 1 / 1 | 1 / 1 / 1 | 3 |
+| curl | 1/2 | 1 / 1 / 1 | 1 / 1 / 1 | 40 |
+| fastapi-users | 6/6 | 1 / 2 / 3 | 3 / 3 / 3 | 26 |
+| dispatch | 7/7 | 2 / 1 / 2 | 3 / 3 / 3 | 254 |
+| sqlmodel | 5/5 | 0 / 0 / 0 | 1 / 0 / 0 | 54 |
+| pip | 1/2 | 1 / 1 / 1 | 1 / 1 / 1 | 18 |
+| libuv | 2/2 | 0 / 1 / 1 | 0 / 1 / 1 | 18 |
+| prefect | 7/7 | 3 / 3 / 3 | 5 / 5 / 5 | 124 |
+| chroma | 5/5 | 2 / 0 / 1 | 2 / 1 / 2 | 32 |
+| text-generation-inference | 3/3 | 0 / 2 / 1 | 0 / 2 / 2 | 13 |
+| freqtrade | 7/7 | 2 / 1 / 2 | 3 / 4 / 4 | 78 |
+| argilla | 6/6 | 2 / 1 / 3 | 3 / 3 / 3 | 83 |
+| langflow | 6/6 | 1 / 1 / 1 | 1 / 1 / 1 | 270 |
+| open-webui | 7/7 | 1 / 3 / 3 | 2 / 4 / 4 | 491 |
+| langserve | 3/3 | 1 / 2 / 1 | 1 / 3 / 3 | 12 |
+| giskard | 2/2 | 0 / 0 / 0 | 0 / 1 / 1 | 9 |
+| ludwig | 1/3 | 1 / 1 / 1 | 1 / 1 / 1 | 18 |
+| polar | 7/7 | 1 / 0 / 0 | 1 / 1 / 1 | 447 |
+| docling-serve | 6/6 | 1 / 3 / 3 | 4 / 6 / 6 | 15 |
+| khoj | 5/5 | 2 / 2 / 2 | 2 / 2 / 2 | 39 |
+| crawl4ai | 6/6 | 2 / 0 / 1 | 5 / 0 / 3 | 64 |
+| fastapi_best_architecture | 6/6 | 1 / 3 / 2 | 2 / 3 / 3 | 75 |
+| onyx | 5/5 | 2 / 2 / 2 | 2 / 2 / 3 | 401 |
+| mem0 | 6/6 | 2 / 0 / 1 | 3 / 1 / 2 | 28 |
+| hayhooks | 5/5 | 0 / 0 / 1 | 4 / 1 / 1 | 13 |
+| gpt-researcher | 5/6 | 2 / 0 / 1 | 3 / 0 / 2 | 25 |
+| unstructured-api | 1/1 | 1 / 1 / 1 | 1 / 1 / 1 | 5 |
+| fastapi | 3/5 | 1 / 1 / 1 | 1 / 3 / 2 | 217 |
+| healthchecks | 5/6 | 0 / 1 / 1 | 2 / 1 / 2 | 38 |
+| llama-cpp-python | 4/4 | 1 / 3 / 2 | 2 / 3 / 3 | 20 |
+| marvin | 4/4 | 2 / 2 / 2 | 2 / 2 / 2 | 26 |
+| litellm | 5/5 | 0 / 2 / 1 | 1 / 3 / 2 | 1221 |
+| Kokoro-FastAPI | 6/6 | 2 / 1 / 2 | 5 / 2 / 3 | 28 |
+| openedai-speech | 1/1 | 1 / 1 / 1 | 1 / 1 / 1 | 4 |
+| starlette | 4/4 | 1 / 1 / 1 | 2 / 3 / 3 | 4 |
+| click | 4/4 | 0 / 1 / 0 | 0 / 3 / 2 | 28 |
+| djangoproject.com | 7/7 | 0 / 1 / 0 | 2 / 1 / 1 | 10 |
+| itsdangerous | 4/4 | 1 / 3 / 2 | 2 / 4 / 4 | 6 |
+| requests | 5/5 | 2 / 2 / 2 | 4 / 3 / 4 | 18 |
+| jinja | 5/5 | 1 / 3 / 2 | 2 / 4 / 4 | 22 |
+| uvicorn | 2/6 | 1 / 2 / 2 | 2 / 2 / 2 | 9 |
+| markupsafe | 0/3 | 0 / 0 / 0 | 0 / 0 / 0 | 1 |
+| pydantic | 0/5 | 0 / 0 / 0 | 0 / 0 / 0 | 5 |
+| httpcore | 2/4 | 1 / 2 / 2 | 2 / 2 / 2 | 7 |
+| supervision | 5/5 | 1 / 3 / 2 | 2 / 3 / 4 | 85 |
+| whisper-asr-webservice | 4/4 | 1 / 3 / 3 | 4 / 4 / 4 | 10 |
+| speaches | 5/5 | 1 / 3 / 3 | 3 / 5 / 5 | 22 |
+| yudus-chat | 8/8 | 3 / 1 / 2 | 6 / 5 / 7 | 69 |
+| yllama.cpp | 8/8 | 3 / 2 / 2 | 4 / 3 / 5 | 48 |
+| typer | 4/5 | 1 / 3 / 3 | 3 / 4 / 4 | 46 |
+| databases | 5/5 | 3 / 1 / 3 | 3 / 4 / 3 | 10 |
+| mkdocs | 0/4 | 0 / 0 / 0 | 0 / 0 / 0 | 4 |
+| rich | 4/4 | 1 / 2 / 1 | 2 / 2 / 2 | 13 |
+| datasette | 0/5 | 0 / 0 / 0 | 0 / 0 / 0 | 9 |
+| LibreTranslate | 3/3 | 1 / 3 / 2 | 3 / 3 / 3 | 12 |
+| fastmcp | 0/4 | 0 / 0 / 0 | 0 / 0 / 0 | 34 |
+| sentence-transformers | 4/4 | 1 / 3 / 2 | 1 / 4 / 4 | 20 |
+| ollama-python (fresh) | 6/6 | 1 / 2 / 1 | 1 / 5 / 4 | 6 |
+| asyncer (fresh) | 5/5 | 2 / 3 / 2 | 5 / 5 / 5 | 2 |
+| broadcaster (fresh) | 4/4 | 2 / 3 / 3 | 4 / 4 / 4 | 3 |
+| loguru (fresh) | 0/5 | 0 / 0 / 0 | 0 / 0 / 0 | 0 |
+| Pillow (fresh) | 0/5 | 0 / 0 / 0 | 0 / 0 / 0 | 11 |
+| aiohttp (fresh) | 4/6 | 0 / 3 / 1 | 1 / 3 / 3 | 46 |
+| elasticsearch-py (fresh) | 5/5 | 1 / 3 / 2 | 1 / 5 / 4 | 39 |
+| gradio (fresh) | 3/4 | 0 / 1 / 1 | 0 / 2 / 1 | 126 |
+| pipelines (fresh) | 6/6 | 3 / 3 / 2 | 4 / 6 / 5 | 23 |
+| SuperAGI (fresh) | 6/6 | 0 / 0 / 0 | 1 / 0 / 0 | 60 |
+
+Final checks passed lint, 169 unit tests, production build and 37 browser regressions. A separate Edge test exercised the local endpoint, cached results, all three modes, desktop button alignment and opening a workflow. The mocked browser test verifies that switching makes no extra inference request.
+
+## Evidence for static votes in the combined ranking
+
+Equal votes let weak static picks displace good AI picks, because the static ranker always fills eight slots. In the 81 projects, static-only picks of the generic "entry" kind, mostly library functions, matched a label in 6 of 134 cases, versus 37 of 214 for AI-only picks of the same kind. Static-only picks backed by a README example, route or named endpoint matched in 13 of 31.
+
+The first revision counted a static vote only with README evidence or a declared command, launcher or matched client. It raised the 81-project top-eight total from 195 to 201 and the earlier independent ten from 26 to 31. On 18 further repositories it scored 31 versus 28 for the old rule but 37 for AI, so it failed its first validation. Static-only commands and launchers matched labels in 7 of 81 cases across both sets. Removing duplicate launchers and capping static additions did not fix it. The final rule counts declared entries only in applications, using the existing hasApplicationEntry check. Five-fold selection among the tested variants over these 99 projects averaged 229 held-out hits, versus 223 for the old rule and 222 for AI.
+
+The labels in scripts/application-holdout.json came from documentation and source, after freezing the final rule and before viewing any catalog or model output. No rule changes followed its evaluation. The 18 repositories in fusion-holdout.json and evidence-holdout.json informed the final rule and are not independent evidence for it. All scores replay one Qwen4-35B-A3B response per repository, identical for the old and new rules.
+
+| Set | Labeled | Found | Top three S / AI / old / new | Top eight S / AI / old / new |
+| --- | ---: | ---: | ---: | ---: |
+| Existing 71 | 305 | 269 | 83 / 105 / 104 / 111 | 145 / 155 / 169 / 167 |
+| Earlier independent 10 | 52 | 39 | 9 / 18 / 12 / 17 | 17 / 30 / 26 / 31 |
+| Total 81 | 357 | 308 | 92 / 123 / 116 / 128 | 162 / 185 / 195 / 198 |
+| First validation 18 | 90 | 60 | 8 / 23 / 21 / 22 | 19 / 37 / 28 / 35 |
+| Final validation 12 | 63 | 44 | 4 / 17 / 11 / 14 | 9 / 30 / 25 / 30 |
+
+Against AI on the 81 projects the new rule wins 11, ties 68 and loses two (FastAPI and LiteLLM). It tied AI on all 12 final repositories. Against the old rule on the 81 it gains on eight and loses on four. yudus-chat went from 7 to 6 and yllama.cpp stayed at 5, still above AI at 5 and 3. Combined no longer trails AI on top-eight coverage in the final set, but shows no gain over it there, and AI keeps a top-three lead. Labels were chosen by one author and exact entry lines can miss useful alternatives.
+
+Merging adds no model calls. Median time was 22 µs across 111 catalogs, p95 364 µs. Replay with `node --import tsx scripts/purpose-benchmark.ts .benchmarks/public .benchmarks/purp1- .benchmarks/qplan- [REPO...]`. Browser regressions ran in Edge with BROWSER_CHANNEL=msedge because the bundled Chromium was not installed. Build, lint, 171 unit tests and 37 browser tests passed.
+
+## Python discovery gaps
+
+Several repositories had no labeled action in their catalogs, so ranking could not help them. The causes were general: exports through re-export chains, TYPE_CHECKING blocks or star imports; definitions inside a package initializer; single-module libraries; exported instances; inherited methods; attribute clients; class-based FastAPI handlers; Flask routes, blueprints and resource classes; and README.rst files. python-modules.ts resolves these from syntax. No rule names a project.
+
+The previous discovery code was rebuilt from recorded source and matched the earlier workflow snapshots for the four repositories checked. Labels for the first fresh 12 (scripts/discovery-holdout.json) were written before scanning. With the code frozen they went from 17 to 38 of 59 found. Misses in CTFd and more-itertools then led to support for resource-class decorators and star imports, which raised the set to 45, so it is not independent evidence for the final code. A second set of eight (scripts/export-holdout.json) was labeled after freezing that code. No discovery change followed its evaluation.
+
+| Set | Labeled | Found old / new | Offered to model old / new | Static top 8 | AI top 8 | Combined top 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Earlier 81 | 357 | 308 / 331 | 279 / 297 | 162 / 164 | 185 / 201 | 198 / 213 |
+| Newer 30 | 153 | 104 / 142 | 92 / 124 | 28 / 38 | 67 / 90 | 65 / 83 |
+| First fresh 12 | 59 | 17 / 45 | 17 / 38 | 7 / 11 | 14 / 26 | 14 / 27 |
+| Untouched 8 | 44 | 15 / 39 | 15 / 39 | 6 / 11 | 10 / 27 | 11 / 28 |
+
+Top-three hits over the 111 earlier repositories went from 104 to 113 for Static, 163 to 182 for AI and 164 to 183 for Combined. Each score uses one Qwen4-35B-A3B response per catalog, so small per-repository changes include model variation. Repositories whose model prompt did not change reuse the previous response.
+
+The gain is not uniform. Combined improved on 19 of the 111 repositories and declined on 13, most in llama-cpp-python (3 to 0), sentence-transformers and LightRAG (4 to 2 each). Catalogs also grew, for example LiteLLM from 2,761 to 6,179 and llama-cpp-python from 36 to 364, while the shortlist stays at 128 rows. In stripe-python all five labels are found but only one is offered. Combined now trails AI on the newer 30, 83 to 90, after 65 to 67 before.
+
+Still missing are runtime exports and wrappers (TinyDB's table delegation, Bottle's route), submodule APIs documented only outside the README (fastapi-utils), most of pyparsing's ParserElement methods, and labels in agno, Pillow, datasette and mkdocs. Labels were chosen by one author.
+
+On LiteLLM the new Python pass took 2.0 s of an 8.6 s guide build with indexes warm. These scores predate grouped prompts, so their snapshots were not kept. Lint, build, 179 unit tests and 37 browser tests in Edge passed.
+
+## Crowded model shortlists
+
+The model saw at most 128 workflows, so large catalogs left labeled actions out. Reweighting candidates offline (README credit, shared method names, sync and async twins, class and file penalties) moved the offered total by only a few labels either way. Space was the limit: every row repeated its file path and class. Catalogs that overflow the plain format now use groups, written by shortlist.ts, that name each file or class once. They offer up to 256 actions within the same 13.7 kB row budget. Routes that alias one handler share a row. Smaller catalogs keep plain rows and the original instructions. Naming a file in the README no longer marks each library symbol inside it as documented.
+
+| Set | Labels found | Offered old / new | AI top 8 | Combined top 8 | Combined top 3 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Earlier 81 | 331 | 297 / 308 | 201 / 202 | 213 / 215 | 131 / 132 |
+| Newer 30 | 142 | 124 / 135 | 90 / 93 | 83 / 86 | 52 / 49 |
+| Discovery 20 | 84 | 77 / 80 | 53 / 52 | 55 / 56 | 34 / 36 |
+| Untouched 9 | 34 | 23 / 26 | 20 / 19 | 20 / 19 | 12 / 11 |
+
+The untouched set (scripts/shortlist-holdout.json, 50 labels) was labeled before scanning and evaluated once after freezing the code. Coverage improves in every set. Recommendation quality does not clearly improve: across the 111 repositories Combined gained on 13 and declined on 10, and the untouched set lost one hit. Each score uses one Qwen4-35B-A3B response per catalog, so differences this small are within expected variation. Median response time on the 57 changed catalogs was 14.3 s before and 13.5 s after, and the largest catalog takes 42 ms to shortlist.
+
+In llama-cpp-python the model now picks methods such as Llama.create_chat_completion instead of low-level C bindings, although its labels do not reward that. stripe-python still offers one of five labels because about 100 service classes share the same method names. Checks passed: lint, build, 184 unit tests and 37 browser tests in Edge. Replay with `node --import tsx scripts/purpose-benchmark.ts .benchmarks/public .benchmarks/d4/ .benchmarks/d4/plan- [REPO...]`. Use h4 for the discovery sets and v1 for the untouched set. Earlier purp1- and qplan- snapshots need the shortlist from before this change for large catalogs.

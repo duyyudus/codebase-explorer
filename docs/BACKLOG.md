@@ -200,7 +200,9 @@ Resume after validating shared discovery.
 
 ## Later
 
-- [ ] Evaluate recommendation quality on held-out repositories. Include equivalent task implementations, framework-specific entry points and usefulness judgments. Check whether model suggestions improve task completion over static ranking.
+- [x] Compare exact locations and verified task alternatives separately, and test package startup on independent Python catalogs.
+- [ ] Evaluate whole-task usefulness on previously unseen projects across languages. Predefine questions and accepted anchors independently of the scoring code. Include mixed application/library projects and assess the static fallback separately.
+- [ ] Expand upstream workflow discovery beyond lexical hints for internal operations and function sampling. Measure missed candidates separately from recommendation quality.
 
 - [ ] Expand discovery beyond literal routes and simple client wrappers. Distinguish per-request SSE evidence from module-level hints and test dynamic prefixes and multiple routers.
 - [ ] Evaluate multiple roles per file and dependency-based clustering in native libraries. Compare against manually labeled workflows beyond the regression examples.
@@ -227,3 +229,53 @@ Resume after validating shared discovery.
 
 - [ ] Evaluate bundler-specific aliases, TypeScript project references and additional preprocessor flags.
 - [ ] Evaluate runtime traces and Git overlays based on observed needs.
+
+### Static discovery validation
+
+- [x] Separate catalog recall from recommendation quality on pinned GitHub checkouts.
+- [x] Evaluate HTTP action diversity and distinguish handler activity from resolved calls across 18 projects.
+- [ ] Investigate linked handlers that crowd out other resources with inverse operations. Validate on new route-heavy projects, including router mounts and re-exported CLI targets. Track lost actions as well as hit counts.
+- [ ] Validate native interface hints against ambiguous header names and measure cross-directory call coverage. Recheck alternate programs and examples on new CLI projects.
+
+### Semantic action grouping
+
+- [x] Group complementary actions with expandable source navigation and measure visible and expanded coverage separately.
+- [ ] Collect more independently labeled inverse action pairs, especially commands and non-HTTP code. Check false positives from overloaded router mounts and overloaded symbols before widening grouping.
+- [x] Investigate Dispatch and restore resource context for documented collection roots.
+- [x] Resolve literal Python router mounts and rank resources before representative actions. Compare visible targets and discovery on independent HTTP projects.
+- [ ] Extend dynamic and indirect registration and generic handler discovery. Measure library API discovery separately. Investigate missing primary actions on large HTTP catalogs and displaced targets on Argilla, SQLModel and RealWorld. Reduce repeated router parsing on large projects.
+- [ ] Examine why the entry-kind bonus can surface installation scripts ahead of application actions without suppressing legitimate standalone tools.
+
+### HTTP workflow relevance follow-up
+
+- [x] Evaluate README request examples and nested router resources on 43 existing and seven independent projects.
+- [ ] Distinguish sibling namespaces from subordinate resources. Track displaced primary actions when promoting nested collections and documented variants.
+- [ ] Investigate missing Django URL registrations, framework entry methods and exported library functions separately from ranking.
+
+### Framework and library workflow discovery
+
+- [x] Discover Python package APIs, Django views, explicit router registrations and decorated commands. Compare catalog coverage, top-eight hits and performance across 50 existing projects and seven additional GitHub checkouts.
+- [ ] Resolve chained re-exports safely with cycle and ambiguity handling. Track view delegates separately from registered handlers. Evaluate additional framework conventions and non-Python libraries independently.
+- [ ] Audit candidate precision on sampled public APIs, implicit imports and registration aliases. Group related methods for browsing, measure catalog transfer size and reduce large-project ranking cost. Test recommendation relevance with independent labels.
+
+### Purpose and recommendation quality
+
+- [x] Compare README example and narrative evidence against the 57-project baseline plus six fresh projects. Track displaced actions and top-three visibility.
+- [ ] Address discovery gaps for runtime exports and generated wrappers. Resolve names imported twice from the same module, which now count as ambiguous. Evaluate more mixed service/library repositories and projects with sparse documentation. Check ambiguous receiver names, rank demotions and results against independent human judgments.
+
+### Application purpose with static evidence
+
+- [x] Infer application purpose and distinguish primary workflows from supporting actions in Flow using one opt-in, OpenAI-compatible request. Preserve the static view and provide indexed source links.
+- [ ] Evaluate the purpose statements themselves against independent human summaries. Check for unsupported claims in sparse catalogs separately from workflow recall.
+- [x] Measure how often relevant actions miss the shortlist, then compare coverage-aware sampling and blending of static and model results on untouched projects.
+
+### Combined ranking follow-up
+
+- [x] Investigate local ranking losses, add optional rank fusion and compare 71 existing catalogs plus ten pinned independent repositories.
+- [x] Count static votes only with repository evidence. Compare before and after on 81 projects and validate on 30 additional pinned repositories, 12 of them labeled after freezing the final rule.
+- [ ] Close the remaining top-three gap to AI on independent repositories (14 versus 17 on the final 12). Preserving the first five to seven AI picks did not improve the 99 development projects.
+- [x] Add discovery for class-based routers, Flask blueprints and single-module libraries. Found labels rose from 412 to 473 across 111 repositories and from 15 to 39 of 44 on eight untouched ones. See LOG.md.
+- [x] Keep large export surfaces from crowding the model shortlist. Grouped prompts offer up to 256 actions in the same budget. Offered labels rose from 421 to 443 across 111 repositories and from 23 to 26 of 34 on nine untouched ones. Top-eight picks did not clearly improve.
+- [ ] Choose representatives among sibling classes with identical methods, as in stripe-python, where one of five labels is offered.
+- [ ] Improve how the model chooses among offered workflows. First repeat runs to measure response variation and review labels that miss good alternatives, as in llama-cpp-python, so small gains can be told from noise. Judge task relevance independently from exact entry-file labels.
+- [ ] Recheck Combined against AI on large catalogs. With grouped prompts it trails 86 to 93 on the newer 30 repositories but leads 215 to 202 on the earlier 81.
