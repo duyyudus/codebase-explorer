@@ -8,7 +8,8 @@ import type { Guide, PickedWorkflow } from "../src/guide";
 import { combinePicks } from "../src/server/discovery/combined";
 import { curate, shortlist } from "../src/server/discovery/curate";
 import { rank } from "../src/server/discovery/ranking";
-import { client, endpoint } from "../src/server/intelligence/client";
+import { client } from "../src/server/intelligence/client";
+import { configured } from "../src/server/intelligence/settings";
 import applicationHoldout from "./application-holdout.json";
 import combinedProjects from "./combined-projects.json";
 import discoveryHoldout from "./discovery-holdout.json";
@@ -34,10 +35,14 @@ const fresh = [...fusionHoldout, ...evidenceHoldout, ...applicationHoldout];
 // second was labeled after freezing that code, the third before its scan to
 // test grouped prompts for large catalogs.
 const discovery = [...discoveryHoldout, ...exportHoldout, ...shortlistHoldout];
-const config = endpoint(),
+const config = configured(process.env, "default"),
 	api = client(config),
 	signal = new AbortController().signal;
 const model = live ? (await api.models(signal))[0] : undefined;
+// Private projects stay on this computer.
+const remote = !["localhost", "127.0.0.1", "[::1]"].includes(
+	new URL(config.url).hostname,
+);
 const locals = [
 	{ repo: "local/chat", revision: "", goals: [] },
 	{ repo: "local/native", revision: "", goals: [] },
@@ -54,6 +59,7 @@ for (const project of [
 	const name = repo.split("/")[1],
 		workspace = resolve(root, name);
 	if (only.length && !only.includes(name)) continue;
+	if (live && remote && repo.startsWith("local/")) continue;
 	if (revision) {
 		const git = (...args: string[]) =>
 			execFileSync("git", args, { cwd: workspace, encoding: "utf8" }).trim();

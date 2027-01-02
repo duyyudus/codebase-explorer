@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
 import { budgets, type Depth, type Explanation } from "../../intelligence";
 import { overview } from "../../overview";
+import { useEndpointChange } from "../../state/endpoint";
 import { useRepository } from "../../state/repository";
 import { Answer } from "./AnalysisStatus";
 import { useJob } from "./analysisJob";
@@ -29,6 +30,15 @@ export function ExplanationPanel({ path }: { path: string }) {
 		}
 		return () => request.current?.abort();
 	}, [repo]);
+	useEndpointChange(() => {
+		if (!url) return;
+		request.current?.abort();
+		setUrl("");
+		setModels([]);
+		choose("");
+		show(undefined);
+		void run("settings");
+	});
 	async function run(
 		action: "settings" | "models" | "generate",
 		refresh = false,

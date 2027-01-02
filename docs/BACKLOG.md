@@ -277,5 +277,6 @@ Resume after validating shared discovery.
 - [x] Add discovery for class-based routers, Flask blueprints and single-module libraries. Found labels rose from 412 to 473 across 111 repositories and from 15 to 39 of 44 on eight untouched ones. See LOG.md.
 - [x] Keep large export surfaces from crowding the model shortlist. Grouped prompts offer up to 256 actions in the same budget. Offered labels rose from 421 to 443 across 111 repositories and from 23 to 26 of 34 on nine untouched ones. Top-eight picks did not clearly improve.
 - [ ] Choose representatives among sibling classes with identical methods, as in stripe-python, where one of five labels is offered.
+- [x] Add, edit, remove and switch between saved model endpoints in the web UI so selection benchmarks can use a faster hosted model.
 - [ ] Improve how the model chooses among offered workflows. First repeat runs to measure response variation and review labels that miss good alternatives, as in llama-cpp-python, so small gains can be told from noise. Judge task relevance independently from exact entry-file labels.
 - [ ] Recheck Combined against AI on large catalogs. With grouped prompts it trails 86 to 93 on the newer 30 repositories but leads 215 to 202 on the earlier 81.

@@ -2,6 +2,7 @@ import { useReactFlow } from "@xyflow/react";
 import {
 	ArrowLeft,
 	ArrowRight,
+	Bot,
 	Boxes,
 	ChevronRight,
 	FolderOpen,
@@ -10,11 +11,13 @@ import {
 	Search,
 	Sun,
 } from "lucide-react";
+import { useState } from "react";
 import { ancestors } from "../graph/tree";
 import { reveal } from "../state/actions";
 import { set, travel, useHistory } from "../state/history";
 import { useRepository } from "../state/repository";
 import { fitOptions, useView } from "../state/view";
+import { ModelSettings } from "./ModelSettings";
 import { RefreshIndex } from "./RefreshIndex";
 export function Toolbar({
 	view,
@@ -33,6 +36,7 @@ export function Toolbar({
 	const { sel, panel } = useView();
 	const flow = useReactFlow();
 	const history = useHistory();
+	const [settings, configure] = useState(false);
 	return (
 		<>
 			{" "}
@@ -55,6 +59,14 @@ export function Toolbar({
 				</button>
 				<button
 					type="button"
+					title="AI model settings"
+					aria-label="AI model settings"
+					onClick={() => configure(true)}
+				>
+					<Bot size={18} />
+				</button>
+				<button
+					type="button"
 					title="Toggle inspector"
 					onClick={() => {
 						switchView("code");
@@ -73,6 +85,7 @@ export function Toolbar({
 					<span className="exitLabel">Close</span>
 				</button>
 			</header>
+			{settings && <ModelSettings close={() => configure(false)} />}
 			<div className="trail">
 				<div className="viewTabs">
 					<button

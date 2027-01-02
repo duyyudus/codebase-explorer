@@ -404,3 +404,68 @@ test("Flow searches the mounted URL and opens the original handler", async ({
 		await rm(root, { force: true, recursive: true });
 	}
 });
+
+test("model settings add, switch, edit and remove endpoints", async ({
+	page,
+}) => {
+	await page.goto("/local");
+	await page
+		.getByLabel("Project folder")
+		.fill(resolve("tests/fixtures/workflows"));
+	await page.getByRole("button", { name: "Open folder", exact: true }).click();
+	await page.getByRole("button", { name: "Flow", exact: true }).click();
+	const panel = page.locator(".curate");
+	const destination = panel.locator("code");
+	await panel.locator("summary").first().click();
+	await expect(destination).toHaveText("http://127.0.0.1:8001/v1");
+	const open = () =>
+		page.getByRole("button", { name: "AI model settings" }).click();
+	const dialog = page.getByRole("dialog", { name: "AI model settings" });
+	const click = (name: string) =>
+		dialog.getByRole("button", { name, exact: true }).click();
+	await open();
+	await click("Add endpoint");
+	await dialog.getByLabel("Name").fill("Hosted");
+	await dialog.getByLabel("Endpoint URL").fill("https://models.example/v1");
+	await dialog.getByLabel("Model ID").fill("vendor/model");
+	await dialog.getByLabel("API key").fill("test-secret");
+	await click("Save");
+	await expect(dialog.getByRole("radio", { name: "Hosted" })).toBeChecked();
+	// An open panel must show the new destination before anything is shared.
+	await expect(destination).toHaveText("https://models.example/v1");
+	await expect(panel.getByLabel("Model")).toHaveValue("vendor/model");
+	await click("Make Hosted the default");
+	await expect(dialog.getByText("Hosted · Default")).toBeVisible();
+	// The default only affects benchmarks, not the selected destination.
+	await dialog.getByRole("radio", { name: "Local" }).click();
+	await expect(destination).toHaveText("http://127.0.0.1:8001/v1");
+
+	await click("Close");
+	const loaded = page.waitForResponse("**/api/explain");
+	await open();
+	expect(await (await loaded).text()).not.toContain("test-secret");
+	await click("Edit Hosted");
+	await expect(dialog.getByLabel("API key")).toHaveValue("");
+	await dialog.getByLabel("Endpoint URL").fill("https://elsewhere.example/v1");
+	await click("Save");
+	await expect(dialog.getByRole("alert")).toContainText("new server");
+	await dialog.getByLabel("Endpoint URL").fill("https://models.example/v2");
+	await dialog.getByLabel("Name").fill("Renamed");
+	await click("Save");
+	// Editing an endpoint that is not in use keeps the current destination.
+	await expect(dialog.getByRole("radio", { name: "Local" })).toBeChecked();
+	await expect(destination).toHaveText("http://127.0.0.1:8001/v1");
+
+	await expect(
+		dialog.getByRole("button", { name: "Remove Local" }),
+	).toBeDisabled();
+	await expect(
+		dialog.getByRole("button", { name: "Remove Renamed" }),
+	).toBeDisabled();
+	await click("Make Local the default");
+	await click("Remove Renamed");
+	await click("Keep Renamed");
+	await click("Remove Renamed");
+	await click("Confirm removing Renamed");
+	await expect(dialog.getByRole("radio")).toHaveCount(1);
+});

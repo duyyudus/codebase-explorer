@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
 import type { Origin } from "../../flow";
 import type { Explanation } from "../../intelligence";
+import { useEndpointChange } from "../../state/endpoint";
 import { useRepository } from "../../state/repository";
 import { useJob } from "../inspector/analysisJob";
 
@@ -31,6 +32,15 @@ export function StepExplanation({
 		if (!active) request.current?.abort();
 		return () => request.current?.abort();
 	}, [active]);
+	useEndpointChange(() => {
+		if (!endpoint) return;
+		request.current?.abort();
+		show("");
+		setModels([]);
+		select("");
+		answer(undefined);
+		void run("settings");
+	});
 	async function run(action: "settings" | "models" | "generate") {
 		const ctrl = new AbortController();
 		request.current = ctrl;

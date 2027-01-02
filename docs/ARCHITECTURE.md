@@ -104,7 +104,7 @@ Each edge has one category. Internal includes linked calls, ambiguous project ma
 
 ## Phase 10 — Explanations
 
-The inspector explicitly initiates discovery and sharing through POST /api/explain. Server-side configuration keeps credentials out of browser state. The server checks workspace freshness and endpoint/model selection, streams NDJSON progress and cancels on disconnect. Static exploration runs independently of the model.
+The inspector explicitly initiates discovery and sharing through POST /api/explain. Server-side configuration keeps credentials out of browser state. settings.ts resolves environment variables first, then the selected entry of the list maintained by the configure, activate, default and remove actions. The app reads the active entry and the purpose benchmark reads the default one. Responses report only whether a key exists. state/endpoint.ts tells open AI panels to drop the previous destination and results after a change. The server checks workspace freshness and endpoint/model selection, streams NDJSON progress and cancels on disconnect. Static exploration runs independently of the model.
 
 The planner uses indexed imports for component sampling and verifies source hashes. Evidence is bounded to 9,000 serialized UTF-8 bytes and the user message to 12,000. Hierarchical requests use child summaries as hypotheses. The server validates citation IDs and supplies the original excerpts and locations. A repository explanation samples two branches at most.
 

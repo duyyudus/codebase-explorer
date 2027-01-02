@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
 import type { Guide, PickedWorkflow } from "../../guide";
+import { useEndpointChange } from "../../state/endpoint";
 import { useJob } from "../inspector/analysisJob";
 
 type Result = {
@@ -29,6 +30,15 @@ function useCuration(
 		if (!active) ref.current?.abort();
 		return () => ref.current?.abort();
 	}, [active]);
+	useEndpointChange(() => {
+		if (!url) return;
+		ref.current?.abort();
+		destination("");
+		choices([]);
+		choose("");
+		set(undefined);
+		void run("settings");
+	});
 	async function run(action: "settings" | "models" | "curate") {
 		const controller = new AbortController();
 		ref.current = controller;

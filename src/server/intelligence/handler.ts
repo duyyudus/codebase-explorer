@@ -7,9 +7,17 @@ import { workflowContext } from "../discovery/context";
 import { curate } from "../discovery/curate";
 import { stepContext } from "../flow/context";
 import type { flows } from "../flow/service";
-import { authorize, client, endpoint, ModelError } from "./client";
+import { authorize, client, ModelError } from "./client";
 import { generate } from "./generate";
 import { type Schedule, schedule } from "./schedule";
+import {
+	activate,
+	configured,
+	makeDefault,
+	publicSettings,
+	remove,
+	save,
+} from "./settings";
 
 function message(e: unknown) {
 	return e instanceof ModelError
@@ -39,15 +47,19 @@ export function intelligence(
 				catalogKey?: string;
 				hash?: string;
 				refresh?: boolean;
+				settings?: unknown;
 			};
 			const controller = new AbortController();
 			const signal = controller.signal;
 			res.raw.once("close", () => controller.abort());
 			try {
-				const config = endpoint();
+				if (body?.action === "configure") return save(body.settings);
+				if (body?.action === "activate") return activate(body.id);
+				if (body?.action === "default") return makeDefault(body.id);
+				if (body?.action === "remove") return remove(body.id);
+				if (body?.action === "settings") return publicSettings();
+				const config = configured();
 				const api = client(config);
-				if (body?.action === "settings")
-					return { url: config.url, model: config.model };
 				if (body?.action === "models")
 					return { models: await api.models(signal) };
 				if (
