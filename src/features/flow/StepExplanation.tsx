@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
+import { AiError } from "../../components/AiError";
 import type { Origin } from "../../flow";
 import type { Explanation } from "../../intelligence";
 import { useEndpointChange } from "../../state/endpoint";
@@ -172,7 +173,7 @@ export function StepExplanation({
 					</button>
 				</div>
 			)}
-			{error && <p role="alert">{error}</p>}
+			{error && <AiError message={error} />}
 			{result && (
 				<>
 					<h3>

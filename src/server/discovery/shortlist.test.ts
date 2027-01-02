@@ -66,6 +66,9 @@ test("routes that alias one handler take one row", () => {
 test("the grouped instructions describe groups and keep every other rule", () => {
 	expect(groupedSystem).toContain("Groups are [location,");
 	expect(groupedSystem).not.toContain("Rows are");
+	// Both formats send these tags, so both must explain them.
+	for (const text of [system, groupedSystem])
+		expect(text).toContain("Static evidence tags: example means");
 	expect(groupedSystem.split("\n")[1]).toBe(system.split("\n")[1]);
 });
 test("naming a file does not document every library symbol in it", () => {

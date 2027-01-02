@@ -1,0 +1,241 @@
+[
+	{
+		"repo": "rq/rq",
+		"revision": "750f2e7bfbd150d341f471aef16d4ecc65582813",
+		"goals": [
+			"rq/queue.py:1070",
+			"rq/queue.py:1229",
+			"rq/queue.py:1130",
+			"rq/queue.py:359",
+			"rq/worker/base.py:621",
+			"rq/cli/workers.py:64"
+		]
+	},
+	{
+		"repo": "coleifer/huey",
+		"revision": "6f33bd2d240249a677e38e076bc5045d3fd7c006",
+		"goals": [
+			"huey/api.py:171",
+			"huey/api.py:189",
+			"huey/api.py:1056",
+			"huey/api.py:838",
+			"huey/api.py:663",
+			"huey/bin/huey_consumer.py:29"
+		]
+	},
+	{
+		"repo": "sdispater/pendulum",
+		"revision": "74e7b19cba01de22b8cc44612143243aff4d0813",
+		"goals": [
+			"src/pendulum/__init__.py:241",
+			"src/pendulum/__init__.py:125",
+			"src/pendulum/__init__.py:285",
+			"src/pendulum/__init__.py:301",
+			"src/pendulum/parser.py:32",
+			"src/pendulum/datetime.py:562",
+			"src/pendulum/datetime.py:717",
+			"src/pendulum/datetime.py:348"
+		]
+	},
+	{
+		"repo": "simonw/shot-scraper",
+		"revision": "f14311db6b2176f859205b4ff0adbf59f07bbc9f",
+		"goals": [
+			"shot_scraper/cli.py:322",
+			"shot_scraper/cli.py:830",
+			"shot_scraper/cli.py:1299",
+			"shot_scraper/cli.py:1444",
+			"shot_scraper/cli.py:1569",
+			"shot_scraper/cli.py:981",
+			"shot_scraper/cli.py:1682"
+		]
+	},
+	{
+		"repo": "jazzband/tablib",
+		"revision": "b5181e1f0932b1ef7d424a9a91de2af896162047",
+		"goals": [
+			"src/tablib/core.py:482",
+			"src/tablib/core.py:413",
+			"src/tablib/core.py:432",
+			"src/tablib/core.py:610",
+			"src/tablib/core.py:657",
+			"src/tablib/core.py:648"
+		]
+	},
+	{
+		"repo": "mwaskom/seaborn",
+		"revision": "9937cb368966798fc6331a005a359975c364f77e",
+		"goals": [
+			"seaborn/relational.py:606",
+			"seaborn/relational.py:471",
+			"seaborn/distributions.py:1359",
+			"seaborn/categorical.py:1585",
+			"seaborn/categorical.py:2324",
+			"seaborn/matrix.py:354",
+			"seaborn/utils.py:524"
+		]
+	},
+	{
+		"repo": "caronc/apprise",
+		"revision": "6e6431f35b2a24e57863d3bd1a1c82db8857dda6",
+		"goals": [
+			"apprise/apprise.py:516",
+			"apprise/apprise.py:1109",
+			"apprise/apprise.py:2039",
+			"apprise/cli.py:950"
+		]
+	},
+	{
+		"repo": "docarray/docarray",
+		"revision": "f5fc0f6d5f3dcb0201dc735262ef3256bdf054b9",
+		"goals": [
+			"docarray/index/abstract.py:458",
+			"docarray/index/abstract.py:477",
+			"docarray/index/abstract.py:671",
+			"docarray/index/abstract.py:602",
+			"docarray/utils/find.py:83"
+		]
+	},
+	{
+		"repo": "zauberzeug/nicegui",
+		"revision": "e98bdc1e1dd4aa2388a680f159e770a9a68c8021",
+		"goals": [
+			"nicegui/ui_run.py:50",
+			"nicegui/functions/notify.py:12",
+			"nicegui/functions/refreshable.py:126",
+			"nicegui/functions/navigate.py:48",
+			"nicegui/client.py:293"
+		]
+	},
+	{
+		"repo": "authlib/authlib",
+		"revision": "8e578c97b46d5d6dc0acdc3d26a41468d01bbe82",
+		"goals": [
+			"authlib/oauth2/client.py:272",
+			"authlib/oauth2/client.py:323",
+			"authlib/jose/rfc7519/jwt.py:53",
+			"authlib/jose/rfc7519/jwt.py:80",
+			"authlib/oauth2/rfc6749/authorization_server.py:763",
+			"authlib/oauth2/rfc6749/authorization_server.py:380"
+		]
+	},
+	{
+		"repo": "getpelican/pelican",
+		"revision": "c0b49f66648fd9a8d037d715b22da492b356b76c",
+		"goals": [
+			"pelican/__init__.py:127",
+			"pelican/__init__.py:672",
+			"pelican/tools/pelican_import.py:1133",
+			"pelican/tools/pelican_quickstart.py:189"
+		]
+	},
+	{
+		"repo": "piccolo-orm/piccolo",
+		"revision": "daa8338fc14f3837f50593dae1e3b995aa451ddd",
+		"goals": [
+			"piccolo/table.py:1167",
+			"piccolo/table.py:1112",
+			"piccolo/table.py:1360",
+			"piccolo/table.py:1196",
+			"piccolo/table.py:1246",
+			"piccolo/table.py:533",
+			"piccolo/apps/migrations/commands/forwards.py:156"
+		]
+	},
+	{
+		"repo": "httpie/cli",
+		"name": "httpie",
+		"revision": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+		"goals": [
+			"httpie/core.py:146",
+			"httpie/core.py:170",
+			"httpie/client.py:43",
+			"httpie/downloads.py:202"
+		]
+	},
+	{
+		"repo": "jhao104/proxy_pool",
+		"revision": "9cc0cad4c47e84e34aaec2eead099421960dcd07",
+		"goals": [
+			"api/proxyApi.py:60",
+			"api/proxyApi.py:67",
+			"api/proxyApi.py:80",
+			"api/proxyApi.py:87",
+			"proxyPool.py:29",
+			"proxyPool.py:36"
+		]
+	},
+	{
+		"repo": "miguelgrinberg/flasky",
+		"revision": "3beedd640b9146b0bd65c8c2ecf402b01798bc33",
+		"goals": [
+			"app/main/views.py:36",
+			"app/main/views.py:61",
+			"app/main/views.py:119",
+			"app/main/views.py:163",
+			"app/auth/views.py:31",
+			"app/auth/views.py:54",
+			"app/api/posts.py:10",
+			"app/api/posts.py:38"
+		]
+	},
+	{
+		"repo": "fastapi-admin/fastapi-admin",
+		"revision": "26df1c4d2eea3866ff2171b850a7635a9c131742",
+		"goals": [
+			"fastapi_admin/routes/resources.py:22",
+			"fastapi_admin/routes/resources.py:221",
+			"fastapi_admin/routes/resources.py:98",
+			"fastapi_admin/routes/resources.py:261"
+		]
+	},
+	{
+		"repo": "fief-dev/fief",
+		"revision": "a77e7fb65fc54d7994740619684a87e85d1293ed",
+		"goals": [
+			"fief/apps/auth/routers/auth.py:61",
+			"fief/apps/auth/routers/auth.py:139",
+			"fief/apps/auth/routers/auth.py:344",
+			"fief/apps/auth/routers/register.py:40",
+			"fief/apps/auth/routers/token.py:27",
+			"fief/apps/auth/routers/user.py:31",
+			"fief/apps/api/routers/users.py:94"
+		]
+	},
+	{
+		"repo": "Buuntu/fastapi-react",
+		"revision": "af17f2d422d0ebc5f173e83f2c6931045ab055b0",
+		"goals": [
+			"{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/auth.py:13",
+			"{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/auth.py:40",
+			"{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/users.py:38",
+			"{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/users.py:67",
+			"{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/users.py:82",
+			"{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/users.py:98"
+		]
+	},
+	{
+		"repo": "simple-login/app",
+		"name": "simple-login",
+		"revision": "3e41a9683227ba38d3cce45f83a27fa9b7ecab6e",
+		"goals": [
+			"app/api/views/alias.py:85",
+			"app/api/views/alias.py:155",
+			"app/api/views/alias.py:179",
+			"app/api/views/auth.py:42",
+			"app/api/views/auth.py:109",
+			"app/api/views/new_custom_alias.py:148",
+			"app/api/views/mailbox.py:29"
+		]
+	},
+	{
+		"repo": "spotDL/spotify-downloader",
+		"revision": "58ced9af69dce17d33ff280bafbcc917a9dba0aa",
+		"goals": [
+			"spotdl/__init__.py:91",
+			"spotdl/__init__.py:147",
+			"spotdl/__init__.py:160",
+			"spotdl/console/entry_point.py:40"
+		]
+	}
+]

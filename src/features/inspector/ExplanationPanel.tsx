@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
+import { AiError } from "../../components/AiError";
 import { budgets, type Depth, type Explanation } from "../../intelligence";
 import { overview } from "../../overview";
 import { useEndpointChange } from "../../state/endpoint";
@@ -229,7 +230,7 @@ export function ExplanationPanel({ path }: { path: string }) {
 					</button>
 				</div>
 			)}
-			{error && <p role="alert">{error}</p>}
+			{error && <AiError message={error} />}
 			{result && <Answer result={result} />}
 			{result && !file && !running && !job && (
 				<button

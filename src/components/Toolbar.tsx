@@ -11,9 +11,11 @@ import {
 	Search,
 	Sun,
 } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { ancestors } from "../graph/tree";
+import { settingsName } from "../intelligence";
 import { reveal } from "../state/actions";
+import { useSettingsRequest } from "../state/endpoint";
 import { set, travel, useHistory } from "../state/history";
 import { useRepository } from "../state/repository";
 import { fitOptions, useView } from "../state/view";
@@ -37,6 +39,7 @@ export function Toolbar({
 	const flow = useReactFlow();
 	const history = useHistory();
 	const [settings, configure] = useState(false);
+	useSettingsRequest(useCallback(() => configure(true), []));
 	return (
 		<>
 			{" "}
@@ -59,8 +62,8 @@ export function Toolbar({
 				</button>
 				<button
 					type="button"
-					title="AI model settings"
-					aria-label="AI model settings"
+					title={settingsName}
+					aria-label={settingsName}
 					onClick={() => configure(true)}
 				>
 					<Bot size={18} />

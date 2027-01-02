@@ -45,6 +45,7 @@ export function intelligence(
 				step?: number;
 				workflow?: number;
 				catalogKey?: string;
+				votes?: number;
 				hash?: string;
 				refresh?: boolean;
 				settings?: unknown;
@@ -92,6 +93,7 @@ export function intelligence(
 							config.url,
 							model,
 							signal,
+							{ votes: body.votes === 3 ? 3 : 1 },
 						);
 						if (repo !== current()) throw new ModelError("Repository changed.");
 						return result;

@@ -52,3 +52,5 @@ export type Explanation = {
 	citations: Evidence[];
 	sampled: boolean;
 };
+// Server messages that mention this get a button that opens the dialog.
+export const settingsName = "AI model settings";

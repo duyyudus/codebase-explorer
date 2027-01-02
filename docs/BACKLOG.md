@@ -191,6 +191,11 @@ Measure source accuracy, missing or misleading links, navigation steps, latency 
 - [x] **12.6.2** Score, diversify and explain recommendations while preserving all original entry points.
 - [x] **12.6.3** Add opt-in, bounded repository-level AI curation with validated evidence references and caching.
 - [x] **12.6.4** Connect the catalog and Architecture, verify navigation and compare discovery quality and performance.
+- [x] **12.6.5** Discover more Python entry points, infer application purpose and combine static and model rankings.
+- [x] **12.6.6** Benchmark discovery and ranking on pinned repositories, including untouched validation sets.
+- [x] **12.6.7** Document discovery and ranking results and the remaining gaps.
+- [x] **12.6.8** Manage AI model endpoints in the web UI and use the default one for benchmarks.
+- [x] **12.6.9** Explain evidence tags to the model, allow longer answers and add optional voting over three answers.
 
 ### 13. Interactive Q&A
 
@@ -278,5 +283,9 @@ Resume after validating shared discovery.
 - [x] Keep large export surfaces from crowding the model shortlist. Grouped prompts offer up to 256 actions in the same budget. Offered labels rose from 421 to 443 across 111 repositories and from 23 to 26 of 34 on nine untouched ones. Top-eight picks did not clearly improve.
 - [ ] Choose representatives among sibling classes with identical methods, as in stripe-python, where one of five labels is offered.
 - [x] Add, edit, remove and switch between saved model endpoints in the web UI so selection benchmarks can use a faster hosted model.
-- [ ] Improve how the model chooses among offered workflows. First repeat runs to measure response variation and review labels that miss good alternatives, as in llama-cpp-python, so small gains can be told from noise. Judge task relevance independently from exact entry-file labels.
+- [x] Improve how the model chooses among offered workflows. Repeated runs measure response variation and a second score accepts the same task through another entry. Explaining the evidence tags raised top-eight hits from 435 to 452 of 764 labels across 158 repositories and from 63 to 69 of 117 on 20 untouched ones. See LOG.md.
+- [x] Add optional voting over three model answers, off by default. Merging saved answers raised top-eight hits from 452 to 464 of 764, but one live run on the 20 untouched repositories matched single answers at 68.
+- [ ] Measure voting over repeated live runs. Test reordered candidates for servers that answer identically at temperature zero.
+- [x] Check the evidence tag explanation on the local Qwen model. Top-eight hits went from 188 to 196 and top-three from 108 to 121 of 343 labels across 66 repositories, with no failed answers.
+- [ ] Judge task relevance independently from exact entry-file labels.
 - [ ] Recheck Combined against AI on large catalogs. With grouped prompts it trails 86 to 93 on the newer 30 repositories but leads 215 to 202 on the earlier 81.

@@ -1,3 +1,5 @@
+import { settingsName } from "../../intelligence";
+
 export type Endpoint = {
 	url: string;
 	model?: string;
@@ -29,6 +31,17 @@ export function endpoint(env = process.env): Endpoint {
 		promptOnly: env.EXPLORER_LLM_FORMAT === "prompt",
 	};
 }
+// Report the status only. Response bodies can contain private details.
+function rejected(status: number) {
+	const detail = `The model server returned HTTP ${status}.`;
+	if (status === 401 || status === 403)
+		return `${detail} Check the API key in ${settingsName}.`;
+	if (status === 404)
+		return `${detail} Check the endpoint URL and model ID in ${settingsName}.`;
+	if (status === 402) return `${detail} Check your balance with the provider.`;
+	if (status === 429) return `${detail} Wait a moment and try again.`;
+	return detail;
+}
 export function client(config: Endpoint, send = fetch) {
 	async function request(path: string, signal: AbortSignal, payload?: object) {
 		try {
@@ -45,16 +58,17 @@ export function client(config: Endpoint, send = fetch) {
 				},
 				body: payload ? JSON.stringify(payload) : undefined,
 			});
-			if (!response.ok)
-				throw new ModelError(
-					`Model endpoint returned HTTP ${response.status}.`,
-				);
+			if (!response.ok) throw new ModelError(rejected(response.status));
 			return await response.json();
 		} catch (e) {
 			signal.throwIfAborted();
 			if (e instanceof ModelError) throw e;
+			if (e instanceof Error && e.name === "TimeoutError")
+				throw new ModelError(
+					`The AI model took too long to respond. Try again or choose a faster model in ${settingsName}.`,
+				);
 			throw new ModelError(
-				"Model request failed. Check the endpoint, model and timeout.",
+				`No AI model is reachable at ${new URL(config.url).host}. Start that server or choose another one in ${settingsName}.`,
 			);
 		}
 	}
@@ -72,7 +86,7 @@ export function client(config: Endpoint, send = fetch) {
 				: [];
 			if (!ids.length)
 				throw new ModelError(
-					"No models available. Set EXPLORER_LLM_MODEL if discovery is unsupported.",
+					`The server did not list any models. Enter a model ID in ${settingsName}.`,
 				);
 			return ids;
 		},

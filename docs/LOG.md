@@ -1266,4 +1266,29 @@ In llama-cpp-python the model now picks methods such as Llama.create_chat_comple
 
 The toolbar opens one settings dialog for all AI panels. It lists up to 50 endpoints, one of them selected. A new endpoint becomes the selected one, while editing another leaves the selection alone. The default endpoint is stored separately and used by the purpose benchmark, so switching models in the app does not change benchmark runs. The selected and default endpoints cannot be removed, so requests never move to a different destination without a choice. The server validates and stores each name, URL, optional model ID, key and JSON schema support outside the cache and the project. Writes are atomic. A damaged file is reported and left untouched. A blank key field keeps the stored key only for the same entry and origin, so changing the URL cannot forward it elsewhere. Keys over plain HTTP are limited to loopback hosts. Environment variables replace saved settings as a whole.
 
+Connection failures used to share one generic message. They now separate an unreachable server, a timeout, a rejected key, a wrong URL or model and an empty model list, and offer a button to the settings where those can help. Response bodies are still never shown.
+
 Open panels reload the destination and drop earlier results after a change, and every share still requires confirmation of the displayed endpoint. purpose-benchmark.ts uses the default endpoint and skips the two local projects with --live unless the endpoint is on this computer. Other live scripts can share source, so they still read only environment variables. Checks passed: lint, build, 192 unit tests and 38 browser tests in Edge.
+
+## How the model chooses workflows
+
+Of 533 labeled workflows offered to the local model across 138 repositories, its saved answers picked 357. The instructions never said what the evidence tags meant. They now explain that example and README mark entries the README uses or names, and that operation and topic mark names matching the project description. The payload is unchanged.
+
+The main comparison used deepseek/deepseek-v4.1-flash-1214 through OpenRouter with three answers per prompt, averaged. Identical requests shared about two thirds of their picks, so single runs differ by several labels. The local Qwen model repeated its answers exactly. "Same task" also accepts an entry with the same action name, such as requests.get for Session.get. The margin is one standard error over repositories.
+
+| Set | Labels | Exact top 8 before / after | Same task top 8 before / after | Difference |
+| --- | ---: | ---: | ---: | ---: |
+| Development 46 | 226 | 129.0 / 135.5 | 134.3 / 138.8 | +4.5 ± 4.8 |
+| Other 92 | 421 | 243.7 / 247.0 | 252.7 / 253.3 | +0.7 ± 4.9 |
+| Untouched 20 | 117 | 62.7 / 69.3 | 63.7 / 69.3 | +5.7 ± 2.9 |
+| All 158 | 764 | 435.3 / 451.8 | 450.7 / 461.5 | +10.8 ± 7.5 |
+
+The gain is modest and not uniform: 44 repositories improved and 29 declined. Combined moved from 435.3 to 452.0 exact hits. The untouched set (scripts/selection-holdout.json) was labeled before scanning and run after the wording was fixed. Discovery found 94 of its 117 labels, which limits every ranking.
+
+The local Qwen4-35B-A3B model showed the same direction on 66 repositories (the development and untouched sets, 343 labels, one answer each because it repeats itself). Exact top-eight hits went from 188 to 196, top-three from 108 to 121 and Combined top-eight from 191 to 200. Same-task top-eight hits rose by 4 ± 7, so this shows no harm rather than a proven gain. 15 repositories improved and 11 declined.
+
+Not adopted: asking for user tasks first, preferring entry points over internal stages, combining that with the tag text and sending a 3,000-character README excerpt. None beat the original prompt beyond noise on the development set in one run each, so the README stays local. Merging three answers by reciprocal rank gained more (464 exact hits with the tag text) but triples requests, so it is an option that is off by default. votes.ts reproduces those merged lists exactly. A live run with voting on the untouched set found 68 with AI and 69 with Combined, no better than the single live run below. Four of its 60 answers were unusable and the rest were merged. Expect a small average gain, not a better result every time.
+
+Ranking now allows 16,384 output tokens. With 4,096, 35 of 368 answers from this reasoning model were cut off. With the higher limit, 8 of 948 were.
+
+Replay with `node --import tsx scripts/purpose-benchmark.ts .benchmarks/public .benchmarks/w/ .benchmarks/w/plan- REPO...` for the untouched set. A live run through the app's own curation found 68 with AI, 67 with Combined and 30 with Static. Checks passed: lint, build, 195 unit tests and 38 browser tests in Edge.

@@ -41,7 +41,7 @@ if (process.argv.includes("--curate")) {
 		signal = new AbortController().signal,
 		model = (await api.models(signal))[0];
 	const ask = (fresh: boolean) =>
-		curate(root, guide, api, config.url, model, signal, fresh);
+		curate(root, guide, api, config.url, model, signal, { refresh: fresh });
 	const start = performance.now(),
 		result = await ask(true),
 		end = performance.now(),

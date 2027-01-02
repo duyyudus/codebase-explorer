@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { intelligence } from "../../api/intelligence";
+import { AiError } from "../../components/AiError";
 import type { Guide, PickedWorkflow } from "../../guide";
 import { useEndpointChange } from "../../state/endpoint";
 import { useJob } from "../inspector/analysisJob";
@@ -10,6 +11,8 @@ type Result = {
 	picks: PickedWorkflow[];
 	combined: PickedWorkflow[];
 	cached: boolean;
+	answers?: number;
+	identical?: boolean;
 	count: number;
 };
 function useCuration(
@@ -22,6 +25,7 @@ function useCuration(
 	const [models, choices] = useState<string[]>([]);
 	const [model, choose] = useState("");
 	const [result, set] = useState<Result>();
+	const [vote, setVote] = useState(false);
 	const [busy, wait] = useState(false);
 	const [error, fail] = useState("");
 	const ref = useRef<AbortController | null>(null);
@@ -65,7 +69,14 @@ function useCuration(
 				choose(info.models[0]);
 			} else {
 				const data = await intelligence<Result>(
-					{ action, model, endpoint: url, consent: true, catalogKey: key },
+					{
+						action,
+						model,
+						endpoint: url,
+						consent: true,
+						catalogKey: key,
+						votes: vote ? 3 : 1,
+					},
 					signal,
 				);
 				if (!signal.aborted) {
@@ -93,7 +104,8 @@ function useCuration(
 				Infer the application's purpose and separate primary workflows from
 				supporting APIs. Share the project description and up to 256 workflow
 				names, source locations, HTTP routes, entry types, README signals and
-				call counts in one request. Review for sensitive names first.
+				call counts in {vote ? "three identical requests" : "one request"}.
+				Review for sensitive names first.
 			</p>
 			<code>{url}</code>
 			{busy ? (
@@ -124,6 +136,15 @@ function useCuration(
 							))}
 						</select>
 					</label>
+					<label className="vote">
+						<input
+							type="checkbox"
+							checked={vote}
+							onChange={(e) => setVote(e.target.checked)}
+						/>
+						Ask three times and merge the answers. Uses three requests and helps
+						only if the model varies its answers.
+					</label>
 					<button
 						type="button"
 						className="guideAction"
@@ -137,7 +158,7 @@ function useCuration(
 					</button>
 				</>
 			)}
-			{error && <p role="alert">{error}</p>}
+			{error && <AiError message={error} />}
 		</details>
 	);
 	return { controls, result, model };
@@ -272,6 +293,8 @@ export function Recommendations({
 								<p>{ai.purpose}</p>
 								<small>
 									{model} · {ai.count} of {list.length} workflows reviewed{" "}
+									{(ai.answers ?? 1) > 1 &&
+										`· ${ai.answers} ${ai.identical ? "identical answers" : "answers merged"} `}
 									{ai.cached ? "· Cached" : ""}
 								</small>
 								{guide.purpose && (

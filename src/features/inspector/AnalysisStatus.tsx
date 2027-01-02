@@ -1,3 +1,4 @@
+import { AiError } from "../../components/AiError";
 import {
 	budgets,
 	type Explanation,
@@ -45,7 +46,7 @@ export function AnalysisStatus() {
 			)}
 			{job.error && (
 				<>
-					<p role="alert">{job.error}</p>
+					<AiError message={job.error} />
 					<button type="button" onClick={() => start(job)}>
 						Retry with cached steps
 					</button>

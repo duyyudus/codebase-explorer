@@ -1,4 +1,4 @@
-// node --import tsx scripts/purpose-benchmark.ts PUBLIC_ROOT GUIDE_PREFIX PLAN_PREFIX [--live] [REPO...]
+// node --import tsx scripts/purpose-benchmark.ts PUBLIC_ROOT GUIDE_PREFIX PLAN_PREFIX [--live [--votes]] [REPO...]
 // --live shares only the normal curation payload with the configured endpoint.
 // Snapshots for local projects must be named chat and native.
 import { execFileSync } from "node:child_process";
@@ -16,25 +16,34 @@ import discoveryHoldout from "./discovery-holdout.json";
 import evidenceHoldout from "./evidence-holdout.json";
 import exportHoldout from "./export-holdout.json";
 import fusionHoldout from "./fusion-holdout.json";
+import selectionHoldout from "./selection-holdout.json";
 import shortlistHoldout from "./shortlist-holdout.json";
 import { existing, validation } from "./workflow-projects";
 import { quality } from "./workflow-quality";
 
 const live = process.argv.includes("--live");
+// Costs three requests per repository. Saved plans contain the merged answer.
+const votes = process.argv.includes("--votes") ? 3 : 1;
 const [root, input, output, ...only] = process.argv
 	.slice(2)
-	.filter((arg) => arg !== "--live");
+	.filter((arg) => arg !== "--live" && arg !== "--votes");
 if (!root || !input || !output)
 	throw Error(
-		"Expected PUBLIC_ROOT GUIDE_PREFIX PLAN_PREFIX [--live] [REPO...]",
+		"Expected PUBLIC_ROOT GUIDE_PREFIX PLAN_PREFIX [--live [--votes]] [REPO...]",
 	);
 // The first two sets exposed the launcher problem and are no longer independent.
 // The third was labeled after freezing the final ranking rule.
 const fresh = [...fusionHoldout, ...evidenceHoldout, ...applicationHoldout];
 // Discovery sets: the first led to star imports and resource decorators. The
 // second was labeled after freezing that code, the third before its scan to
-// test grouped prompts for large catalogs.
-const discovery = [...discoveryHoldout, ...exportHoldout, ...shortlistHoldout];
+// test grouped prompts for large catalogs. The fourth was labeled before its
+// scan to test how the model chooses.
+const discovery = [
+	...discoveryHoldout,
+	...exportHoldout,
+	...shortlistHoldout,
+	...selectionHoldout,
+];
 const config = configured(process.env, "default"),
 	api = client(config),
 	signal = new AbortController().signal;
@@ -56,7 +65,11 @@ for (const project of [
 	...discovery,
 ]) {
 	const { repo, revision, goals } = project;
-	const name = repo.split("/")[1],
+	// Two checkouts would otherwise share a directory name with another project.
+	const name =
+			"name" in project && typeof project.name === "string"
+				? project.name
+				: repo.split("/")[1],
 		workspace = resolve(root, name);
 	if (only.length && !only.includes(name)) continue;
 	if (live && remote && repo.startsWith("local/")) continue;
@@ -80,7 +93,10 @@ for (const project of [
 	if (model && ids.size) {
 		const start = performance.now();
 		plan = {
-			...(await curate(workspace, g, api, config.url, model, signal, true)),
+			...(await curate(workspace, g, api, config.url, model, signal, {
+				refresh: true,
+				votes,
+			})),
 			model,
 			ms: Math.round(performance.now() - start),
 		};

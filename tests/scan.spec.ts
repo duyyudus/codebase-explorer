@@ -274,10 +274,12 @@ test("workflow catalog links a request to its component, handler and source", as
 		expect(body.action).toBe("curate");
 		expect(body.catalogKey).toBeTruthy();
 		expect(body.consent).toBe(true);
+		expect(body.votes).toBe(shares ? 3 : 1);
 		shares++;
 		return route.fulfill({
 			json: {
 				count: 2,
+				answers: body.votes,
 				cached: false,
 				purpose: "People exchange messages in rooms.",
 				support: [0],
@@ -319,6 +321,16 @@ test("workflow catalog links a request to its component, handler and source", as
 	expect(shares).toBe(1);
 	await expect(page.locator(".purposePlan")).toHaveCount(0);
 	await expect(page.locator(".workflowList button")).toHaveCount(2);
+	await page.getByText("Compare with AI").click();
+	await expect(page.locator(".curate")).toContainText("in one request");
+	await page.getByLabel("Ask three times").check();
+	await expect(page.locator(".curate")).toContainText(
+		"in three identical requests",
+	);
+	await click("Share and rank workflows");
+	await expect(page.locator(".purposePlan")).toContainText("3 answers merged");
+	expect(shares).toBe(2);
+	await click("Static");
 	await page.getByLabel("Find workflows").fill("send");
 	await page.locator(".workflowList button").click();
 	await page.getByText("View HTTP client in Architecture").click();
@@ -433,7 +445,7 @@ test("model settings add, switch, edit and remove endpoints", async ({
 	await expect(dialog.getByRole("radio", { name: "Hosted" })).toBeChecked();
 	// An open panel must show the new destination before anything is shared.
 	await expect(destination).toHaveText("https://models.example/v1");
-	await expect(panel.getByLabel("Model")).toHaveValue("vendor/model");
+	await expect(panel.getByRole("combobox")).toHaveValue("vendor/model");
 	await click("Make Hosted the default");
 	await expect(dialog.getByText("Hosted · Default")).toBeVisible();
 	// The default only affects benchmarks, not the selected destination.
@@ -468,4 +480,35 @@ test("model settings add, switch, edit and remove endpoints", async ({
 	await click("Remove Renamed");
 	await click("Confirm removing Renamed");
 	await expect(dialog.getByRole("radio")).toHaveCount(1);
+});
+
+test("an unreachable model offers the settings and keeps static results", async ({
+	page,
+}) => {
+	await page.goto("/local");
+	await page
+		.getByLabel("Project folder")
+		.fill(resolve("tests/fixtures/workflows"));
+	await page.getByRole("button", { name: "Open folder", exact: true }).click();
+	await page.getByRole("button", { name: "Flow", exact: true }).click();
+	const dialog = page.getByRole("dialog", { name: "AI model settings" });
+	await page.getByRole("button", { name: "AI model settings" }).click();
+	await dialog.getByRole("button", { name: "Edit Local" }).click();
+	// Nothing listens on port 9, so the real server reports the failure.
+	await dialog.getByLabel("Endpoint URL").fill("http://127.0.0.1:9/v1");
+	await dialog.getByRole("button", { name: "Save" }).click();
+	await dialog.getByRole("button", { name: "Close" }).click();
+	const panel = page.locator(".curate");
+	await panel.locator("summary").click();
+	await panel.getByRole("button", { name: "Connect to model" }).click();
+	await expect(panel.getByRole("alert")).toContainText(
+		"No AI model is reachable at 127.0.0.1:9",
+	);
+	await expect(page.locator(".workflowList button")).toHaveCount(2);
+	await panel.getByRole("button", { name: "Open AI model settings" }).click();
+	await dialog.getByRole("button", { name: "Edit Local" }).click();
+	await dialog.getByLabel("Endpoint URL").fill("http://127.0.0.1:8001/v1");
+	await dialog.getByRole("button", { name: "Save" }).click();
+	await expect(panel.getByRole("alert")).toHaveCount(0);
+	await expect(panel.locator("code")).toHaveText("http://127.0.0.1:8001/v1");
 });
