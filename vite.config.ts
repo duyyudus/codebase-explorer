@@ -18,6 +18,9 @@ async function explorer(server: ViteDevServer | PreviewServer) {
 	server.httpServer?.once("close", () => void api.close());
 }
 export default defineConfig({
+	// Large benchmark checkouts contain unrelated HTML entry points.
+	optimizeDeps: { entries: ["index.html"] },
+	server: { watch: { ignored: ["**/.benchmarks/**"] } },
 	plugins: [
 		{
 			name: "explorer-api",

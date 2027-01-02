@@ -3,16 +3,20 @@ import { readText } from "../indexing/source";
 import type { SemanticGraph } from "../semantics";
 
 // README and build metadata influence ranking locally. Never include their text in prompts.
+// Prefer Markdown, then reStructuredText.
+export function overviewPath(repo: Snapshot, scope = "") {
+	const base = `${(scope ? `${scope}/` : "").toLowerCase()}readme`;
+	for (const extension of [".md", ".rst"]) {
+		const path = repo.files.find((p) => p.toLowerCase() === base + extension);
+		if (path) return path;
+	}
+}
 export async function overviewText(
 	root: string,
 	repo: Snapshot,
 	scope: string,
 ) {
-	const file = repo.files.find(
-		(p) =>
-			p.toLowerCase() ===
-			`${(scope ? `${scope}/` : "").toLowerCase()}readme.md`,
-	);
+	const file = overviewPath(repo, scope);
 	if (!file) return "";
 	try {
 		return (await readText(root, file, 1)).slice(0, 64000);

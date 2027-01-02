@@ -32,3 +32,19 @@ test("favor streaming routes over health checks, retain raw order and bound resu
 	expect(workflows[0].title).toBe("Health");
 	expect(rank(guide)).toEqual(results);
 });
+test("a decorated verb mentioned in prose does not outweigh a declared launcher", () => {
+	const workflows = ["CLI · run", "CLI · orchard → main"].map((label) => {
+		const entry = { path: "a.py", line: 1, label };
+		return {
+			title: label,
+			entry,
+			steps: [entry],
+			reason: label,
+			documented: true,
+		};
+	});
+	expect(
+		rank({ entries: [], reading: [], components: [], links: [], workflows })[0]
+			.index,
+	).toBe(1);
+});

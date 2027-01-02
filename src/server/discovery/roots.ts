@@ -1,6 +1,11 @@
+import { parse } from "@ast-grep/napi";
+import "../analyzers/parsers";
 import type { Location } from "../../guide";
 import type { Snapshot } from "../../index-model";
 import { readText, sourceAt } from "../indexing/source";
+// Flask converters such as <int:id> use the same placeholder as other routers.
+export const routePath = (url: string) =>
+	url.replace(/<(?:[^<>]*:)?(\w+)>/g, "{$1}") || "/";
 export type Sources = Map<string, string>;
 export async function sources(root: string, repo: Snapshot) {
 	const texts: Sources = new Map();
@@ -39,11 +44,12 @@ export function declared(repo: Snapshot, texts: Sources) {
 			for (const m of scripts.matchAll(
 				/^\s*([\w.-]+)\s*=\s*["']([\w.]+):(\w+)["']/gm,
 			)) {
-				const suffix = m[2].replaceAll(".", "/") + ".py";
+				const modulePath = m[2].replaceAll(".", "/");
+				const suffixes = [modulePath + ".py", modulePath + "/__init__.py"];
 				const paths = [...texts.keys()].filter(
 					(p) =>
 						p.startsWith(path.slice(0, -14)) &&
-						(p === suffix || p.endsWith("/" + suffix)),
+						suffixes.some((suffix) => p === suffix || p.endsWith("/" + suffix)),
 				);
 				if (paths.length !== 1) continue;
 				const p = paths[0],
@@ -59,17 +65,70 @@ export function declared(repo: Snapshot, texts: Sources) {
 			}
 		}
 		if (!path.endsWith(".py")) continue;
-		const lines = s.split(/\r?\n/);
-		for (const d of repo.analysis[path].definitions) {
-			if (d.kind !== "function") continue;
-			const match = lines[d.line - 2]?.match(
-				/^\s*@\w+\.(get|post|put|patch|delete)\(\s*["']([^"']+)["']/,
-			);
-			if (match)
+		const flask = /^\s*(?:from|import)\s+(?:flask|quart)\b/m.test(s);
+		if (
+			!/@\w+\.(get|post|put|patch|delete)\s*\(/.test(s) &&
+			!(flask && /@\w+\.route\s*\(/.test(s))
+		)
+			continue;
+		const functions = new Set(
+			repo.analysis[path].definitions
+				.filter((d) => d.kind === "function" || d.kind === "method")
+				.map((d) => d.line),
+		);
+		const root = parse("python", s).root();
+		const aliased = new Set<number>();
+		for (const node of root.findAll({ rule: { kind: "decorator" } })) {
+			const fn = node.parent()?.field("definition");
+			if (fn?.kind() !== "function_definition") continue;
+			const line = fn.range().start.line + 1;
+			if (!functions.has(line)) continue;
+			const call = node.children().find((c) => c.kind() === "call");
+			const method = call
+				?.field("function")
+				?.text()
+				.match(/^(\w+)\.(get|post|put|patch|delete|route)$/);
+			const first = call
+				?.field("arguments")
+				?.children()
+				.find((c) => c.isNamed() && c.kind() !== "comment");
+			const literal =
+				first?.kind() === "string" &&
+				first.text().match(/^(['"])(\/[^'"\s]*|)\1$/);
+			let verb = method?.[2].toUpperCase();
+			if (verb === "ROUTE") {
+				// Aliases of one Flask view share a handler and need one entry.
+				if (!flask || aliased.has(line)) continue;
+				if (literal) aliased.add(line);
+				verb =
+					call
+						?.field("arguments")
+						?.children()
+						.find((c) => c.field("name")?.text() === "methods")
+						?.field("value")
+						?.text()
+						.match(/\b(GET|POST|PUT|PATCH|DELETE)\b/)?.[1] ?? "GET";
+			}
+			if (method && literal)
 				entries.push({
 					path,
-					line: d.line,
-					label: match[1].toUpperCase() + " " + match[2],
+					line,
+					router:
+						method[1] +
+						"@" +
+						(fn
+							.ancestors()
+							.find(
+								(n) =>
+									n.kind() === "function_definition" ||
+									// A class body may bind its own router.
+									(n.kind() === "class_definition" &&
+										new RegExp("^\\s+" + method[1] + "\\s*=", "m").test(
+											n.text(),
+										)),
+							)
+							?.range().start.line ?? "module"),
+					label: verb + " " + routePath(literal[2]),
 				});
 		}
 	}

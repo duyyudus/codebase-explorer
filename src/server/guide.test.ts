@@ -10,6 +10,24 @@ test("extract a local purpose with original line and skip README badges", () => 
 	).toEqual({ path: "README.md", line: 5, text: "The driver reads orders." });
 	expect(description("")).toBeUndefined();
 });
+test("skip reStructuredText titles, directives and fields", () => {
+	const text = `=========
+Gardening
+=========
+
+.. image:: https://example.test/long-badge.svg
+   :target: https://example.test/project
+
+Introduction to gardens
+-----------------------
+
+Plan gardens with \`Trees <https://example.test>\`_ and paths.`;
+	expect(description(text, "README.rst")).toEqual({
+		path: "README.rst",
+		line: 11,
+		text: "Plan gardens with Trees and paths.",
+	});
+});
 test("suggest indexed reading locations for a project without a native entry", async () => {
 	const root = "tests/fixtures/storefront";
 	const repo = await indexRepository(root, [], { workers: 1 });

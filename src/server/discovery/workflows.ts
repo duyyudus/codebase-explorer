@@ -19,7 +19,8 @@ export function workflows(g: SemanticGraph, guide: Guide) {
 			const { path, line, label } = entry;
 			const unit = units.get(path);
 			const fn = unit?.symbols.find(
-				(s) => s.line === line && s.kind === "function",
+				(s) =>
+					s.line === line && (s.kind === "function" || s.kind === "method"),
 			);
 			const match = guide.boundaries?.find(
 				(b) => b.handlers.length === 1 && b.handlers[0] === entry,

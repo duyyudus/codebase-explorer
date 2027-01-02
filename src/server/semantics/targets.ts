@@ -88,12 +88,33 @@ export function targets(path: string, text: string): Target[] {
 	return out;
 }
 export async function manifests(root: string, files: string[]) {
+	const indexed = new Set(files);
 	const found: Target[] = [],
 		skipped: string[] = [];
 	for (const path of files)
 		if (/(^|\/)(CMakeLists\.txt|package\.json|pyproject\.toml)$/.test(path)) {
 			try {
-				found.push(...targets(path, await readText(root, path, 2)));
+				const raw = await readText(root, path, 2);
+				found.push(...targets(path, raw));
+				if (path.endsWith("package.json")) {
+					const pkg = JSON.parse(raw);
+					const entry = posix.join(posix.dirname(path), "index.js");
+					if (
+						pkg &&
+						typeof pkg.name === "string" &&
+						!pkg.main &&
+						!pkg.exports &&
+						indexed.has(entry)
+					) {
+						found.push({
+							path,
+							entry,
+							kind: "library",
+							name: pkg.name,
+							line: 1,
+						});
+					}
+				}
 			} catch {
 				skipped.push(path);
 			}

@@ -30,8 +30,12 @@ export function boundaries(texts: Sources, roots: Location[]) {
 		const [method, path] = r.label.split(" ");
 		const local =
 			texts.get(r.path)?.match(/APIRouter\(\s*prefix=["']([^"']+)/)?.[1] ?? "";
-		for (const prefix of mounts.get(mod) ?? [""]) {
-			const key = method + " " + normalize(prefix + local + path);
+		if (r.routeScope && !r.routePaths) continue;
+		const paths =
+			r.routePaths ??
+			[...(mounts.get(mod) ?? [""])].map((prefix) => prefix + local + path);
+		for (const url of new Set(paths.map(normalize))) {
+			const key = method + " " + url;
 			routes.set(key, [...(routes.get(key) ?? []), r]);
 		}
 	}

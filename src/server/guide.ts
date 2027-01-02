@@ -3,12 +3,17 @@ import type { Snapshot } from "../index-model";
 import { componentMap } from "./component-map";
 import { shortlist } from "./discovery/curate";
 import { boundaries } from "./discovery/http";
+import { annotateInterfaces } from "./discovery/interfaces";
+import { mountRoutes } from "./discovery/mounts";
+import { pythonEntries } from "./discovery/python-entries";
 import { rank } from "./discovery/ranking";
+import { describeResources } from "./discovery/resources";
 import { responsibilities } from "./discovery/roles";
 import { declared, sources } from "./discovery/roots";
+import { markDocumented } from "./discovery/signals";
 import { workflows } from "./discovery/workflows";
 import { digest } from "./indexing/source";
-import { overviewText } from "./intelligence/architecture";
+import { overviewPath, overviewText } from "./intelligence/architecture";
 import { filesFor } from "./intelligence/context";
 import type { SemanticGraph } from "./semantics";
 import { forView } from "./semantics/views";
@@ -19,13 +24,22 @@ export function description(text: string, path = "README.md") {
 		/^#+\s+(overview|description|introduction|about)\s*$/i.test(l),
 	);
 	let code = false;
+	const rst = path.toLowerCase().endsWith(".rst");
 	for (let i = start + 1; i < lines.length; i++) {
 		const s = lines[i].trim();
 		if (/^(```|~~~)/.test(s)) code = !code;
 		if (code || s.length < 12 || /^[#!<>|[\-*]/.test(s)) continue;
+		// Skip reStructuredText directives, fields, indented blocks and titles.
+		if (
+			rst &&
+			(/^(?:\s|\.\.|:|`[^`]+`_*$|([=~^"'+._])\1+$)/.test(lines[i]) ||
+				/^([=~\-^"'+*#._])\1{2,}\s*$/.test(lines[i + 1] ?? ""))
+		)
+			continue;
 		return {
 			text: s
 				.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+				.replace(/`([^`<]+?)\s*<[^>]+>`_+/g, "$1")
 				.replaceAll("`", "")
 				.slice(0, 460),
 			line: i + 1,
@@ -118,17 +132,24 @@ export function orient(
 }
 export async function buildGuide(root: string, repo: Snapshot) {
 	const graph = await forView(root, repo);
-	const path = repo.files.find((p) => p.toLowerCase() === "readme.md");
+	const path = overviewPath(repo);
 	const texts = await sources(root, repo),
 		roots = declared(repo, texts);
+	mountRoutes(texts, roots);
+	const readme = await overviewText(root, repo, "");
+	roots.push(...pythonEntries(graph, texts, readme, roots));
 	const guide: Guide = {
 		...orient(repo, graph, roots, responsibilities(texts, roots)),
 		boundaries: boundaries(texts, roots),
-		purpose: description(await overviewText(root, repo, ""), path),
+		purpose: description(readme, path),
 	};
 	guide.workflows = workflows(graph, guide);
+	markDocumented(guide, readme);
+	annotateInterfaces(graph, guide.workflows);
+	describeResources(guide.workflows, readme);
 	guide.recommendations = rank(guide);
-	guide.catalogKey = digest(shortlist(guide).prompt);
+	const { prompt, ids } = shortlist(guide);
+	guide.catalogKey = digest(JSON.stringify([prompt, ...ids.values()]));
 	if (roots.length)
 		guide.reading = guide.recommendations
 			.slice(0, 4)

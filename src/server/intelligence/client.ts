@@ -82,6 +82,7 @@ export function client(config: Endpoint, send = fetch) {
 			prompt: string,
 			signal: AbortSignal,
 			format?: object,
+			maxTokens = 2048,
 		) {
 			const data = await request("chat/completions", signal, {
 				model,
@@ -91,7 +92,7 @@ export function client(config: Endpoint, send = fetch) {
 				],
 				response_format: config.promptOnly ? undefined : format,
 				temperature: 0,
-				max_tokens: 2048,
+				max_tokens: maxTokens,
 			});
 			const choice = data?.choices?.[0];
 			if (choice?.finish_reason === "length")

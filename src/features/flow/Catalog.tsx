@@ -50,6 +50,7 @@ export function Catalog({
 	const catalog = (
 		<div hidden={!!workflow}>
 			<Recommendations
+				key={guide.catalogKey}
 				guide={guide}
 				active={active && !workflow}
 				open={(i) => {

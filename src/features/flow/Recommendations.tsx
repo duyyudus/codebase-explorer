@@ -3,8 +3,19 @@ import { intelligence } from "../../api/intelligence";
 import type { Guide, PickedWorkflow } from "../../guide";
 import { useJob } from "../inspector/analysisJob";
 
-type Result = { picks: PickedWorkflow[]; cached: boolean; count: number };
-function useCuration(active: boolean, key?: string) {
+type Result = {
+	purpose: string;
+	support: number[];
+	picks: PickedWorkflow[];
+	combined: PickedWorkflow[];
+	cached: boolean;
+	count: number;
+};
+function useCuration(
+	active: boolean,
+	overrideStatic: () => void,
+	key?: string,
+) {
 	const { running } = useJob();
 	const [url, destination] = useState("");
 	const [models, choices] = useState<string[]>([]);
@@ -13,6 +24,7 @@ function useCuration(active: boolean, key?: string) {
 	const [busy, wait] = useState(false);
 	const [error, fail] = useState("");
 	const ref = useRef<AbortController | null>(null);
+	const options = useRef<HTMLDetailsElement>(null);
 	useEffect(() => {
 		if (!active) ref.current?.abort();
 		return () => ref.current?.abort();
@@ -46,7 +58,10 @@ function useCuration(active: boolean, key?: string) {
 					{ action, model, endpoint: url, consent: true, catalogKey: key },
 					signal,
 				);
-				if (!signal.aborted) set(data);
+				if (!signal.aborted) {
+					set(data);
+					if (options.current) options.current.open = false;
+				}
 			}
 		} catch (e) {
 			if (!signal.aborted)
@@ -57,6 +72,7 @@ function useCuration(active: boolean, key?: string) {
 	}
 	const controls = (
 		<details
+			ref={options}
 			className="curate"
 			onToggle={(e) => {
 				if (e.currentTarget.open && !url && !busy) void run("settings");
@@ -64,14 +80,15 @@ function useCuration(active: boolean, key?: string) {
 		>
 			<summary>Compare with AI</summary>
 			<p>
-				Share the project description and up to 128 workflow names, source
-				locations and step counts in one request. Review for sensitive names
-				first.
+				Infer the application's purpose and separate primary workflows from
+				supporting APIs. Share the project description and up to 256 workflow
+				names, source locations, HTTP routes, entry types, README signals and
+				call counts in one request. Review for sensitive names first.
 			</p>
 			<code>{url}</code>
 			{busy ? (
 				<button type="button" onClick={() => ref.current?.abort()}>
-					Cancel ranking
+					Cancel {models.length ? "ranking" : "connection"}
 				</button>
 			) : !url ? (
 				<button type="button" onClick={() => run("settings")}>
@@ -101,7 +118,10 @@ function useCuration(active: boolean, key?: string) {
 						type="button"
 						className="guideAction"
 						disabled={!!running}
-						onClick={() => run("curate")}
+						onClick={() => {
+							overrideStatic();
+							void run("curate");
+						}}
 					>
 						Share and rank workflows
 					</button>
@@ -122,11 +142,44 @@ export function Recommendations({
 	open: (i: number) => void;
 }) {
 	const [query, search] = useState("");
-	const [manual, override] = useState(false);
-	const { controls, result, model } = useCuration(active, guide.catalogKey);
+	const [mode, chooseMode] = useState<"Static" | "AI" | "Combined">("AI");
+	const { controls, result, model } = useCuration(
+		active,
+		() => chooseMode("AI"),
+		guide.catalogKey,
+	);
 	const list = guide.workflows ?? [];
-	const ai = manual ? undefined : result;
-	const picks = ai?.picks ?? guide.recommendations ?? [];
+	const ai = mode === "Static" ? undefined : result;
+	const picks = ai
+		? mode === "Combined"
+			? ai.combined
+			: ai.picks
+		: (guide.recommendations ?? []);
+	const support =
+		ai?.support.filter(
+			(i) => !picks.some((p) => p.index === i || p.alternatives?.includes(i)),
+		) ?? [];
+	const staticOrder = new Map(
+		guide.recommendations?.map((p, i) => [p.index, i + 1]),
+	);
+	const modelOrder = new Map(ai?.picks.map((p, i) => [p.index, i + 1]));
+	const ranks = (index: number) =>
+		[
+			staticOrder.has(index) && "Static #" + staticOrder.get(index),
+			modelOrder.has(index) && "AI #" + modelOrder.get(index),
+		]
+			.filter(Boolean)
+			.join(" · ");
+	const routes = (i: number) => {
+		const { entry } = list[i];
+		if (!entry.router) return "";
+		const method = entry.label.split(" ")[0];
+		if (entry.routeSuffix) return method + " …" + entry.routeSuffix;
+		return (
+			entry.routePaths?.map((path) => method + " " + path).join(" · ") ??
+			entry.label
+		);
+	};
 	const hits = list.flatMap((w, i) =>
 		[
 			w.title,
@@ -134,7 +187,9 @@ export function Recommendations({
 			w.entry.path,
 			w.capability,
 			w.entry.label,
-			ai?.picks.find((p) => p.index === i)?.title,
+			routes(i),
+			w.resource?.name,
+			ai && picks.find((p) => p.index === i)?.why,
 		]
 			.join(" ")
 			.toLowerCase()
@@ -154,6 +209,7 @@ export function Recommendations({
 			<span>
 				{list[i].title}
 				{list[i].internal ? " · Internal operation" : ""}
+				{list[i].entry.router && <code>{routes(i)}</code>}
 				<code>
 					{list[i].entry.path} · L{list[i].entry.line}
 				</code>
@@ -183,35 +239,99 @@ export function Recommendations({
 					<>
 						{guide.catalogKey && controls}
 						{result && (
-							<button
-								type="button"
-								className="guideAction"
-								onClick={() => override(!manual)}
-							>
-								{manual ? "Show AI suggestions" : "Show static ranking"}
-							</button>
+							<fieldset className="rankingModes">
+								<legend>Workflow ranking</legend>
+								{(["Static", "AI", "Combined"] as const).map((name) => (
+									<button
+										type="button"
+										key={name}
+										className="rankingChoice"
+										aria-pressed={mode === name}
+										onClick={() => chooseMode(name)}
+									>
+										{name}
+									</button>
+								))}
+							</fieldset>
 						)}
-						<h2>{ai ? "AI suggestions" : "Start here"}</h2>
 						{ai && (
+							<div className="purposePlan" role="status">
+								<span className="guideCaption">
+									Inferred application purpose
+								</span>
+								<p>{ai.purpose}</p>
+								<small>
+									{model} · {ai.count} of {list.length} workflows reviewed{" "}
+									{ai.cached ? "· Cached" : ""}
+								</small>
+								{guide.purpose && (
+									<details>
+										<summary>
+											Project description · {guide.purpose.path} L
+											{guide.purpose.line}
+										</summary>
+										<p>{guide.purpose.text.slice(0, 300)}</p>
+									</details>
+								)}
+							</div>
+						)}
+						<h2>
+							{ai
+								? mode === "Combined"
+									? "Combined workflows"
+									: "Primary workflows"
+								: "Start here"}
+						</h2>
+						{ai && mode === "Combined" && (
 							<p>
-								{model} · {ai.count} candidates {ai.cached ? "· Cached" : ""} ·
-								Suggested labels appear above indexed names.
+								Actions that both rankings recommend get more weight. Related
+								calls and requests to the same resource can also move up.
 							</p>
 						)}
 						<div className="workflowList">
 							{picks.map((p) => (
-								<button
-									type="button"
-									key={p.index}
-									onClick={() => open(p.index)}
-								>
-									<span className="guideCaption">{p.capability}</span>
-									<strong>{p.title}</strong>
-									{ai && <code>{list[p.index].title}</code>}
-									<small>{p.why}</small>
-								</button>
+								<div className="actionCard" key={p.index}>
+									<button type="button" onClick={() => open(p.index)}>
+										<span className="guideCaption">
+											{(!ai && list[p.index].resource?.name) || p.capability}
+											{ai && " · " + ranks(p.index)}
+										</span>
+										<strong>{p.title}</strong>
+										{ai && (
+											<code>
+												{list[p.index].entry.path} · L{list[p.index].entry.line}
+											</code>
+										)}
+										{list[p.index].entry.router ? (
+											<code>{routes(p.index)}</code>
+										) : null}
+										<small>{p.why}</small>
+									</button>
+									{p.alternatives?.length ? (
+										<details>
+											<summary>
+												Related actions ({p.alternatives.length})
+											</summary>
+											{p.alternatives.map((i) => (
+												<button key={i} type="button" onClick={() => open(i)}>
+													<strong>{list[i].title}</strong>
+													<code>
+														{routes(i) || list[i].entry.label} · L
+														{list[i].entry.line}
+													</code>
+												</button>
+											))}
+										</details>
+									) : null}
+								</div>
 							))}
 						</div>
+						{support.length > 0 && (
+							<details className="capability">
+								<summary>Supporting workflows ({support.length})</summary>
+								{support.map(row)}
+							</details>
+						)}
 						<h2>Browse by capability</h2>
 						{[...groups]
 							.sort(([a], [b]) => a.localeCompare(b))

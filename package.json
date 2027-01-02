@@ -9,7 +9,7 @@
 		"benchmark": "tsx scripts/benchmark.ts",
 		"explore": "vite build && tsx src/server/cli.ts",
 		"build": "tsc && vite build",
-		"test": "vitest run src",
+		"test": "vitest run --dir src",
 		"e2e": "playwright test",
 		"lint": "biome check src scripts vite.config.ts playwright.config.ts tests/map.spec.ts tests/scan.spec.ts tests/coverage.spec.ts"
 	},

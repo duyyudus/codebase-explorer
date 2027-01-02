@@ -279,6 +279,16 @@ test("workflow catalog links a request to its component, handler and source", as
 			json: {
 				count: 2,
 				cached: false,
+				purpose: "People exchange messages in rooms.",
+				support: [0],
+				combined: [
+					{
+						index: 0,
+						capability: "Startup",
+						title: "Start service",
+						why: "Launch",
+					},
+				],
 				picks: [
 					{
 						index: 1,
@@ -294,9 +304,20 @@ test("workflow catalog links a request to its component, handler and source", as
 	await expect(page.getByText("Share and rank workflows")).toBeVisible();
 	expect(shares).toBe(0);
 	await click("Share and rank workflows");
+	await expect(
+		page.getByText("People exchange messages in rooms."),
+	).toBeVisible();
+	await expect(page.getByText("Supporting workflows (1)")).toBeVisible();
 	await expect(page.locator(".workflowList")).toContainText("Post to room");
 	expect(shares).toBe(1);
-	await click("Show static ranking");
+	await click("Combined");
+	await expect(page.locator(".workflowList")).toContainText("Start service");
+	await expect(page.getByText("Supporting workflows (1)")).toHaveCount(0);
+	await click("AI");
+	await expect(page.locator(".workflowList")).toContainText("Post to room");
+	await click("Static");
+	expect(shares).toBe(1);
+	await expect(page.locator(".purposePlan")).toHaveCount(0);
 	await expect(page.locator(".workflowList button")).toHaveCount(2);
 	await page.getByLabel("Find workflows").fill("send");
 	await page.locator(".workflowList button").click();
@@ -304,7 +325,7 @@ test("workflow catalog links a request to its component, handler and source", as
 	await expect(page.locator(".componentNode")).toContainText("HTTP client");
 	await page.locator(".componentFocus").getByText("Send message →").click();
 	await page
-		.locator(".flowView .guideLink")
+		.locator(".flowView .guideLink[aria-pressed]")
 		.filter({ hasText: "POST /rooms/{room}" })
 		.first()
 		.click();
@@ -316,4 +337,70 @@ test("workflow catalog links a request to its component, handler and source", as
 		.filter({ hasText: "Open source" })
 		.click();
 	await expect(page.locator(".drawer")).toContainText("server.py");
+});
+
+test("related actions open the alternative handler and stay individually searchable", async ({
+	page,
+}) => {
+	const root = await mkdtemp(resolve(tmpdir(), "action-pair-"));
+	try {
+		await writeFile(
+			resolve(root, "api.py"),
+			'@api.post("/assets/{id}/flag")\ndef mark_asset():\n    return True\n\n@api.delete("/assets/{id}/flag")\ndef clear_asset():\n    return False\n',
+		);
+		await page.goto("/local");
+		await page.getByLabel("Project folder").fill(root);
+		await page
+			.getByRole("button", { name: "Open folder", exact: true })
+			.click();
+		await page.getByRole("button", { name: "Flow", exact: true }).click();
+		const group = page.locator(".actionCard");
+		await expect(group).toHaveCount(1);
+		await group.getByText("Related actions (1)").click();
+		await group.getByRole("button", { name: /Clear asset/i }).click();
+		await expect(page.locator(".flowView .guidePair")).toContainText(
+			"DELETE /assets/{id}/flag",
+		);
+		await page.getByRole("button", { name: "← All workflows" }).click();
+		await page.getByLabel("Find workflows").fill("clear asset");
+		await expect(page.locator(".workflowList button")).toHaveCount(1);
+	} finally {
+		await page.close();
+		await rm(root, { force: true, recursive: true });
+	}
+});
+
+test("Flow searches the mounted URL and opens the original handler", async ({
+	page,
+}) => {
+	const root = await mkdtemp(resolve(tmpdir(), "resource-"));
+	try {
+		await writeFile(
+			resolve(root, "app.py"),
+			'from plots import api as branch\napp=FastAPI()\napp.include_router(branch, prefix="/v2")\n',
+		);
+		await writeFile(
+			resolve(root, "plots.py"),
+			'api=APIRouter(prefix="/plots")\n@api.get("/")\ndef all_plots():\n    return []\n@api.post("/")\ndef add_plot():\n    return True\n',
+		);
+		await page.goto("/local");
+		await page.getByLabel("Project folder").fill(root);
+		await page
+			.getByRole("button", { name: "Open folder", exact: true })
+			.click();
+		await page.getByRole("button", { name: "Flow", exact: true }).click();
+		await expect(page.locator(".actionCard .guideCaption").first()).toHaveText(
+			"plots",
+		);
+		await page.getByLabel("Find workflows").fill("POST /v2/plots/");
+		const result = page.locator(".workflowList button");
+		await expect(result).toHaveCount(1);
+		await result.click();
+		await expect(page.locator(".flowView .guidePair")).toContainText(
+			"plots.py",
+		);
+	} finally {
+		await page.close();
+		await rm(root, { force: true, recursive: true });
+	}
 });
